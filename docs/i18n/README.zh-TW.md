@@ -86,6 +86,8 @@
 
 [简体中文](../releases/v6.10.5.zh-CN.md) · [繁體中文](../releases/v6.10.5.zh-TW.md) · [English](../releases/v6.10.5.en.md) · [Français](../releases/v6.10.5.fr.md) · [日本語](../releases/v6.10.5.ja.md) · [Español](../releases/v6.10.5.es.md)
 
+<a id="主要功能"></a>
+
 ## ✨ 主要功能
 
 ### 🎨 圖片生成與畫布版面
