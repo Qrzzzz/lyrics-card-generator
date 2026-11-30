@@ -16,6 +16,7 @@ This directory contains durable development, maintenance, testing, security, and
 - [桌面自动草稿与恢复约定](./editor-autosave.md)
 - [Dependabot 更新接入与验证](./dependabot.md)
 - [示例歌曲维护流程](./examples.md)
+- [Personal site synchronization](./site-sync.md)：自动通知个人文档站同步上游文档。
 - [SaltUI 风格控件与主题适配](./design/salt-controls.md)
 
 ## 安全与测试 / Security and testing
