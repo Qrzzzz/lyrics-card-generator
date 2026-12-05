@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.10.5.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.10.6.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.5.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.6.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.10.5 · Notas de la versión
+### v6.10.6 · Notas de la versión
 
-**2026-11-25**
+**2026-12-05**
 
-El nuevo icono de escritorio conserva dos notas inclinadas en tonos dorados cálidos. La búsqueda global admite varias palabras y alias en distintos idiomas. Intro ejecuta el resultado disponible más relevante. Arrastra el selector para cambiar de segmento.
+Se unificó la limpieza de marcas de tiempo LRC en LRCLIB, NetEase y audio local, conservando marcadores entre corchetes como `[Chorus]` y `[Verse 1]` y admitiendo marcas de tiempo en línea del formato LRC mejorado. Se corrigieron las colisiones de ID de filtro SVG entre la vista previa en vivo y el host de exportación fuera de pantalla. Los catálogos multilingües ahora se cargan bajo demanda, reduciendo el paquete inicial en unos 152 KB (-49 kB en First Load JS), junto con actualizaciones de dependencias y pruebas.
 
-[简体中文](../releases/v6.10.5.zh-CN.md) · [繁體中文](../releases/v6.10.5.zh-TW.md) · [English](../releases/v6.10.5.en.md) · [Français](../releases/v6.10.5.fr.md) · [日本語](../releases/v6.10.5.ja.md) · [Español](../releases/v6.10.5.es.md)
+[简体中文](../releases/v6.10.6.zh-CN.md) · [繁體中文](../releases/v6.10.6.zh-TW.md) · [English](../releases/v6.10.6.en.md) · [Français](../releases/v6.10.6.fr.md) · [日本語](../releases/v6.10.6.ja.md) · [Español](../releases/v6.10.6.es.md)
 
 <a id="funciones-principales"></a>
 

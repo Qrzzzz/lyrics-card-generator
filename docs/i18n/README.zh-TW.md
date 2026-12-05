@@ -19,7 +19,7 @@
 <p>
   <strong>導覽</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下載最新版</a> ·
-  <a href="../releases/v6.10.5.zh-TW.md">發布說明</a> ·
+  <a href="../releases/v6.10.6.zh-TW.md">發布說明</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="../development.zh-CN.md">本機開發</a> ·
   <a href="../../LICENSE">授權條款</a>
@@ -72,19 +72,19 @@
 
 
 
-* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.5.exe`
+* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.6.exe`
 
 從 v6.2.2 起僅提供 Windows x64 Setup 安裝程式。
 
 > 目前版本尚未進行程式碼簽章。Windows 可能顯示 SmartScreen 提示，這是未簽章個人應用常見現象。
 
-### v6.10.5 · 發布說明
+### v6.10.6 · 發布說明
 
-**2026-11-25**
+**2026-12-05**
 
-更新桌面圖示，保留帶傾角的暖金雙音符。全域搜尋支援多關鍵字與跨語言別名，按 Enter 執行最相關的可用結果。分段選擇器支援拖曳滑塊切換。
+統一 LRC 歌詞時間戳清理邏輯，完整保留 `[Chorus]`、`[Verse 1]`、`[合]` 等方括號歌詞標記並相容增強 LRC 行內時間戳。修復色場背景 SVG 濾鏡 ID 在預覽與離屏匯出並存時的衝突。六語言文案改為按需動態載入，首頁首屏腳本體積減少約 152 KB（First Load JS 降低 49 kB），並同步更新依賴與桌面測試架構。
 
-[简体中文](../releases/v6.10.5.zh-CN.md) · [繁體中文](../releases/v6.10.5.zh-TW.md) · [English](../releases/v6.10.5.en.md) · [Français](../releases/v6.10.5.fr.md) · [日本語](../releases/v6.10.5.ja.md) · [Español](../releases/v6.10.5.es.md)
+[简体中文](../releases/v6.10.6.zh-CN.md) · [繁體中文](../releases/v6.10.6.zh-TW.md) · [English](../releases/v6.10.6.en.md) · [Français](../releases/v6.10.6.fr.md) · [日本語](../releases/v6.10.6.ja.md) · [Español](../releases/v6.10.6.es.md)
 
 <a id="主要功能"></a>
 
