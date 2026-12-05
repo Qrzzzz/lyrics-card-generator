@@ -35,6 +35,10 @@ import { extractNeteaseSongId } from "../lib/parsers/netease";
 import { extractQQSongId } from "../lib/parsers/qq";
 import { extractSpotifyTrackId, resolveSpotifyMetadata } from "../lib/parsers/spotify";
 import { detectSource } from "../lib/song-parser";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 const baseStyle: CardStyle = {
   backgroundMode: "palette",
@@ -604,3 +608,6 @@ function assertThrows(action: () => void, expectedMessage: string, message: stri
 
 testMonaSansPreset();
 main();
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

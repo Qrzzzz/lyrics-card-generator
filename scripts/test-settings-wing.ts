@@ -11,6 +11,10 @@ import {
 } from "../components/settings/settings-routing";
 import { settingsCopy } from "../lib/settings/copy";
 import type { Locale } from "../lib/types";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 // UI visibility, focus, persistence and navigation are exercised by the browser
 // and packaged settings suites. Keep direct routing and reset behavior here.
@@ -78,3 +82,6 @@ for (const locale of ["zh", "zh-TW", "en", "fr", "ja", "es"] satisfies Locale[])
 }
 
 console.log(JSON.stringify({ ok: true, settingsRoutingAndCopy: true }, null, 2));
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

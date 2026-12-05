@@ -10,6 +10,10 @@ import { importHistoryCopy } from "../lib/import-history-copy";
 import { LOCALE_BCP47, resolvePreferredLocale } from "../lib/locale-language";
 import { settingsCopy } from "../lib/settings/copy";
 import type { Locale } from "../lib/types";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 const locales: Locale[] = ["zh", "zh-TW", "en", "fr", "ja", "es"];
 const translatedLocales: Locale[] = ["fr", "ja", "es"];
@@ -169,3 +173,6 @@ function assertCatalog(
 function placeholders(value: string) {
   return [...value.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].map((match) => match[1]).sort();
 }
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

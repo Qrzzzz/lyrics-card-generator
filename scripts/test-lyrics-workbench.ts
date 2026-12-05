@@ -25,6 +25,10 @@ import {
   type LyricsHistoryEntry
 } from "../lib/lyrics-workbench";
 import { createLyricDocumentV2 } from "../lib/lyrics-document-v2";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 // Selection-based transforms operate on complete logical lines, even when the
 // browser selection begins or ends in the middle of a line.
@@ -335,3 +339,6 @@ for (const [query, id] of [["时间戳", "lrc"], ["時間軸", "lrc"], ["TIMESTA
 }
 assert.deepEqual(searchLyricsTools("does-not-match-[anything]", getLyricsWorkspaceCopy("en")), []);
 console.log("Tool discovery, synonyms, six locales and registry uniqueness passed.");
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

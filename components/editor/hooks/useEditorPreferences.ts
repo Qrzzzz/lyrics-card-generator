@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import { documentLanguageForLocale } from "@/lib/locale-language";
+import { ensureLocaleLoaded, getLocaleBundleVersion, subscribeLocaleBundle } from "@/lib/locale-bundle";
 import { shutdownCoordinator } from "@/lib/persistence/shutdown-coordinator";
 import {
   isSupportedLocale,
@@ -29,6 +30,7 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
   const systemDark = useSystemDarkAppearance();
   const [isDesktopShell, setIsDesktopShell] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+  useSyncExternalStore(subscribeLocaleBundle, getLocaleBundleVersion, getLocaleBundleVersion);
   const currentLocaleRef = useRef(currentLocale);
   currentLocaleRef.current = currentLocale;
   // One lifetime-stable coordinator preserves both latest-intent composition
@@ -75,8 +77,12 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
     }
   }
 
-  function setLocale(locale: Locale) {
+  async function setLocale(locale: Locale) {
     currentLocaleRef.current = locale;
+    await ensureLocaleLoaded(locale);
+    if (currentLocaleRef.current !== locale) {
+      return;
+    }
     applyLocale(locale);
     // Locale changes persist immediately, matching the rest of the settings dialog.
     preferenceSaveCoordinatorRef.current!.queueLocale(locale);
@@ -102,7 +108,7 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
 
     // Ignore a late load after unmount so it cannot revive stale preferences.
     void loadAppPreferences()
-      .then((storedPreferences) => {
+      .then(async (storedPreferences) => {
         if (!active) {
           return;
         }
@@ -117,6 +123,10 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
         setUserSettings(loadedSettings);
         syncWindowMaterial(loadedSettings);
         if (isSupportedLocale(storedLocale)) {
+          await ensureLocaleLoaded(storedLocale);
+          if (!active) {
+            return;
+          }
           applyLocaleRef.current(storedLocale);
         }
       })
