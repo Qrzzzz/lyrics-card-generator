@@ -26,46 +26,46 @@ export async function waitForVisible(testId) {
 
 export async function selectSettingsSection(section) {
   await ctx.page.getByTestId(`settings-tab-${section}`).click();
-  await ctx.page.locator(`[data-settings-panel="${section}"]:not([hidden])`).waitFor({ state: "visible" });
+  await page.locator(`[data-settings-panel="${section}"]:not([hidden])`).waitFor({ state: "visible" });
 }
 
 export async function setAppReducedMotion(enabled) {
-  await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+  await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
   await waitForVisible("settings-surface");
   await selectSettingsSection("general");
-  const toggle = ctx.page.getByTestId("reduce-motion-toggle");
+  const toggle = page.getByTestId("reduce-motion-toggle");
   if (await toggle.getAttribute("aria-checked") !== String(enabled)) {
     await toggle.click();
   }
-  await ctx.page.waitForFunction(
+  await page.waitForFunction(
     (expected) => document.body.getAttribute("data-reduce-motion") === String(expected),
     enabled
   );
-  await ctx.page.getByTestId("settings-close-button").click();
-  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await page.getByTestId("settings-close-button").click();
+  await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
 }
 
 export async function setWindowSize(width, height) {
-  await ctx.electronApp.evaluate(({ BrowserWindow }, size) => {
+  await electronApp.evaluate(({ BrowserWindow }, size) => {
     const window = BrowserWindow.getAllWindows()[0];
     window.unmaximize();
     window.setContentSize(size.width, size.height, false);
   }, { width, height });
-  await ctx.page.waitForFunction(
+  await page.waitForFunction(
     (size) => Math.abs(window.innerWidth - size.width) <= 2 && Math.abs(window.innerHeight - size.height) <= 2,
     { width, height },
     { timeout: 10_000 }
   );
-  await waitForLayoutStable(ctx.page.getByTestId("editor-surface"));
+  await waitForLayoutStable(page.getByTestId("editor-surface"));
 }
 
 export async function assertSettingsHistoryBarChrome() {
-  const back = ctx.page.getByTestId("settings-history-back");
-  const forward = ctx.page.getByTestId("settings-history-forward");
-  await ctx.page.locator(".settings-history-bar__link").first().focus();
-  await ctx.page.keyboard.press("Shift+Tab");
+  const back = page.getByTestId("settings-history-back");
+  const forward = page.getByTestId("settings-history-forward");
+  await page.locator(".settings-history-bar__link").first().focus();
+  await page.keyboard.press("Shift+Tab");
 
-  const chrome = await ctx.page.getByTestId("settings-history-bar").evaluate((bar) => {
+  const chrome = await page.getByTestId("settings-history-bar").evaluate((bar) => {
     const buttons = bar.querySelector(".settings-history-bar__buttons");
     const path = bar.querySelector(".settings-history-bar__path");
     const backButton = bar.querySelector('[data-testid="settings-history-back"]');
@@ -135,7 +135,7 @@ export async function assertSettingsHistoryBarChrome() {
 
 export async function waitForLayoutStable(locator, timeout = 5_000) {
   await locator.waitFor({ state: "visible", timeout });
-  await ctx.page.waitForFunction(
+  await page.waitForFunction(
     (selector) => {
       const element = document.querySelector(selector);
       if (!element) return false;
@@ -161,50 +161,50 @@ export async function waitForLayoutStable(locator, timeout = 5_000) {
 }
 
 export async function prepareSettingsScreenshot() {
-  await waitForLayoutStable(ctx.page.getByTestId("settings-surface"), 10_000);
+  await waitForLayoutStable(page.getByTestId("settings-surface"), 10_000);
   // Preference saves may finish just after navigation. Give the queue time to
   // publish its result, then wait until global transient feedback has cleared.
-  await waitForLayoutStable(ctx.page.getByTestId("settings-surface"));
-  await ctx.page.waitForFunction(() => !Array.from(document.querySelectorAll('[data-testid="app-toast"]')).some((toast) => (
+  await waitForLayoutStable(page.getByTestId("settings-surface"));
+  await page.waitForFunction(() => !Array.from(document.querySelectorAll('[data-testid="app-toast"]')).some((toast) => (
     toast instanceof HTMLElement && toast.getClientRects().length > 0
   )), undefined, { timeout: 10_000 });
-  await waitForLayoutStable(ctx.page.getByTestId("settings-surface"));
+  await waitForLayoutStable(page.getByTestId("settings-surface"));
 }
 
 export async function activateLyricsTool(id) {
-  await ctx.page.getByTestId("lyrics-command-search").click();
-  await ctx.page.getByTestId("lyrics-tool-query").waitFor({ state: "visible" });
-  await ctx.page.getByTestId("lyrics-tool-result-" + id).click();
-  await ctx.page.getByTestId("lyrics-tool-palette").waitFor({ state: "detached" });
-  await ctx.page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.getByTestId("lyrics-command-search").click();
+  await page.getByTestId("lyrics-tool-query").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-tool-result-" + id).click();
+  await page.getByTestId("lyrics-tool-palette").waitFor({ state: "detached" });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 export async function waitForLyricsLineBudget(expected, timeout = 5_000) {
-  const previousTab = await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab");
-  const panel = ctx.page.getByTestId("lyrics-review-panel");
+  const previousTab = await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab");
+  const panel = page.getByTestId("lyrics-review-panel");
   if (!(await panel.isVisible().catch(() => false))) {
     await activateLyricsTool("budget");
     await panel.waitFor({ state: "visible", timeout });
   }
-  await ctx.page.waitForFunction(
+  await page.waitForFunction(
     (text) => document.querySelector('[data-testid="lyrics-line-budget"]')?.textContent?.includes(text),
     expected,
     { timeout }
   );
-  const text = await ctx.page.getByTestId("lyrics-line-budget").textContent() ?? "";
-  if (await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-mobile-drawer") === "true") await ctx.page.getByTestId("lyrics-sidebar-close-drawer").click();
-  else await ctx.page.getByTestId("lyrics-sidebar-tab-" + (previousTab === "review" ? "cleanup" : previousTab)).click();
+  const text = await page.getByTestId("lyrics-line-budget").textContent() ?? "";
+  if (await page.getByTestId("lyrics-sidebar").getAttribute("data-mobile-drawer") === "true") await page.getByTestId("lyrics-sidebar-close-drawer").click();
+  else await page.getByTestId("lyrics-sidebar-tab-" + (previousTab === "review" ? "cleanup" : previousTab)).click();
   return text;
 }
 
 export async function waitForCompleteExportEnabled(timeout = 15_000) {
   try {
-    await ctx.page.waitForFunction((buttonSelector) => {
+    await page.waitForFunction((buttonSelector) => {
       const button = document.querySelector(buttonSelector);
       return button instanceof HTMLButtonElement && !button.disabled;
     }, activeCompleteExportButtonSelector, { timeout });
   } catch (error) {
-    const diagnostics = await ctx.page.evaluate((buttonSelector) => {
+    const diagnostics = await page.evaluate((buttonSelector) => {
       const button = document.querySelector(buttonSelector);
       const activePanel = button?.closest('[data-testid="export-settings-panel"][data-active="true"]');
       const alert = activePanel?.querySelector('[role="alert"]') ?? document.querySelector('[role="alert"]');
@@ -239,7 +239,7 @@ export async function waitForCompleteExportEnabled(timeout = 15_000) {
 }
 
 export async function waitForActiveDescendant(expected, timeout = 5_000) {
-  await ctx.page.waitForFunction(
+  await page.waitForFunction(
     (id) => document.querySelector('[aria-label="歌曲搜索"]')?.getAttribute("aria-activedescendant") === id,
     expected,
     { timeout }
@@ -255,7 +255,7 @@ export async function fillExact(locator, value, timeout = 5_000) {
 }
 
 export async function assertExportHost(stepLabel) {
-  const state = await ctx.page.evaluate(() => {
+  const state = await page.evaluate(() => {
     const host = document.querySelector("[data-export-card-host]");
     const focusable = host?.querySelectorAll(
       'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])'
@@ -277,7 +277,7 @@ export async function assertExportHost(stepLabel) {
 
 
 export async function measureExportCard() {
-  return ctx.page.evaluate((overflowTolerance) => {
+  return page.evaluate((overflowTolerance) => {
     const root = document.querySelector("[data-export-card-host] [data-export-card]");
     const lyrics = root?.querySelector("[data-card-lyrics]");
     const viewport = root?.querySelector("[data-card-lyrics-viewport]");
@@ -299,7 +299,7 @@ export async function measureExportCard() {
 }
 
 export async function measureExportCardOrphans() {
-  return ctx.page.evaluate(() => {
+  return page.evaluate(() => {
     const root = document.querySelector("[data-export-card-host] [data-export-card]");
     if (!(root instanceof HTMLElement)) return null;
     const details = Array.from(root.querySelectorAll("[data-auto-width-line]")).map((element) => {
@@ -411,12 +411,12 @@ export async function waitForStableSliderValue(locator, stableMs = 500, timeoutM
   assert.fail(`Slider value did not settle within ${timeoutMs}ms; last value: ${latest}`);
 }
 
-export async function selectChoiceValue(value, root = ctx.page) {
+export async function selectChoiceValue(value, root = page) {
   const trigger = root.locator(`.choice-dropdown[data-choice-values~="${value}"]`).getByRole("combobox");
   await trigger.scrollIntoViewIfNeeded();
   await waitForLayoutStable(trigger);
   await trigger.click();
-  const menu = ctx.page.locator(`[role="listbox"][data-choice-menu~="${value}"]`);
+  const menu = page.locator(`[role="listbox"][data-choice-menu~="${value}"]`);
   const option = menu.locator(`[data-segment-value="${value}"]`);
   await option.click();
   await menu.waitFor({ state: "hidden" });

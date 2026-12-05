@@ -31,11 +31,11 @@ export async function assertLyricsWorkspace(width, height) {
     const shared = document.querySelector('[data-testid="lyrics-shared-scroll"]');
     const documentColumn = document.querySelector('#lyrics-workspace-editor');
     const tools = document.querySelector('[data-testid="lyrics-sidebar"]');
-    const pageViewport = tools?.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
+    const pageViewport = tools?.querySelector('[data-testid="lyrics-translation-page-viewport"]');
     const toolsPanel = tools?.querySelector('[role="tabpanel"]:not([hidden])');
-    const translationPage = toolsPanel?.matches('[data-testid="lyrics-translation-home-ctx.page"]')
+    const translationPage = toolsPanel?.matches('[data-testid="lyrics-translation-home-page"]')
       ? toolsPanel
-      : toolsPanel?.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+      : toolsPanel?.querySelector('[data-testid="lyrics-translation-home-page"]');
     const firstToolsSection = toolsPanel?.querySelector('.lyrics-sidebar-section');
     const commandBar = document.querySelector('[data-testid="lyrics-command-bar"]');
     const statusBar = document.querySelector('[data-testid="lyrics-status-bar"]');
@@ -291,8 +291,8 @@ export async function assertLyricsWorkspace(width, height) {
   assert.equal(new Set(result.textareaStyles.map(style => style.surfaceBackground)).size, 1, `${width}x${height} gives original and translation a consistent surface`);
   assert.ok(result.textareaWidths.every((value) => value >= 260), `${width}x${height} keeps both bilingual editors usable: ${result.textareaWidths}`);
   assert.ok(result.horizontalOverflow <= 1, `${width}x${height} avoids document horizontal overflow: ${result.horizontalOverflow}`);
-  if (ctx.runVisualDiagnostics) {
-    await ctx.page.screenshot({ path: path.join(reportDirectory, `step-two-${width}x${height}.png`), fullPage: false });
+  if (runVisualDiagnostics) {
+    await page.screenshot({ path: path.join(reportDirectory, `step-two-${width}x${height}.png`), fullPage: false });
   }
   await assertExportHost(`step two ${width}x${height}`);
 }
@@ -301,29 +301,29 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   // Operate through real selections and keyboard events so undo history and
   // sidebar commands are validated at the same boundary users exercise.
   await setWindowSize(1280, 900);
-  await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
-  await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
-  const firstCommand = ctx.page.getByTestId("lyrics-command-bar").locator("button").first();
+  await page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-sidebar-tab-cleanup").click();
+  const firstCommand = page.getByTestId("lyrics-command-bar").locator("button").first();
   assert.equal(await firstCommand.getAttribute("data-testid"), "lyrics-command-undo", "the top toolbar leads with operation history");
-  assert.equal(await ctx.page.getByTestId("lyrics-command-search").isVisible(), true, "tool search stays directly discoverable");
+  assert.equal(await page.getByTestId("lyrics-command-search").isVisible(), true, "tool search stays directly discoverable");
 
   const keepFixture = "before line\nkeep this exact text\nafter line";
   await fillExact(originalLyrics, keepFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
   assert.equal(
-    await ctx.page.getByTestId("lyrics-command-keep-selection").isDisabled(),
+    await page.getByTestId("lyrics-command-keep-selection").isDisabled(),
     true,
     "keep-selection is unavailable without an explicit selection"
   );
   const keepStart = keepFixture.indexOf("this exact");
   await selectLyricsRange(originalLyrics, keepStart, keepStart + "this exact".length);
   assert.equal(
-    await ctx.page.getByTestId("lyrics-command-keep-selection").isEnabled(),
+    await page.getByTestId("lyrics-command-keep-selection").isEnabled(),
     true,
     "an explicit selection enables keep-selection"
   );
-  await ctx.page.getByTestId("lyrics-command-keep-selection").click();
-  await ctx.page.getByTestId("lyrics-keep-selection-apply").click();
+  await page.getByTestId("lyrics-command-keep-selection").click();
+  await page.getByTestId("lyrics-keep-selection-apply").click();
   assert.equal(
     await originalLyrics.inputValue(),
     "this exact",
@@ -334,11 +334,11 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
     { start: 0, end: "this exact".length },
     "keep-selection restores the retained range as the active selection"
   );
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
   assert.equal(await originalLyrics.inputValue(), keepFixture, "keep-selection participates in operation-level undo");
-  await ctx.page.getByTestId("lyrics-command-redo").click();
+  await page.getByTestId("lyrics-command-redo").click();
   assert.equal(await originalLyrics.inputValue(), "this exact", "redo reapplies keep-selection");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
 
   const translationKeepFixture = "avant\ngarder exactement ceci\naprès";
   await fillExact(translationLyrics, translationKeepFixture);
@@ -348,8 +348,8 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
     translationKeepStart,
     translationKeepStart + "exactement".length
   );
-  await ctx.page.getByTestId("lyrics-command-keep-selection").click();
-  await ctx.page.getByTestId("lyrics-keep-selection-apply").click();
+  await page.getByTestId("lyrics-command-keep-selection").click();
+  await page.getByTestId("lyrics-keep-selection-apply").click();
   assert.equal(
     await translationLyrics.inputValue(),
     "exactement",
@@ -360,15 +360,15 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
     keepFixture,
     "keeping a translation selection leaves the original column untouched"
   );
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
 
   const scopedFixture = "alpha  \nkeep\u200B\nomega  ";
   await fillExact(originalLyrics, scopedFixture);
   await selectLyricsRange(originalLyrics, 0, "alpha  ".length);
-  await ctx.page.waitForFunction(() => /原文第 1.*1 行/.test(
+  await page.waitForFunction(() => /原文第 1.*1 行/.test(
     document.querySelector('[data-testid="lyrics-cleanup-scope-summary"]')?.textContent ?? ""
   ));
-  const scopeContext = ctx.page.getByTestId("lyrics-cleanup-context");
+  const scopeContext = page.getByTestId("lyrics-cleanup-context");
   assert.equal(await scopeContext.locator("h2").count(), 0, "scope is presented as a compact context bar instead of a full Section");
   assert.equal(
     await scopeContext.getByRole("group").count(),
@@ -376,9 +376,9 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
     "the compact context bar contains the current-column / aligned-columns choice"
   );
   await activateLyricsTool("paste");
-  await ctx.page.waitForFunction(() => document.querySelector('[data-testid="lyrics-operation-feedback"]')?.textContent?.includes("粘贴"));
+  await page.waitForFunction(() => document.querySelector('[data-testid="lyrics-operation-feedback"]')?.textContent?.includes("粘贴"));
   assert.equal(
-    await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
+    await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
     "cleanup",
     "direct cleanup commands do not disturb the active inspector tab"
   );
@@ -387,59 +387,59 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
     "alpha\nkeep\u200B\nomega  ",
     "paste cleanup affects only the selected line and leaves out-of-range text untouched"
   );
-  assert.equal(await ctx.page.getByTestId("lyrics-command-undo").isEnabled(), true, "a programmatic cleanup enables immediate undo");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  assert.equal(await page.getByTestId("lyrics-command-undo").isEnabled(), true, "a programmatic cleanup enables immediate undo");
+  await page.getByTestId("lyrics-command-undo").click();
   assert.equal(await originalLyrics.inputValue(), scopedFixture, "undo restores the exact pre-cleanup document");
-  assert.equal(await ctx.page.getByTestId("lyrics-command-redo").isEnabled(), true, "undo exposes operation-level redo");
-  await ctx.page.getByTestId("lyrics-command-redo").click();
+  assert.equal(await page.getByTestId("lyrics-command-redo").isEnabled(), true, "undo exposes operation-level redo");
+  await page.getByTestId("lyrics-command-redo").click();
   assert.equal(await originalLyrics.inputValue(), "alpha\nkeep\u200B\nomega  ", "redo reapplies the scoped cleanup");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
 
   const blankFixture = "alpha\n\n\nomega";
   await fillExact(originalLyrics, blankFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
   await activateLyricsTool("collapse");
   assert.equal(await originalLyrics.inputValue(), "alpha\n\nomega", "blank-line shortcut collapses consecutive blanks in the active scope");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
   assert.equal(await originalLyrics.inputValue(), blankFixture, "blank-line shortcut participates in operation-level undo");
 
   const previewFixture = "[Verse 1]\n[00:01.00]World\nEnd";
   await fillExact(originalLyrics, previewFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
-  assert.equal(await ctx.page.getByTestId("lyrics-cleanup-more").getAttribute("open"), null, "cleanup tools do not require a disclosure");
-  await ctx.page.getByTestId("lyrics-cleanup-lrc-preview").click();
-  await ctx.page.getByTestId("lyrics-cleanup-lrc-preview-result").waitFor({ state: "visible" });
+  assert.equal(await page.getByTestId("lyrics-cleanup-more").getAttribute("open"), null, "cleanup tools do not require a disclosure");
+  await page.getByTestId("lyrics-cleanup-lrc-preview").click();
+  await page.getByTestId("lyrics-cleanup-lrc-preview-result").waitFor({ state: "visible" });
   assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-lrc-preview-result").evaluate((node) => Boolean(node.closest(".lyrics-sidebar-operation"))),
+    await page.getByTestId("lyrics-cleanup-lrc-preview-result").evaluate((node) => Boolean(node.closest(".lyrics-sidebar-operation"))),
     true,
     "LRC preview expands inline beneath its operation"
   );
   assert.equal(await originalLyrics.inputValue(), previewFixture, "LRC preview is non-mutating");
-  await ctx.page.getByTestId("lyrics-cleanup-lrc-apply").click();
+  await page.getByTestId("lyrics-cleanup-lrc-apply").click();
   assert.equal(await originalLyrics.inputValue(), "[Verse 1]\nWorld\nEnd", "LRC cleanup applies only after preview confirmation");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
-  await ctx.page.getByTestId("lyrics-tags-preview").click();
-  await ctx.page.getByTestId("lyrics-tags-preview-result").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-tags-preview").click();
+  await page.getByTestId("lyrics-tags-preview-result").waitFor({ state: "visible" });
   assert.equal(await originalLyrics.inputValue(), previewFixture, "paragraph-label preview is non-mutating");
-  await ctx.page.getByTestId("lyrics-tags-apply").click();
+  await page.getByTestId("lyrics-tags-apply").click();
   assert.equal(await originalLyrics.inputValue(), "[00:01.00]World\nEnd", "paragraph-label cleanup applies only after explicit confirmation");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
 
   const nonAlignedLyrics = "one\n\nkeep\ntwo";
   const nonAlignedTranslation = "uno\ntranslated content\nmantener\ndos";
   await fillExact(originalLyrics, nonAlignedLyrics);
   await fillExact(translationLyrics, nonAlignedTranslation);
   await selectLyricsRange(originalLyrics, 0, 0);
-  await ctx.page.getByTestId("lyrics-cleanup-scope-synchronized").click();
+  await page.getByTestId("lyrics-cleanup-scope-synchronized").click();
   assert.match(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-summary").textContent(),
+    await page.getByTestId("lyrics-cleanup-scope-summary").textContent(),
     /原文\/译文全栏/,
     "the synchronized whole-document context explicitly names both columns"
   );
-  await ctx.page.getByTestId("lyrics-cleanup-blank-all-preview").click();
-  await ctx.page.getByTestId("lyrics-cleanup-blank-all-preview-result").waitFor({ state: "visible" });
-  assert.match(await ctx.page.getByTestId("lyrics-cleanup-blank-all-preview-result").textContent(), /0 个空行/, "zero-change synchronized cleanup reports an explicit preview");
-  assert.equal(await ctx.page.getByTestId("lyrics-cleanup-blank-all").isDisabled(), true, "zero-change synchronized cleanup cannot silently mutate either column");
+  await page.getByTestId("lyrics-cleanup-blank-all-preview").click();
+  await page.getByTestId("lyrics-cleanup-blank-all-preview-result").waitFor({ state: "visible" });
+  assert.match(await page.getByTestId("lyrics-cleanup-blank-all-preview-result").textContent(), /0 个空行/, "zero-change synchronized cleanup reports an explicit preview");
+  assert.equal(await page.getByTestId("lyrics-cleanup-blank-all").isDisabled(), true, "zero-change synchronized cleanup cannot silently mutate either column");
   assert.equal(await originalLyrics.inputValue(), nonAlignedLyrics, "synchronized cleanup preserves an original-only blank row");
   assert.equal(await translationLyrics.inputValue(), nonAlignedTranslation, "synchronized cleanup preserves the translated content aligned to that row");
 
@@ -448,11 +448,11 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   await fillExact(originalLyrics, alignedLyrics);
   await fillExact(translationLyrics, alignedTranslation);
   await selectLyricsRange(originalLyrics, 0, 0);
-  assert.equal(await ctx.page.getByTestId("lyrics-cleanup-blank-all").isEnabled(), true, "mutually blank rows enable the explicit synchronized confirmation");
-  await ctx.page.getByTestId("lyrics-cleanup-blank-all").click();
+  assert.equal(await page.getByTestId("lyrics-cleanup-blank-all").isEnabled(), true, "mutually blank rows enable the explicit synchronized confirmation");
+  await page.getByTestId("lyrics-cleanup-blank-all").click();
   assert.equal(await originalLyrics.inputValue(), "one\nkeep\ntwo", "synchronized cleanup removes a mutually blank row from the original");
   assert.equal(await translationLyrics.inputValue(), "uno\nmantener\ndos", "synchronized cleanup removes the same row from the translation");
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
   assert.equal(await originalLyrics.inputValue(), alignedLyrics, "undo restores synchronized original rows");
   assert.equal(await translationLyrics.inputValue(), alignedTranslation, "undo restores synchronized translation rows");
 
@@ -470,63 +470,63 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   await selectLyricsRange(originalLyrics, anchorStart, anchorStart + "hidden\u200Bcharacter".length, 0.62);
   const beforeTabChange = await getLyricsContext(originalLyrics);
   assert.ok(beforeTabChange.scrollTop > 0, "tab-state regression starts from a scrolled editor anchor");
-  const sidebarTabBeforeReview = await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab");
+  const sidebarTabBeforeReview = await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab");
   await activateLyricsTool("budget");
-  await ctx.page.getByTestId("lyrics-review-panel").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-review-panel").waitFor({ state: "visible" });
   const afterTabChange = await getLyricsContext(originalLyrics);
   assertSameSelection(beforeTabChange, afterTabChange, "opening the toolbar review");
   assert.ok(Math.abs(afterTabChange.scrollTop - beforeTabChange.scrollTop) <= 1, "opening toolbar review preserves shared scroll position");
   assert.equal(
-    await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
+    await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
     "review",
     "diagnostics are integrated into the Review workspace"
   );
-  assert.ok(await ctx.page.getByTestId("lyrics-review-issue").count() >= 2, "Review reports repeated and invisible-character diagnostics without deleting lyrics");
+  assert.ok(await page.getByTestId("lyrics-review-issue").count() >= 2, "Review reports repeated and invisible-character diagnostics without deleting lyrics");
   assert.equal(await originalLyrics.inputValue(), navigationFixture, "Review diagnostics never silently remove repeated choruses");
-  const invisibleIssue = ctx.page.getByTestId("lyrics-review-issue").filter({ hasText: "不可见" }).first();
+  const invisibleIssue = page.getByTestId("lyrics-review-issue").filter({ hasText: "不可见" }).first();
   await invisibleIssue.click();
-  await expect(ctx.page.getByTestId("lyrics-command-position")).toContainText("第 42 / 60 行");
+  await expect(page.getByTestId("lyrics-command-position")).toContainText("第 42 / 60 行");
 
   await activateLyricsTool("budget");
-  await ctx.page.getByTestId("lyrics-line-budget").waitFor({ state: "visible" });
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar-tab-review").count(), 1, "Review is an independent sidebar workspace");
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar-tab-source").count(), 0, "Source is removed from the sidebar tabs");
-  await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
+  await page.getByTestId("lyrics-line-budget").waitFor({ state: "visible" });
+  assert.equal(await page.getByTestId("lyrics-sidebar-tab-review").count(), 1, "Review is an independent sidebar workspace");
+  assert.equal(await page.getByTestId("lyrics-sidebar-tab-source").count(), 0, "Source is removed from the sidebar tabs");
+  await page.getByTestId("lyrics-sidebar-tab-cleanup").click();
 
-  await ctx.page.getByTestId("lyrics-command-fetch").click();
-  await ctx.page.getByTestId("lyrics-fetch-panel-boundary").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-command-fetch").click();
+  await page.getByTestId("lyrics-fetch-panel-boundary").waitFor({ state: "visible" });
   assert.equal(
-    await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
+    await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
     sidebarTabBeforeReview,
     "independent fetch action does not replace the active editing inspector"
   );
-  await ctx.page.getByTestId("lyrics-fetch-close").click();
+  await page.getByTestId("lyrics-fetch-close").click();
 
   await fillExact(originalLyrics, originalFixture);
   await fillExact(translationLyrics, translationFixture);
-  await ctx.page.getByTestId("lyrics-sidebar-tab-translation").click();
+  await page.getByTestId("lyrics-sidebar-tab-translation").click();
 
   const hiddenEditorFixture = `${originalFixture}\noriginal tail  `;
   await fillExact(originalLyrics, hiddenEditorFixture);
   await fillExact(translationLyrics, translationFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
   await selectLyricsRange(translationLyrics, 0, 0);
-  const translationToggle = ctx.page.getByTestId("translation-toggle");
+  const translationToggle = page.getByTestId("translation-toggle");
   await translationToggle.click();
   await translationLyrics.waitFor({ state: "detached" });
   assert.match(
-    await ctx.page.getByTestId("lyrics-command-position").textContent(),
+    await page.getByTestId("lyrics-command-position").textContent(),
     /原文/,
     "disabling the active translation editor transfers command scope to the visible original"
   );
-  await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
+  await page.getByTestId("lyrics-sidebar-tab-cleanup").click();
   assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-active").getAttribute("aria-pressed"),
+    await page.getByTestId("lyrics-cleanup-scope-active").getAttribute("aria-pressed"),
     "true",
     "disabling translation resets cleanup to the explicit active-column scope"
   );
   assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-synchronized").getAttribute("aria-pressed"),
+    await page.getByTestId("lyrics-cleanup-scope-synchronized").getAttribute("aria-pressed"),
     "false",
     "a hidden translation column cannot leave synchronized cleanup selected"
   );
@@ -536,9 +536,9 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
     `${originalFixture}\noriginal tail`,
     "cleanup after hiding translation edits the visible original instead of the detached translation"
   );
-  await ctx.page.getByTestId("lyrics-command-undo").click();
+  await page.getByTestId("lyrics-command-undo").click();
   assert.equal(await originalLyrics.inputValue(), hiddenEditorFixture, "hidden-editor scope cleanup remains undoable");
-  await ctx.page.getByTestId("lyrics-sidebar-tab-translation").click();
+  await page.getByTestId("lyrics-sidebar-tab-translation").click();
   await translationToggle.click();
   await translationLyrics.waitFor({ state: "visible" });
   assert.equal(

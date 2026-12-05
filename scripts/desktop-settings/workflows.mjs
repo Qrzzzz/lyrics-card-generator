@@ -103,14 +103,14 @@ await assertTitlebarWindowInteractions();
 
   for (const section of ["general", "appearance", "export", "ai", "about"]) {
     await selectSettingsSection(section);
-    const heading = ctx.page.getByTestId(`settings-ctx.page-heading-${section}`);
+    const heading = ctx.page.getByTestId(`settings-page-heading-${section}`);
     await heading.waitFor({ state: "visible" });
     assert.ok((await heading.textContent())?.trim(), `${section} settings home includes a concise heading and description`);
     assert.equal(await heading.locator("h2").count(), 1, `${section} ctx.page heading uses the h2 level below the settings h1`);
   }
 
   await selectSettingsSection("appearance");
-  const appearancePanel = ctx.page.locator('[data-settings-panel="appearance"]:not([hidden])');
+  const appearancePanel = page.locator('[data-settings-panel="appearance"]:not([hidden])');
   const appearanceRadioNames = await appearancePanel.getByRole("combobox").evaluateAll((groups) => (
     groups.map((group) => document.getElementById(group.getAttribute("aria-labelledby"))?.textContent?.trim() ?? group.getAttribute("aria-label")?.trim() ?? "")
   ));
@@ -126,7 +126,7 @@ await assertTitlebarWindowInteractions();
   await accentSwatches.getByRole("radio").nth(1).press("End");
   assert.equal(await accentSwatches.getByRole("radio").last().getAttribute("aria-checked"), "true", "End selects the last accent");
   await selectChoiceValue("custom", appearancePanel);
-  const customAccent = ctx.page.getByTestId("custom-accent-input");
+  const customAccent = page.getByTestId("custom-accent-input");
   const customAccentId = await customAccent.getAttribute("id");
   assert.ok(customAccentId, "custom accent receives a real input ID");
   assert.equal(await appearancePanel.locator(`label[for="${customAccentId}"]`).count(), 1, "custom accent has a real associated label");
@@ -147,16 +147,16 @@ await assertTitlebarWindowInteractions();
   await customAccent.fill("#336699");
   assert.equal(await customAccent.getAttribute("aria-invalid"), "false", "valid custom accents clear the error state");
 
-  const uiFontFamily = ctx.page.getByTestId("ui-font-family-input");
+  const uiFontFamily = page.getByTestId("ui-font-family-input");
   await uiFontFamily.fill("Segoe UI; color:red");
   assert.equal(await uiFontFamily.getAttribute("aria-invalid"), "true", "unsafe font-family input is rejected accessibly");
-  await ctx.page.getByTestId("restore-system-font").click();
+  await page.getByTestId("restore-system-font").click();
   assert.equal(await uiFontFamily.inputValue(), "", "system-font restoration clears the raw CSS font-family value");
   assert.equal(await uiFontFamily.getAttribute("aria-invalid"), "false", "system-font restoration returns to a valid state");
   await prepareSettingsScreenshot();
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-appearance-audit.png"), fullPage: false });
+  await page.screenshot({ path: path.join(reportDirectory, "settings-appearance-audit.png"), fullPage: false });
 
-  const settingsContentScroll = ctx.page.locator(".settings-wing__content-scroll");
+  const settingsContentScroll = page.locator(".settings-wing__content-scroll");
   // Responsive columns can fit appearance on one screen. Constrain the test
   // viewport explicitly so this checks scroll restoration, not content length.
   const previousScrollMaxHeight = await settingsContentScroll.evaluate((element) => {
@@ -169,12 +169,12 @@ await assertTitlebarWindowInteractions();
   });
   assert.ok(await settingsContentScroll.evaluate((element) => element.scrollTop) > 0, "appearance can establish a non-zero settings scroll position");
   await selectSettingsSection("about");
-  await ctx.page.waitForFunction(() => document.querySelector(".settings-wing__content-scroll")?.scrollTop === 0);
-  assert.equal(await settingsContentScroll.evaluate((element) => element.scrollTop), 0, "a newly selected settings destination starts at its heading instead of inheriting another ctx.page's scroll");
+  await page.waitForFunction(() => document.querySelector(".settings-wing__content-scroll")?.scrollTop === 0);
+  assert.equal(await settingsContentScroll.evaluate((element) => element.scrollTop), 0, "a newly selected settings destination starts at its heading instead of inheriting another page's scroll");
   await settingsContentScroll.evaluate((element, previous) => {
     element.style.maxHeight = previous;
   }, previousScrollMaxHeight);
-  const offlineLicenseLinks = ctx.page.getByTestId("offline-license-links").locator("a");
+  const offlineLicenseLinks = page.getByTestId("offline-license-links").locator("a");
   assert.deepEqual(await offlineLicenseLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href"))), [
     "/licenses/LICENSE-Lyrics-Card-Generator.txt",
     "/licenses/THIRD-PARTY-NOTICES.txt",
@@ -182,7 +182,7 @@ await assertTitlebarWindowInteractions();
     "/fonts/LICENSE-SourceHanSerif.txt",
     "/licenses/LICENSE-SaltUI.txt"
   ], "desktop About exposes every bundled app and font license entry");
-  const packagedLicenseTexts = await ctx.page.evaluate(async () => await Promise.all([
+  const packagedLicenseTexts = await page.evaluate(async () => await Promise.all([
     fetch("/licenses/LICENSE-Lyrics-Card-Generator.txt").then(async (response) => response.ok ? await response.text() : `HTTP ${response.status}`),
     fetch("/licenses/THIRD-PARTY-NOTICES.txt").then(async (response) => response.ok ? await response.text() : `HTTP ${response.status}`),
     fetch("/fonts/LICENSE-SourceHanSans.txt").then(async (response) => response.ok ? await response.text() : `HTTP ${response.status}`),
@@ -193,148 +193,148 @@ await assertTitlebarWindowInteractions();
   assert.match(packagedLicenseTexts[1], /Source Han Sans SC Heavy[\s\S]*Source Han Serif SC Heavy/, "packaged desktop serves third-party notices offline");
   assert.ok(packagedLicenseTexts.slice(2, 4).every((text) => /SIL OPEN FONT LICENSE/i.test(text)), "packaged desktop serves both Source Han license texts offline");
   assert.match(packagedLicenseTexts[4], /Apache License[\s\S]*Version 2\.0/, "packaged desktop serves the SaltUI license offline");
-  assert.equal(await ctx.page.getByTestId("salt-ui-acknowledgement").getAttribute("href"), "https://github.com/Moriafly/SaltUI", "About credits SaltUI and links its upstream project");
+  assert.equal(await page.getByTestId("salt-ui-acknowledgement").getAttribute("href"), "https://github.com/Moriafly/SaltUI", "About credits SaltUI and links its upstream project");
   await prepareSettingsScreenshot();
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-about-licenses-audit.png"), fullPage: false });
+  await page.screenshot({ path: path.join(reportDirectory, "settings-about-licenses-audit.png"), fullPage: false });
   await offlineLicenseLinks.last().scrollIntoViewIfNeeded();
   await prepareSettingsScreenshot();
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-about-license-entries-audit.png"), fullPage: false });
+  await page.screenshot({ path: path.join(reportDirectory, "settings-about-license-entries-audit.png"), fullPage: false });
 
   await selectSettingsSection("ai");
   await (await waitForVisible("ai-open-api")).click();
-  await ctx.page.getByTestId("ai-base-url-input").fill("http://attacker.example/v1");
-  await ctx.page.getByTestId("ai-model-input").fill("desktop-regression-model");
-  await ctx.page.getByTestId("ai-api-key-input").fill("sk-desktop-regression");
-  await ctx.page.getByTestId("test-ai-connection").click();
-  const connectionFailure = ctx.page.getByTestId("ai-connection-test-panel").getByRole("alert");
+  await page.getByTestId("ai-base-url-input").fill("http://attacker.example/v1");
+  await page.getByTestId("ai-model-input").fill("desktop-regression-model");
+  await page.getByTestId("ai-api-key-input").fill("sk-desktop-regression");
+  await page.getByTestId("test-ai-connection").click();
+  const connectionFailure = page.getByTestId("ai-connection-test-panel").getByRole("alert");
   await connectionFailure.waitFor({ state: "visible" });
   assert.match(await connectionFailure.textContent(), /HTTPS/, "desktop connection test rejects an unsafe remote HTTP endpoint");
   assert.doesNotMatch(await connectionFailure.textContent(), /sk-desktop-regression/, "connection errors never display the API key");
   await prepareSettingsScreenshot();
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-ai-unsafe-connection-audit.png"), fullPage: false });
-  await ctx.page.getByTestId("ai-base-url-input").fill("https://example.invalid/v1");
-  await ctx.page.getByTestId("clear-api-key").click();
+  await page.screenshot({ path: path.join(reportDirectory, "settings-ai-unsafe-connection-audit.png"), fullPage: false });
+  await page.getByTestId("ai-base-url-input").fill("https://example.invalid/v1");
+  await page.getByTestId("clear-api-key").click();
   await waitForVisible("settings-confirm-overlay");
-  const cancelConfirmation = ctx.page.getByTestId("settings-confirm-cancel");
-  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-confirm-cancel");
+  const cancelConfirmation = page.getByTestId("settings-confirm-cancel");
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-confirm-cancel");
   assert.equal(await cancelConfirmation.evaluate((node) => document.activeElement === node), true, "confirm dialog focuses the safe action");
   await cancelConfirmation.press("Shift+Tab");
-  assert.equal(await ctx.page.getByTestId("confirm-clear-api-key").evaluate((node) => document.activeElement === node), true, "confirm dialog traps reverse Tab");
-  await ctx.page.getByTestId("confirm-clear-api-key").click();
-  const apiKeyInput = ctx.page.getByTestId("ai-api-key-input");
+  assert.equal(await page.getByTestId("confirm-clear-api-key").evaluate((node) => document.activeElement === node), true, "confirm dialog traps reverse Tab");
+  await page.getByTestId("confirm-clear-api-key").click();
+  const apiKeyInput = page.getByTestId("ai-api-key-input");
   await apiKeyInput.waitFor({ state: "visible" });
-  await ctx.page.waitForFunction(() => {
+  await page.waitForFunction(() => {
     const input = document.querySelector('[data-testid="ai-api-key-input"]');
     return input instanceof HTMLInputElement && !input.disabled;
   }, undefined, { timeout: 15_000 });
   assert.equal(await apiKeyInput.inputValue(), "", "API key clear completes before the prompt-library scenario begins");
-  await ctx.page.getByTestId("settings-history-back").click();
+  await page.getByTestId("settings-history-back").click();
   await waitForVisible("ai-open-library");
   await (await waitForVisible("ai-open-defaults")).click();
-  await ctx.page.getByTestId("ai-temperature-input").fill("0.4");
-  await ctx.page.getByTestId("ai-default-style-select").selectOption("lyrical");
-  await ctx.page.getByTestId("settings-history-back").click();
+  await page.getByTestId("ai-temperature-input").fill("0.4");
+  await page.getByTestId("ai-default-style-select").selectOption("lyrical");
+  await page.getByTestId("settings-history-back").click();
   await waitForVisible("ai-open-defaults");
-  await ctx.page.getByTestId("settings-history-forward").click();
+  await page.getByTestId("settings-history-forward").click();
   await waitForVisible("ai-temperature-input");
-  await ctx.page.getByTestId("settings-history-back").click();
+  await page.getByTestId("settings-history-back").click();
   await waitForVisible("ai-open-library");
 
   await selectSettingsSection("ai");
   await (await waitForVisible("ai-open-library")).click();
-  assert.match(await ctx.page.locator('[data-settings-panel="ai"]:not([hidden])').textContent(), /6 个默认预设：1 个受保护、5 个可编辑/, "prompt statistics explain protected and editable defaults");
-  assert.match(await ctx.page.locator('[data-settings-panel="ai"]:not([hidden])').textContent(), /2 个自定义名额：已使用 0 个/, "prompt statistics report custom usage separately");
-  await ctx.page.getByTestId("preset-create").click();
-  await ctx.page.getByTestId("preset-title-input").fill("Desktop custom preset");
-  await ctx.page.getByTestId("preset-prompt-input").fill("Translate the lyrics for the packaged desktop regression test.");
-  await ctx.page.getByTestId("preset-save").click();
+  assert.match(await page.locator('[data-settings-panel="ai"]:not([hidden])').textContent(), /6 个默认预设：1 个受保护、5 个可编辑/, "prompt statistics explain protected and editable defaults");
+  assert.match(await page.locator('[data-settings-panel="ai"]:not([hidden])').textContent(), /2 个自定义名额：已使用 0 个/, "prompt statistics report custom usage separately");
+  await page.getByTestId("preset-create").click();
+  await page.getByTestId("preset-title-input").fill("Desktop custom preset");
+  await page.getByTestId("preset-prompt-input").fill("Translate the lyrics for the packaged desktop regression test.");
+  await page.getByTestId("preset-save").click();
   await waitForVisible("preset-delete");
-  await ctx.page.getByTestId("preset-delete").click();
+  await page.getByTestId("preset-delete").click();
   await waitForVisible("settings-confirm-overlay");
-  await ctx.page.getByTestId("confirm-delete-preset").click();
+  await page.getByTestId("confirm-delete-preset").click();
   await waitForVisible("preset-create");
   assert.deepEqual(rendererDialogs, [], `settings interactions must not open renderer dialogs: ${JSON.stringify(rendererDialogs)}`);
 
   await selectSettingsSection("export");
-  const settingsExportPanel = ctx.page.locator('[data-settings-panel="export"]:not([hidden])');
-  assert.equal(await ctx.page.getByTestId("new-card-defaults-group").isVisible(), true, "new-card footer defaults have their own visible group");
-  assert.equal(await ctx.page.getByTestId("file-export-defaults-group").isVisible(), true, "file export defaults have their own visible group");
+  const settingsExportPanel = page.locator('[data-settings-panel="export"]:not([hidden])');
+  assert.equal(await page.getByTestId("new-card-defaults-group").isVisible(), true, "new-card footer defaults have their own visible group");
+  assert.equal(await page.getByTestId("file-export-defaults-group").isVisible(), true, "file export defaults have their own visible group");
   const defaultFormatTrigger = settingsExportPanel.locator('.choice-dropdown[data-choice-values="png webp jpg"]').getByRole("combobox");
   assert.equal(await defaultFormatTrigger.getAttribute("data-choice-value"), "png", "PNG remains the initial default export format");
   await defaultFormatTrigger.scrollIntoViewIfNeeded();
   await waitForLayoutStable(defaultFormatTrigger);
   await defaultFormatTrigger.click();
-  const defaultMenu = ctx.page.locator('[role="listbox"][data-choice-menu="png webp jpg"]');
+  const defaultMenu = page.locator('[role="listbox"][data-choice-menu="png webp jpg"]');
   await expect(defaultMenu.getByRole("option")).toHaveText(["PNG", "WebP", "JPG"]);
   await defaultMenu.getByRole("option").first().press("Escape");
   await defaultMenu.waitFor({state: "hidden"});
   await selectChoiceValue("webp", settingsExportPanel);
-  await ctx.page.waitForFunction(() => (
+  await page.waitForFunction(() => (
     document.querySelector('[data-settings-panel="export"]:not([hidden]) .choice-dropdown[data-choice-values="png webp jpg"] [role="combobox"]')?.getAttribute('data-choice-value') === 'webp'
   ));
-  await ctx.page.getByTestId("default-generated-watermark-toggle").click();
-  assert.equal(await ctx.page.getByTestId("default-generated-watermark-toggle").getAttribute("aria-checked"), "true", "new-card watermark default can be changed independently");
+  await page.getByTestId("default-generated-watermark-toggle").click();
+  assert.equal(await page.getByTestId("default-generated-watermark-toggle").getAttribute("aria-checked"), "true", "new-card watermark default can be changed independently");
   await settingsContentScroll.evaluate((element) => { element.scrollTop = 0; });
   await prepareSettingsScreenshot();
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-card-export-audit.png"), fullPage: false });
+  await page.screenshot({ path: path.join(reportDirectory, "settings-card-export-audit.png"), fullPage: false });
 
   await selectSettingsSection("general");
-  await ctx.page.getByTestId("import-history-limit").selectOption("none");
-  await expect.poll(() => ctx.page.evaluate(async () => (await window.lyricsCardDesktop?.loadAppPreferences())?.userSettings.importHistoryLimit),
+  await page.getByTestId("import-history-limit").selectOption("none");
+  await expect.poll(() => page.evaluate(async () => (await window.lyricsCardDesktop?.loadAppPreferences())?.userSettings.importHistoryLimit),
     { timeout: 30_000 }).toBe("none");
 
   await selectSettingsSection("ai");
   await (await waitForVisible("ai-open-api")).click();
-  await ctx.page.getByTestId("ai-api-key-input").fill("sk-reset-scope-regression");
-  await expect.poll(() => ctx.page.evaluate(async () => Boolean((await window.lyricsCardDesktop?.loadAISettings())?.hasApiKey)),
+  await page.getByTestId("ai-api-key-input").fill("sk-reset-scope-regression");
+  await expect.poll(() => page.evaluate(async () => Boolean((await window.lyricsCardDesktop?.loadAISettings())?.hasApiKey)),
     { timeout: 30_000 }).toBe(true);
-  await expect.poll(() => ctx.page.evaluate(() => window.lyricsCardDesktop?.loadAISettings()), { timeout: 30_000 }).toMatchObject({ hasApiKey: true });
-  assert.equal((await ctx.page.evaluate(() => window.lyricsCardDesktop?.loadAISettings()))?.hasApiKey, true, "the replacement API key is durably stable before preference reset");
+  await expect.poll(() => page.evaluate(() => window.lyricsCardDesktop?.loadAISettings()), { timeout: 30_000 }).toMatchObject({ hasApiKey: true });
+  assert.equal((await page.evaluate(() => window.lyricsCardDesktop?.loadAISettings()))?.hasApiKey, true, "the replacement API key is durably stable before preference reset");
 
   await selectSettingsSection("general");
   await setNativeDialogDecision("accept", "恢复应用偏好默认值？");
-  await ctx.page.getByTestId("restore-app-preferences").click();
-  await expect.poll(() => ctx.page.evaluate(async () => {
+  await page.getByTestId("restore-app-preferences").click();
+  await expect.poll(() => page.evaluate(async () => {
     const preferences = await window.lyricsCardDesktop?.loadAppPreferences();
     return preferences?.userSettings.defaultExportFormat === "png"
       && preferences.userSettings.defaultShowGeneratedWatermark === false
       && preferences.userSettings.uiFontFamily === ""
       && preferences.userSettings.importHistoryLimit === "none";
   }), { timeout: 30_000 }).toBe(true);
-  assert.equal((await ctx.page.evaluate(() => window.lyricsCardDesktop?.loadAISettings()))?.hasApiKey, true, "restoring app preferences never clears the AI API key");
+  assert.equal((await page.evaluate(() => window.lyricsCardDesktop?.loadAISettings()))?.hasApiKey, true, "restoring app preferences never clears the AI API key");
 
   await selectSettingsSection("export");
   assert.equal(await settingsExportPanel.locator('.choice-dropdown[data-choice-values="png webp jpg"]').getByRole("combobox").getAttribute("data-choice-value"), "png", "restoring app preferences resets the file format default");
-  assert.equal(await ctx.page.getByTestId("default-generated-watermark-toggle").getAttribute("aria-checked"), "false", "restoring app preferences resets new-card footer defaults");
+  assert.equal(await page.getByTestId("default-generated-watermark-toggle").getAttribute("aria-checked"), "false", "restoring app preferences resets new-card footer defaults");
   await selectChoiceValue("webp", settingsExportPanel);
-  await ctx.page.waitForFunction(() => (
+  await page.waitForFunction(() => (
     document.querySelector('[data-settings-panel="export"]:not([hidden]) .choice-dropdown[data-choice-values="png webp jpg"] [role="combobox"]')?.getAttribute('data-choice-value') === 'webp'
   ));
 
   await selectSettingsSection("ai");
-  await ctx.page.getByTestId("settings-close-button").click();
-  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
+  await page.getByTestId("settings-close-button").click();
+  await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
   assert.equal(
-    await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').evaluate((node) => document.activeElement === node),
+    await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').evaluate((node) => document.activeElement === node),
     true,
     "closing settings restores focus to the step-one settings button"
   );
-  await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
-  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="open"]').waitFor({ state: "visible" });
-  await ctx.page.getByTestId("settings-close-button").click();
-  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
+  await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+  await page.locator('[data-testid="settings-surface"][data-surface-state="open"]').waitFor({ state: "visible" });
+  await page.getByTestId("settings-close-button").click();
+  await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
 }
 
 export async function assertSettingsWorkspaceWorkflow() {
   // This workflow needs a song source for its fetch-panel assertions. Establish
   // that fixture directly instead of inheriting the isolated search test's state.
-  await ctx.page.locator('button[data-step-id="link"]').click();
-  await ctx.page.getByRole("combobox", { name: "歌曲搜索" }).fill("workspace fixture");
-  await ctx.page.getByTestId("song-search-listbox").getByRole("option").first().click();
-  await ctx.page.getByTestId("song-info-summary").getByText("Resolved result 1", { exact: true }).waitFor({ state: "visible" });
-  const minimumWindowSize = await ctx.electronApp.evaluate(({ BrowserWindow }) => (
+  await page.locator('button[data-step-id="link"]').click();
+  await page.getByRole("combobox", { name: "歌曲搜索" }).fill("workspace fixture");
+  await page.getByTestId("song-search-listbox").getByRole("option").first().click();
+  await page.getByTestId("song-info-summary").getByText("Resolved result 1", { exact: true }).waitFor({ state: "visible" });
+  const minimumWindowSize = await electronApp.evaluate(({ BrowserWindow }) => (
     BrowserWindow.getAllWindows()[0].getMinimumSize()
   ));
   assert.deepEqual(minimumWindowSize, [520, 480], "desktop window permits compact and half-screen layouts");
@@ -355,7 +355,7 @@ export async function assertSettingsWorkspaceWorkflow() {
   for (const size of focusedSizes) {
     await assertFocusedPresentation(size.width, size.height);
   }
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "step-one-unified.png"), fullPage: false });
+  await page.screenshot({ path: path.join(reportDirectory, "step-one-unified.png"), fullPage: false });
 
   await setWindowSize(1000, 700);
   await assertUnifiedPreviewChrome("layout");
@@ -375,13 +375,13 @@ export async function assertSettingsWorkspaceWorkflow() {
   await assertDirectionalWorkbenchTransitions();
   await assertPreviewWorkbenchPan();
 
-  await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+  await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
   await waitForVisible("settings-surface");
-  await ctx.page.getByTestId("settings-close-button").click();
-  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
+  await page.getByTestId("settings-close-button").click();
+  await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
   assert.equal(
-    await ctx.page.locator('[data-testid="editor-surface"] [data-stepper-header-actions="true"] [data-testid="settings-button"]').evaluate((node) => document.activeElement === node),
+    await page.locator('[data-testid="editor-surface"] [data-stepper-header-actions="true"] [data-testid="settings-button"]').evaluate((node) => document.activeElement === node),
     true,
     "closing settings restores focus to the unified Stepper settings button"
   );
@@ -396,35 +396,35 @@ export async function assertSettingsWorkspaceWorkflow() {
     zh: ["整理", "双语", "检查"]
   };
   for (const locale of ["en", "fr", "ja", "es", "zh-TW", "zh"]) {
-    await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+    await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
     await waitForVisible("settings-surface");
     await selectSettingsSection("general");
-    await ctx.page.locator(`[data-testid="language-option"][data-locale="${locale}"]`).click();
-    await ctx.page.getByTestId("settings-close-button").click();
-    await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-    await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
-    await ctx.page.locator('button[data-step-id="link"]').click();
+    await page.locator(`[data-testid="language-option"][data-locale="${locale}"]`).click();
+    await page.getByTestId("settings-close-button").click();
+    await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+    await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "settings-button");
+    await page.locator('button[data-step-id="link"]').click();
     await assertFocusedPresentation(1000, 700);
     await assertUnifiedPreviewChrome("layout");
-    await ctx.page.locator('button[data-step-id="lyrics"]').click();
-    await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
-    const localizedTabs = await ctx.page.locator('[role="tab"][data-testid^="lyrics-sidebar-tab-"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label') ?? node.textContent));
+    await page.locator('button[data-step-id="lyrics"]').click();
+    await page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
+    const localizedTabs = await page.locator('[role="tab"][data-testid^="lyrics-sidebar-tab-"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label') ?? node.textContent));
     assert.deepEqual(
       localizedTabs.map((label) => label.trim()),
       lyricsTabLabels[locale],
       `${locale} localizes both visible lyrics sidebar tabs`
     );
-    await ctx.page.getByTestId("lyrics-sidebar-tab-review").waitFor({ state: "visible" });
-    await ctx.page.getByTestId("lyrics-command-fetch").waitFor({ state: "visible" });
+    await page.getByTestId("lyrics-sidebar-tab-review").waitFor({ state: "visible" });
+    await page.getByTestId("lyrics-command-fetch").waitFor({ state: "visible" });
   }
 
-  await ctx.page.locator('button[data-step-id="lyrics"]').click();
-  await ctx.page.getByTestId("lyrics-workspace").waitFor({ state: "visible" });
-  const originalLyrics = ctx.page.getByRole("textbox", { name: "原文", exact: true });
-  await ctx.page.getByTestId("lyrics-sidebar-tab-translation").click();
-  const translationToggle = ctx.page.getByTestId("translation-toggle");
+  await page.locator('button[data-step-id="lyrics"]').click();
+  await page.getByTestId("lyrics-workspace").waitFor({ state: "visible" });
+  const originalLyrics = page.getByRole("textbox", { name: "原文", exact: true });
+  await page.getByTestId("lyrics-sidebar-tab-translation").click();
+  const translationToggle = page.getByTestId("translation-toggle");
   await translationToggle.click();
-  const translationLyrics = ctx.page.getByRole("textbox", { name: "译文", exact: true });
+  const translationLyrics = page.getByRole("textbox", { name: "译文", exact: true });
   await translationLyrics.waitFor({ state: "visible" });
   const originalEighteen = Array.from(
     { length: 18 },
@@ -452,7 +452,7 @@ export async function assertSettingsWorkspaceWorkflow() {
   ).join("\n");
   await fillExact(originalLyrics, performanceEightyOriginal);
   await fillExact(translationLyrics, performanceEightyTranslation);
-  await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
+  await waitForLayoutStable(page.getByTestId("lyrics-workspace"));
   const lyricsInputPerformance = await measureLyricsInputChangeStructure(originalLyrics);
   assert.equal(lyricsInputPerformance.editorCount, 2, "the 80-line input metric runs with both lyric columns mounted");
   assert.equal(lyricsInputPerformance.mirrorCount, 2, "each visible lyric column has one isolated measurement mirror");
@@ -509,7 +509,7 @@ export async function assertSettingsWorkspaceWorkflow() {
     `the instrumented height change preserves its visual anchor: ${JSON.stringify(lyricsInputPerformance.behavior)}`
   );
   assert.equal(
-    await ctx.page.locator('[data-lyrics-editor-measure="true"][aria-hidden="true"][tabindex="-1"]').count(),
+    await page.locator('[data-lyrics-editor-measure="true"][aria-hidden="true"][tabindex="-1"]').count(),
     2,
     "measurement mirrors stay outside the accessibility and keyboard interaction tree"
   );
@@ -520,9 +520,9 @@ export async function assertSettingsWorkspaceWorkflow() {
   }
   await assertLyricsWorkspaceSplitInteractions();
   await assertLyricsWorkspaceContentPressure(originalLyrics, translationLyrics, translationToggle);
-  const homeOffsetAfterContentPressure = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+  const homeOffsetAfterContentPressure = await page.evaluate(() => {
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
     const viewportRect = viewport?.getBoundingClientRect();
     const homeRect = home?.getBoundingClientRect();
     return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
@@ -532,9 +532,9 @@ export async function assertSettingsWorkspaceWorkflow() {
     `content-pressure resizing leaves the active Translation home ctx.page anchored: ${homeOffsetAfterContentPressure}`
   );
   await assertLyricsWorkspaceNarrowBehavior(originalLyrics, translationLyrics);
-  const homeOffsetAfterNarrowDrawer = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+  const homeOffsetAfterNarrowDrawer = await page.evaluate(() => {
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
     const viewportRect = viewport?.getBoundingClientRect();
     const homeRect = home?.getBoundingClientRect();
     return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
@@ -545,15 +545,15 @@ export async function assertSettingsWorkspaceWorkflow() {
   );
   await fillExact(originalLyrics, originalEighteen);
   await fillExact(translationLyrics, translationEighteen);
-  if (ctx.runVisualDiagnostics) await assertTitlebarScrollPerformance();
+  if (runVisualDiagnostics) await assertTitlebarScrollPerformance();
 
   await setWindowSize(1000, 700);
-  await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
-  const workspace = ctx.page.getByTestId("lyrics-workspace");
-  assert.equal(await ctx.page.getByRole("button", { name: "标准", exact: true }).count(), 0, "standard viewport control is removed");
-  assert.equal(await ctx.page.getByRole("button", { name: "扩展", exact: true }).count(), 0, "expanded viewport control is removed");
-  assert.equal(await ctx.page.getByRole("button", { name: "沉浸", exact: true }).count(), 0, "immersive viewport control is removed");
-  assert.equal(await ctx.page.getByTestId("lyrics-viewport-resize-handle").count(), 0, "lyrics resize handle is removed");
+  await waitForLayoutStable(page.getByTestId("lyrics-workspace"));
+  const workspace = page.getByTestId("lyrics-workspace");
+  assert.equal(await page.getByRole("button", { name: "标准", exact: true }).count(), 0, "standard viewport control is removed");
+  assert.equal(await page.getByRole("button", { name: "扩展", exact: true }).count(), 0, "expanded viewport control is removed");
+  assert.equal(await page.getByRole("button", { name: "沉浸", exact: true }).count(), 0, "immersive viewport control is removed");
+  assert.equal(await page.getByTestId("lyrics-viewport-resize-handle").count(), 0, "lyrics resize handle is removed");
   assert.equal(await workspace.getAttribute("data-lyrics-viewport-mode"), "immersive", "lyrics workspace always uses the maximum-height presentation");
   const compactHeight = await workspace.evaluate((element) => element.getBoundingClientRect().height);
 
@@ -595,13 +595,13 @@ export async function assertSettingsWorkspaceWorkflow() {
     if (scroll instanceof HTMLElement) scroll.scrollTop = Math.min(155.4286, scroll.scrollHeight - scroll.clientHeight);
   }, { start: translationSelectionStart, end: translationSelectionEnd });
   const beforeTranslationToggle = await getLyricsContext(translationLyrics);
-  const translationToggleHitTest = await ctx.page.evaluate(() => {
+  const translationToggleHitTest = await page.evaluate(() => {
     const toggle = document.querySelector('[data-testid="translation-toggle"]');
     const editor = document.querySelector('#lyrics-workspace-editor');
     const sidebar = document.querySelector('[data-testid="lyrics-sidebar"]');
     const split = document.querySelector('[data-testid="lyrics-workspace-split"]');
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
     const toRect = (node) => {
       const rect = node?.getBoundingClientRect();
       return rect
@@ -636,7 +636,7 @@ export async function assertSettingsWorkspaceWorkflow() {
       hitInsideToggle: Boolean(toggle && hit && toggle.contains(hit)),
       sideBySide: split?.getAttribute("data-side-by-side"),
       mobileSidebarOpen: split?.getAttribute("data-mobile-sidebar-open"),
-      translationPage: viewport?.getAttribute("data-translation-ctx.page"),
+      translationPage: viewport?.getAttribute("data-translation-page"),
       homeTransform: home ? getComputedStyle(home).transform : null,
       homePointerEvents: home ? getComputedStyle(home).pointerEvents : null
     };
@@ -648,13 +648,13 @@ export async function assertSettingsWorkspaceWorkflow() {
   );
   await translationToggle.click();
   await translationLyrics.waitFor({ state: "detached" });
-  await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
+  await waitForLayoutStable(page.getByTestId("lyrics-workspace"));
   const hiddenTranslationState = await getLyricsContext(originalLyrics);
   assert.ok(hiddenTranslationState.scrollTop > 0, `hiding active translation keeps mapped original context: ${JSON.stringify(hiddenTranslationState)}`);
   assert.equal(await translationToggle.evaluate((node) => document.activeElement === node), true, "closing translation leaves focus on the switch");
   await translationToggle.click();
   await translationLyrics.waitFor({ state: "visible" });
-  await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
+  await waitForLayoutStable(page.getByTestId("lyrics-workspace"));
   const afterTranslationToggle = await getLyricsContext(translationLyrics);
   assertSameSelection(beforeTranslationToggle, afterTranslationToggle, "translation close and reopen");
   assert.ok(afterTranslationToggle.scrollTop > 0, `reopening translation does not reset shared scroll: ${JSON.stringify(afterTranslationToggle)}`);
@@ -668,16 +668,16 @@ export async function assertSettingsWorkspaceWorkflow() {
   assert.equal(await translationLyrics.inputValue(), translationEighteen, "export fixture restores exactly 18 translated lines");
   const autoHeightLineBudget = await waitForLyricsLineBudget("18 + 18 = 36 / 36");
   assert.match(autoHeightLineBudget, /18.*18.*36 \/ 36/s);
-  await ctx.page.locator('button[data-step-id="layout"]').click();
-  const autoWidthToggle = ctx.page.getByRole("switch", { name: "自动宽度", exact: true });
-  const autoWidthSlider = ctx.page.getByRole("slider", { name: "宽度", exact: true });
+  await page.locator('button[data-step-id="layout"]').click();
+  const autoWidthToggle = page.getByRole("switch", { name: "自动宽度", exact: true });
+  const autoWidthSlider = page.getByRole("slider", { name: "宽度", exact: true });
   assert.equal(await autoWidthToggle.getAttribute("aria-checked"), "true", "desktop defaults portrait auto width to enabled");
   assert.equal(await autoWidthSlider.isDisabled(), true, "automatic width disables manual width input");
   const settledAutoWidth = await waitForStableSliderValue(autoWidthSlider);
   assert.ok(settledAutoWidth >= 720 && settledAutoWidth <= 1440, `desktop auto width selects a valid measured candidate: ${settledAutoWidth}`);
-  await ctx.page.locator('button[data-step-id="export"]').click();
+  await page.locator('button[data-step-id="export"]').click();
   await waitForCompleteExportEnabled();
-  assert.equal(await ctx.page.getByTestId("complete-export-button").isEnabled(), true, "36 logical lines remain exportable in auto-height mode");
+  assert.equal(await page.getByTestId("complete-export-button").isEnabled(), true, "36 logical lines remain exportable in auto-height mode");
   const autoHeightCard = await measureExportCard();
   assert.ok(autoHeightCard && autoHeightCard.height > 3200 && autoHeightCard.height <= 6400, `auto-height export uses the real measured card height: ${JSON.stringify(autoHeightCard)}`);
   assert.equal(autoHeightCard.hasOverflow, false, `auto-height export contains the real DOM within tolerance: ${JSON.stringify(autoHeightCard)}`);
@@ -685,7 +685,7 @@ export async function assertSettingsWorkspaceWorkflow() {
   assert.ok(autoWidthWrapMetrics && autoWidthWrapMetrics.measuredLines === 36, `auto-width metrics cover original and translated lines: ${JSON.stringify(autoWidthWrapMetrics)}`);
   assert.equal(autoWidthWrapMetrics.severeOrphans, 0, `auto width leaves no severe body or translation orphan: ${JSON.stringify(autoWidthWrapMetrics)}`);
 
-  const fontOverrideHandle = await ctx.page.waitForFunction((buttonSelector) => {
+  const fontOverrideHandle = await page.waitForFunction((buttonSelector) => {
     const button = document.querySelector(buttonSelector);
     if (!(button instanceof HTMLButtonElement) || button.disabled) return false;
 
@@ -727,18 +727,18 @@ export async function assertSettingsWorkspaceWorkflow() {
     "test shell can simulate fonts-loading readiness on the real enabled React control"
   );
   try {
-    await ctx.page.waitForFunction(
+    await page.waitForFunction(
       () => window.__desktopExportToastAudit?.some((text) => /字体.*加载|加载.*字体/.test(text)),
       undefined,
       { timeout: 10_000 }
     );
-    const exportToastAudit = await ctx.page.evaluate(() => window.__desktopExportToastAudit ?? []);
+    const exportToastAudit = await page.evaluate(() => window.__desktopExportToastAudit ?? []);
     assert.ok(
       exportToastAudit.some((text) => /字体.*加载|加载.*字体/.test(text)),
       `live export defense rejects fonts that are not ready: ${JSON.stringify(exportToastAudit)}`
     );
   } finally {
-    await ctx.page.evaluate(() => {
+    await page.evaluate(() => {
       delete document.fonts.status;
       window.__desktopExportToastObserver?.disconnect();
       delete window.__desktopExportToastAudit;
@@ -746,7 +746,7 @@ export async function assertSettingsWorkspaceWorkflow() {
     });
   }
 
-  const liveMeasurementGuardHandle = await ctx.page.waitForFunction((buttonSelector) => {
+  const liveMeasurementGuardHandle = await page.waitForFunction((buttonSelector) => {
     const root = document.querySelector('[data-export-card-host] [data-export-card]');
     const button = document.querySelector(buttonSelector);
     if (!(root instanceof HTMLElement) || !(button instanceof HTMLButtonElement) || button.disabled) return false;
@@ -762,23 +762,23 @@ export async function assertSettingsWorkspaceWorkflow() {
   const liveMeasurementGuard = await liveMeasurementGuardHandle.jsonValue();
   await liveMeasurementGuardHandle.dispose();
   assert.deepEqual(liveMeasurementGuard, { clicked: true, measuredWidth: 1 }, "live measurement guard uses the active enabled export control");
-  await ctx.page.waitForFunction(() => Array.from(document.querySelectorAll('[data-testid="output-failure"]')).some((toast) => (
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-testid="output-failure"]')).some((toast) => (
     /计算|高度|稍候/.test(toast.textContent ?? "")
   )));
 
-  await ctx.page.locator('button[data-step-id="lyrics"]').click();
+  await page.locator('button[data-step-id="lyrics"]').click();
   await fillExact(originalLyrics, `${originalEighteen}\nline 19`);
   const exceededLineBudget = await waitForLyricsLineBudget("37 / 36");
   assert.match(exceededLineBudget, /37 \/ 36/);
-  await ctx.page.locator('button[data-step-id="export"]').click();
-  assert.equal(await ctx.page.getByTestId("complete-export-button").isDisabled(), true, "37 logical lines disable final export");
+  await page.locator('button[data-step-id="export"]').click();
+  assert.equal(await page.getByTestId("complete-export-button").isDisabled(), true, "37 logical lines disable final export");
 
-  await ctx.page.locator('button[data-step-id="lyrics"]').click();
+  await page.locator('button[data-step-id="lyrics"]').click();
   await originalLyrics.fill("line one\nline two");
   await translationLyrics.fill("translation one\ntranslation two");
-  await ctx.page.locator('button[data-step-id="layout"]').click();
-  await ctx.page.getByTestId("lyric-card-preview").waitFor({ state: "visible" });
-  const positionalCompletion = await ctx.page.locator('button[data-step-id]').evaluateAll((steps) =>
+  await page.locator('button[data-step-id="layout"]').click();
+  await page.getByTestId("lyric-card-preview").waitFor({ state: "visible" });
+  const positionalCompletion = await page.locator('button[data-step-id]').evaluateAll((steps) =>
     steps.map((step) => ({ id: step.getAttribute("data-step-id"), complete: step.getAttribute("data-complete") }))
   );
   assert.deepEqual(
@@ -806,39 +806,39 @@ export async function assertSettingsWorkspaceWorkflow() {
   await assertExampleImportRemeasuresPreview();
   const builtInExampleAutoWidths = await assertBuiltInExamplesAutoWidth();
 
-  await ctx.page.locator('button[data-step-id="lyrics"]').click();
+  await page.locator('button[data-step-id="lyrics"]').click();
   await fillExact(originalLyrics, originalEighteen);
   await fillExact(translationLyrics, translationEighteen);
   assert.equal(await originalLyrics.inputValue(), originalEighteen, "fixed-ratio fixture restores exactly 18 original lines");
   assert.equal(await translationLyrics.inputValue(), translationEighteen, "fixed-ratio fixture restores exactly 18 translated lines");
   const fixedRatioLineBudget = await waitForLyricsLineBudget("18 + 18 = 36 / 36");
   assert.match(fixedRatioLineBudget, /18.*18.*36 \/ 36/s);
-  await ctx.page.locator('button[data-step-id="layout"]').click();
+  await page.locator('button[data-step-id="layout"]').click();
   await selectChoiceValue("1:1");
-  await ctx.page.waitForFunction(() => document.querySelector('[data-export-card-host] [data-export-card]')?.getBoundingClientRect().height === 1080);
+  await page.waitForFunction(() => document.querySelector('[data-export-card-host] [data-export-card]')?.getBoundingClientRect().height === 1080);
   const squareCard = await measureExportCard();
   assert.equal(squareCard?.hasOverflow, true, `1:1 fixed ratio exposes real overflow: ${JSON.stringify(squareCard)}`);
-  await ctx.page.locator('button[data-step-id="export"]').click();
-  assert.equal(await ctx.page.getByTestId("complete-export-button").isDisabled(), true, "1:1 overflow disables export");
-  const squareAlert = ctx.page.getByRole("alert").filter({ hasText: "当前版式无法容纳全部歌词" });
+  await page.locator('button[data-step-id="export"]').click();
+  assert.equal(await page.getByTestId("complete-export-button").isDisabled(), true, "1:1 overflow disables export");
+  const squareAlert = page.getByRole("alert").filter({ hasText: "当前版式无法容纳全部歌词" });
   await squareAlert.waitFor({ state: "visible" });
   assert.match(await squareAlert.innerText(), /无法容纳|自动高度|调整排版/, "1:1 overflow shows an explicit alert");
 
-  await ctx.page.locator('button[data-step-id="layout"]').click();
-  const landscapeMode = ctx.page.locator('[role="radiogroup"][aria-label="布局模式"] [data-segment-value="landscape"]');
+  await page.locator('button[data-step-id="layout"]').click();
+  const landscapeMode = page.locator('[role="radiogroup"][aria-label="布局模式"] [data-segment-value="landscape"]');
   await landscapeMode.click();
-  await ctx.page.waitForFunction(() => document.querySelector('button[data-step-id="lyrics"]')?.getAttribute("aria-current") === "step");
+  await page.waitForFunction(() => document.querySelector('button[data-step-id="lyrics"]')?.getAttribute("aria-current") === "step");
   assert.equal(
-    await ctx.page.locator('[data-segment-value="landscape"][aria-checked="true"]').count(),
+    await page.locator('[data-segment-value="landscape"][aria-checked="true"]').count(),
     0,
     "36 logical lines cannot switch into landscape"
   );
   assert.equal(await originalLyrics.evaluate((node) => document.activeElement === node), true, "blocked landscape switch restores lyric focus");
-  const landscapeLimitAlert = ctx.page.getByTestId("landscape-line-limit-alert");
+  const landscapeLimitAlert = page.getByTestId("landscape-line-limit-alert");
   await landscapeLimitAlert.waitFor({ state: "visible" });
   assert.match(await landscapeLimitAlert.innerText(), /横版最多支持 12 个非空逻辑行.*当前为 36 行/s);
   assert.equal(
-    await ctx.page.getByTestId("app-toast").filter({ hasText: /横版最多/ }).count(),
+    await page.getByTestId("app-toast").filter({ hasText: /横版最多/ }).count(),
     0,
     "the actionable landscape limit stays in the lyrics UI instead of the transient toast stack"
   );
@@ -849,24 +849,24 @@ export async function assertSettingsWorkspaceWorkflow() {
   await fillExact(translationLyrics, translationSix);
   await waitForLyricsLineBudget("6 + 6 = 12 / 36");
   await landscapeLimitAlert.waitFor({ state: "detached" });
-  await ctx.page.locator('button[data-step-id="layout"]').click();
+  await page.locator('button[data-step-id="layout"]').click();
   await landscapeMode.click();
-  await ctx.page.waitForFunction(() => document.querySelector('[data-segment-value="landscape"]')?.getAttribute("aria-checked") === "true");
+  await page.waitForFunction(() => document.querySelector('[data-segment-value="landscape"]')?.getAttribute("aria-checked") === "true");
   assert.equal(
-    await ctx.page.getByRole('combobox', {name: '尺寸模式', exact: true}).count(),
+    await page.getByRole('combobox', {name: '尺寸模式', exact: true}).count(),
     0,
     "free landscape exposes no obsolete ratio presets"
   );
-  await ctx.page.locator('[data-export-card-host] [data-export-card][data-landscape-plan="ready"]').waitFor({ state: "attached" });
+  await page.locator('[data-export-card-host] [data-export-card][data-landscape-plan="ready"]').waitFor({ state: "attached" });
   const landscapeCard = await measureExportCard();
   assert.ok(landscapeCard?.width > landscapeCard?.height, `free landscape composes a horizontal canvas: ${JSON.stringify(landscapeCard)}`);
   assert.equal(landscapeCard?.hasOverflow, false, `content-measured landscape remains overflow-free: ${JSON.stringify(landscapeCard)}`);
-  await ctx.page.locator('button[data-step-id="export"]').click();
-  assert.equal(await ctx.page.getByTestId("complete-export-button").isDisabled(), false, "12-line free landscape can export");
+  await page.locator('button[data-step-id="export"]').click();
+  assert.equal(await page.getByTestId("complete-export-button").isDisabled(), false, "12-line free landscape can export");
 
   await assertAcrylicVisuals();
 
-  await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-interaction.png"), fullPage: false });
+  await page.screenshot({ path: path.join(reportDirectory, "settings-interaction.png"), fullPage: false });
   const nativeDialogs = await readNativeDialogs();
   assert.ok(nativeDialogs.length >= 1, "document replacement and translation use Electron native dialogs");
   assert.ok(
@@ -881,9 +881,9 @@ export async function assertSettingsWorkspaceWorkflow() {
     focusedViewports: focusedSizes.map(({ width, height }) => `${width}x${height}`),
     lyricsWorkspaceViewports: lyricsWorkspaceSizes.map(({ width, height }) => `${width}x${height}`),
     previewViewports: ["1366x768", "1440x900", "1920x1080"],
-    visualDiagnostics: ctx.runVisualDiagnostics,
+    visualDiagnostics: runVisualDiagnostics,
     titlebarVisualMetrics,
-    titlebarPerformanceComparison: ctx.titlebarPerformanceComparison,
+    titlebarPerformanceComparison: titlebarPerformanceComparison,
     lyricsInputPerformance,
     exportCards: {
       autoHeight: autoHeightCard,

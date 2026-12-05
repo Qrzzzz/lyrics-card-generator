@@ -27,36 +27,36 @@ export async function assertLyricsWorkspaceSplitInteractions() {
   assert.ok(Math.abs(fixedLayout.ratio - 2 / 3) <= 0.002, `desktop lyrics use the fixed maximum sidebar ratio: ${JSON.stringify(fixedLayout)}`);
   assert.ok(Math.abs(fixedLayout.toolsWidth / (fixedLayout.splitWidth - 8) - 1 / 3) <= 0.01, `the sidebar occupies one third of usable width: ${JSON.stringify(fixedLayout)}`);
   assert.equal(fixedLayout.statusInsideToolbar, true, "cursor and scope status live inside the command toolbar");
-  assert.equal(await ctx.page.getByTestId("lyrics-workspace-resizer").count(), 0, "step two exposes no width adjustment separator");
-  assert.equal(await ctx.page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "desktop step two exposes a collapse button");
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-collapsed"), null, "the sidebar has no collapsed state");
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar-collapsed-layer").count(), 0, "the collapsed motion layer is removed");
+  assert.equal(await page.getByTestId("lyrics-workspace-resizer").count(), 0, "step two exposes no width adjustment separator");
+  assert.equal(await page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "desktop step two exposes a collapse button");
+  assert.equal(await page.getByTestId("lyrics-sidebar").getAttribute("data-collapsed"), null, "the sidebar has no collapsed state");
+  assert.equal(await page.getByTestId("lyrics-sidebar-collapsed-layer").count(), 0, "the collapsed motion layer is removed");
 
-  await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+  await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
   await waitForVisible("settings-surface");
   await selectSettingsSection("ai");
   await (await waitForVisible("ai-open-api")).click();
-  await ctx.page.getByTestId("ai-api-key-input").fill("sk-desktop-panel-regression");
-  await expect.poll(() => ctx.page.evaluate(async () => Boolean((await window.lyricsCardDesktop?.loadAISettings())?.hasApiKey)),
+  await page.getByTestId("ai-api-key-input").fill("sk-desktop-panel-regression");
+  await expect.poll(() => page.evaluate(async () => Boolean((await window.lyricsCardDesktop?.loadAISettings())?.hasApiKey)),
     { timeout: 30_000 }).toBe(true);
-  await ctx.page.getByTestId("settings-close-button").click();
-  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await page.getByTestId("settings-close-button").click();
+  await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
 
-  await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
-  const pasteSection = ctx.page.getByTestId("lyrics-cleanup-section-paste");
+  await page.getByTestId("lyrics-sidebar-tab-cleanup").click();
+  const pasteSection = page.getByTestId("lyrics-cleanup-section-paste");
   assert.equal(await pasteSection.locator("summary").count(), 0, "single-action cleanup section has no redundant disclosure");
-  await ctx.page.getByTestId("lyrics-cleanup-paste").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-cleanup-paste").waitFor({ state: "visible" });
   for (const tab of ["cleanup", "translation"]) {
-    await ctx.page.getByTestId(`lyrics-sidebar-tab-${tab}`).waitFor({ state: "visible" });
+    await page.getByTestId(`lyrics-sidebar-tab-${tab}`).waitFor({ state: "visible" });
   }
-  // Observe the transient overlap before triggering it so fast animation completion cannot hide the outgoing ctx.page first.
+  // Observe the transient overlap before triggering it so fast animation completion cannot hide the outgoing page first.
   const [tabSlide] = await Promise.all([
-    ctx.page.waitForFunction(() => {
-      const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
+    page.waitForFunction(() => {
+      const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
       const cleanup = document.querySelector('[data-testid="lyrics-sidebar-panel-cleanup"]');
-      const translation = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+      const translation = document.querySelector('[data-testid="lyrics-translation-home-page"]');
       if (
-        viewport?.getAttribute("data-sidebar-ctx.page") !== "translation" ||
+        viewport?.getAttribute("data-sidebar-page") !== "translation" ||
         !(cleanup instanceof HTMLElement) ||
         !(translation instanceof HTMLElement) ||
         cleanup.hidden ||
@@ -72,7 +72,7 @@ export async function assertLyricsWorkspaceSplitInteractions() {
         translationInert: translation.hasAttribute("inert")
       };
     }),
-    ctx.page.getByTestId("lyrics-sidebar-tab-translation").click()
+    page.getByTestId("lyrics-sidebar-tab-translation").click()
   ]);
   assert.deepEqual(
     await tabSlide.jsonValue(),
@@ -83,11 +83,11 @@ export async function assertLyricsWorkspaceSplitInteractions() {
       translationAriaHidden: null,
       translationInert: false
     },
-    "Cleanup and Translation slide concurrently while the outgoing ctx.page immediately leaves the interaction tree"
+    "Cleanup and Translation slide concurrently while the outgoing page immediately leaves the interaction tree"
   );
-  await ctx.page.waitForFunction(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const translation = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+  await page.waitForFunction(() => {
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const translation = document.querySelector('[data-testid="lyrics-translation-home-page"]');
     const viewportRect = viewport?.getBoundingClientRect();
     const translationRect = translation?.getBoundingClientRect();
     return Boolean(
@@ -96,17 +96,17 @@ export async function assertLyricsWorkspaceSplitInteractions() {
       Math.abs(translationRect.left - viewportRect.left) <= 1
     );
   });
-  await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
-  await ctx.page.waitForFunction(() => (
-    document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-sidebar-ctx.page") === "cleanup" &&
+  await page.getByTestId("lyrics-sidebar-tab-cleanup").click();
+  await page.waitForFunction(() => (
+    document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-sidebar-page") === "cleanup" &&
     !document.querySelector('[data-testid="lyrics-sidebar-panel-cleanup"]')?.hasAttribute("hidden")
   ));
-  await ctx.page.getByTestId("lyrics-status-bar").waitFor({ state: "visible" });
-  assert.equal(await ctx.page.getByTestId("lyrics-cleanup-paste").isVisible(), true, "the always-open inspector exposes direct cleanup actions");
+  await page.getByTestId("lyrics-status-bar").waitFor({ state: "visible" });
+  assert.equal(await page.getByTestId("lyrics-cleanup-paste").isVisible(), true, "the always-open inspector exposes direct cleanup actions");
 
-  const persistedAiSettings = await ctx.page.evaluate(() => window.lyricsCardDesktop?.loadAISettings());
+  const persistedAiSettings = await page.evaluate(() => window.lyricsCardDesktop?.loadAISettings());
   assert.equal(persistedAiSettings?.hasApiKey, true, `AI regression has configured settings: ${JSON.stringify(persistedAiSettings)}`);
-  const fixedBeforeAI = await ctx.page.evaluate(() => {
+  const fixedBeforeAI = await page.evaluate(() => {
     const editor = document.querySelector("#lyrics-workspace-editor")?.getBoundingClientRect();
     const sidebar = document.querySelector('[data-testid="lyrics-sidebar"]')?.getBoundingClientRect();
     const tabs = document.querySelector('[data-testid="lyrics-sidebar-tab-translation"]')?.getBoundingClientRect();
@@ -117,13 +117,13 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     };
   });
   const [concurrentPages] = await Promise.all([
-    ctx.page.waitForFunction(() => {
-      const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
+    page.waitForFunction(() => {
+      const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
       const cleanup = document.querySelector('[data-testid="lyrics-sidebar-panel-cleanup"]');
-      const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
-      const ai = document.querySelector('[data-testid="lyrics-translation-ai-ctx.page"]');
+      const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
+      const ai = document.querySelector('[data-testid="lyrics-translation-ai-page"]');
       if (
-        viewport?.getAttribute("data-sidebar-ctx.page") !== "ai" ||
+        viewport?.getAttribute("data-sidebar-page") !== "ai" ||
         !(cleanup instanceof HTMLElement) ||
         !(home instanceof HTMLElement) ||
         !(ai instanceof HTMLElement) ||
@@ -140,7 +140,7 @@ export async function assertLyricsWorkspaceSplitInteractions() {
         aiAriaHidden: ai.getAttribute("aria-hidden")
       };
     }),
-    ctx.page.getByTestId("lyrics-command-ai").click()
+    page.getByTestId("lyrics-command-ai").click()
   ]);
   assert.deepEqual(
     await concurrentPages.jsonValue(),
@@ -153,22 +153,22 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     },
     "the top AI command performs one direct Cleanup-to-AI slide without exposing the intermediate Translation home"
   );
-  await ctx.page.getByTestId("lyrics-translation-ai-ctx.page").waitFor({ state: "visible" });
-  await ctx.page.getByTestId("ai-translate-panel").waitFor({ state: "visible" });
-  await ctx.page.waitForFunction(
-    () => document.activeElement?.getAttribute("data-testid") === "lyrics-ai-ctx.page-back",
+  await page.getByTestId("lyrics-translation-ai-page").waitFor({ state: "visible" });
+  await page.getByTestId("ai-translate-panel").waitFor({ state: "visible" });
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("data-testid") === "lyrics-ai-page-back",
     undefined,
     { timeout: 5_000 }
   );
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"), "translation", "AI command selects the Translation tab");
-  assert.equal(await ctx.page.getByTestId("lyrics-ai-panel-boundary").count(), 0, "AI translation is no longer an inline child of the home ctx.page");
-  assert.equal(await ctx.page.getByTestId("ai-translate-panel").getAttribute("data-presentation"), "sidebar-ctx.page", "AI uses the dedicated sidebar-ctx.page presentation");
+  assert.equal(await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"), "translation", "AI command selects the Translation tab");
+  assert.equal(await page.getByTestId("lyrics-ai-panel-boundary").count(), 0, "AI translation is no longer an inline child of the home page");
+  assert.equal(await page.getByTestId("ai-translate-panel").getAttribute("data-presentation"), "sidebar-page", "AI uses the dedicated sidebar-page presentation");
   assert.equal(
-    await ctx.page.getByTestId("lyrics-ai-ctx.page-back").evaluate((node) => document.activeElement === node),
+    await page.getByTestId("lyrics-ai-page-back").evaluate((node) => document.activeElement === node),
     true,
-    "the top command transfers focus to the AI ctx.page back control after the slide completes"
+    "the top command transfers focus to the AI page back control after the slide completes"
   );
-  const fixedDuringAI = await ctx.page.evaluate(() => {
+  const fixedDuringAI = await page.evaluate(() => {
     const editor = document.querySelector("#lyrics-workspace-editor")?.getBoundingClientRect();
     const sidebar = document.querySelector('[data-testid="lyrics-sidebar"]')?.getBoundingClientRect();
     const tabs = document.querySelector('[data-testid="lyrics-sidebar-tab-translation"]')?.getBoundingClientRect();
@@ -189,12 +189,12 @@ export async function assertLyricsWorkspaceSplitInteractions() {
   }
 
   assert.equal(
-    await ctx.page.getByTestId("ai-translate-stage-viewport").getAttribute("data-ai-stage"),
+    await page.getByTestId("ai-translate-stage-viewport").getAttribute("data-ai-stage"),
     "setup",
-    "AI opens on the preset and reasoning setup ctx.page"
+    "AI opens on the preset and reasoning setup page"
   );
   await setNativeDialogDecision("accept", "覆盖现有译文？");
-  const confirmAITranslate = ctx.page.getByTestId("confirm-ai-translate");
+  const confirmAITranslate = page.getByTestId("confirm-ai-translate");
   await confirmAITranslate.focus();
   assert.equal(await confirmAITranslate.isEnabled(), true, "AI translation starts from the real enabled React control");
   // Begin observing before activation so a fast runner cannot complete the
@@ -202,10 +202,10 @@ export async function assertLyricsWorkspaceSplitInteractions() {
   // the focused button in the renderer so Playwright's synthetic key sequence
   // does not remain open across the Electron native-confirm IPC round trip.
   const [runPageTransition] = await Promise.all([
-    ctx.page.waitForFunction(() => {
+    page.waitForFunction(() => {
       const viewport = document.querySelector('[data-testid="ai-translate-stage-viewport"]');
-      const setup = document.querySelector('[data-testid="ai-translate-setup-ctx.page"]');
-      const run = document.querySelector('[data-testid="ai-translate-run-ctx.page"]');
+      const setup = document.querySelector('[data-testid="ai-translate-setup-page"]');
+      const run = document.querySelector('[data-testid="ai-translate-run-page"]');
       if (
         viewport?.getAttribute("data-ai-stage") !== "run" ||
         !(setup instanceof HTMLElement) ||
@@ -235,64 +235,64 @@ export async function assertLyricsWorkspaceSplitInteractions() {
       runAriaHidden: null,
       runInert: false
     },
-    "starting AI translation slides to a dedicated runtime ctx.page and immediately isolates the setup ctx.page"
+    "starting AI translation slides to a dedicated runtime page and immediately isolates the setup page"
   );
-  await ctx.page.waitForFunction(
-    () => document.activeElement?.getAttribute("data-testid") === "lyrics-ai-run-ctx.page-back",
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute("data-testid") === "lyrics-ai-run-page-back",
     undefined,
     { timeout: 5_000 }
   );
   assert.equal(
-    await ctx.page.getByTestId("lyrics-translation-ctx.page-viewport").getAttribute("data-sidebar-ctx.page"),
+    await page.getByTestId("lyrics-translation-page-viewport").getAttribute("data-sidebar-page"),
     "ai",
     "the runtime transition stays inside the fixed AI sidebar route"
   );
-  await ctx.page.evaluate(() => {
+  await page.evaluate(() => {
     const cancel = document.querySelector('[data-testid="cancel-ai-translate"]');
     if (cancel instanceof HTMLButtonElement) cancel.click();
   });
-  await ctx.page.waitForFunction(() => {
+  await page.waitForFunction(() => {
     const command = document.querySelector('[data-testid="lyrics-command-ai"]');
     return command instanceof HTMLButtonElement && !command.disabled;
   });
-  await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
-  await ctx.page.waitForFunction(() => (
-    document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-sidebar-ctx.page") === "cleanup"
+  await page.getByTestId("lyrics-sidebar-tab-cleanup").click();
+  await page.waitForFunction(() => (
+    document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-sidebar-page") === "cleanup"
   ));
-  await ctx.page.getByTestId("lyrics-command-ai").click();
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-sidebar-ctx.page") === "ai"
-      && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-run-ctx.page-back",
+  await page.getByTestId("lyrics-command-ai").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-sidebar-page") === "ai"
+      && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-run-page-back",
     undefined,
     { timeout: 5_000 }
   );
   assert.equal(
-    await ctx.page.getByTestId("ai-translate-stage-viewport").getAttribute("data-ai-stage"),
+    await page.getByTestId("ai-translate-stage-viewport").getAttribute("data-ai-stage"),
     "run",
-    "the AI command restores a retained run/results ctx.page and focuses its active back control"
+    "the AI command restores a retained run/results page and focuses its active back control"
   );
-  await ctx.page.getByTestId("lyrics-ai-run-ctx.page-back").click();
-  await ctx.page.waitForFunction(
+  await page.getByTestId("lyrics-ai-run-page-back").click();
+  await page.waitForFunction(
     () => document.querySelector('[data-testid="ai-translate-stage-viewport"]')?.getAttribute("data-ai-stage") === "setup"
       && document.activeElement?.getAttribute("data-testid") === "confirm-ai-translate",
     undefined,
     { timeout: 5_000 }
   );
   assert.equal(
-    await ctx.page.getByTestId("ai-translate-run-ctx.page").count(),
+    await page.getByTestId("ai-translate-run-page").count(),
     0,
-    "returning from the runtime ctx.page completes its exit before restoring setup focus"
+    "returning from the runtime page completes its exit before restoring setup focus"
   );
 
-  await ctx.page.getByTestId("lyrics-ai-ctx.page-back").click();
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "home"
+  await page.getByTestId("lyrics-ai-page-back").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "home"
       && document.activeElement?.getAttribute("data-testid") === "ai-translate-button",
     undefined,
     { timeout: 5_000 }
   );
-  await ctx.page.getByTestId("lyrics-translation-home-ctx.page").waitFor({ state: "visible" });
-  const translationHierarchy = await ctx.page.evaluate(() => {
+  await page.getByTestId("lyrics-translation-home-page").waitFor({ state: "visible" });
+  const translationHierarchy = await page.evaluate(() => {
     const primary = document.querySelector('[data-testid="lyrics-translation-primary"]');
     const tools = document.querySelector('[data-testid="lyrics-translation-column-tools"]');
     const primaryRect = primary?.getBoundingClientRect();
@@ -319,25 +319,25 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     `translation first view prioritizes enablement and AI before one column-tools group: ${JSON.stringify(translationHierarchy)}`
   );
   assert.equal(
-    await ctx.page.getByTestId("ai-translate-button").evaluate((node) => document.activeElement === node),
+    await page.getByTestId("ai-translate-button").evaluate((node) => document.activeElement === node),
     true,
-    "returning from the AI ctx.page restores focus to the home-ctx.page AI trigger"
+    "returning from the AI page restores focus to the home-page AI trigger"
   );
 
   await setAppReducedMotion(true);
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-reduced-motion") === "true"
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-reduced-motion") === "true"
   );
-  await ctx.page.getByTestId("ai-translate-button").click();
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "ai"
-      && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-ctx.page-back",
+  await page.getByTestId("ai-translate-button").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "ai"
+      && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-page-back",
     undefined,
     { timeout: 5_000 }
   );
-  const reducedMotionAIPage = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const aiPage = document.querySelector('[data-testid="lyrics-translation-ai-ctx.page"]');
+  const reducedMotionAIPage = await page.evaluate(() => {
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const aiPage = document.querySelector('[data-testid="lyrics-translation-ai-page"]');
     const viewportRect = viewport?.getBoundingClientRect();
     const pageRect = aiPage?.getBoundingClientRect();
     return {
@@ -351,20 +351,20 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     reducedMotionAIPage.horizontalOffset !== null && Math.abs(reducedMotionAIPage.horizontalOffset) <= 1,
     `reduced motion enters the AI ctx.page without horizontal travel: ${JSON.stringify(reducedMotionAIPage)}`
   );
-  await ctx.page.getByTestId("lyrics-ai-ctx.page-back").click();
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "home"
+  await page.getByTestId("lyrics-ai-page-back").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "home"
       && document.activeElement?.getAttribute("data-testid") === "ai-translate-button",
     undefined,
     { timeout: 5_000 }
   );
   await setAppReducedMotion(false);
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-reduced-motion") === "false"
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-reduced-motion") === "false"
   );
-  const homeOffsetAfterReducedMotion = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+  const homeOffsetAfterReducedMotion = await page.evaluate(() => {
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
     const viewportRect = viewport?.getBoundingClientRect();
     const homeRect = home?.getBoundingClientRect();
     return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
@@ -374,24 +374,24 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     `restoring regular motion keeps the active Translation home ctx.page anchored: ${homeOffsetAfterReducedMotion}`
   );
 
-  await ctx.page.getByTestId("ai-translate-button").click();
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "ai"
-      && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-ctx.page-back",
+  await page.getByTestId("ai-translate-button").click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "ai"
+      && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-page-back",
     undefined,
     { timeout: 5_000 }
   );
-  await ctx.page.locator('button[data-step-id="layout"]').click();
-  await ctx.page.locator('button[data-step-id="lyrics"]').click();
-  await ctx.page.waitForFunction(
-    () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "home",
+  await page.locator('button[data-step-id="layout"]').click();
+  await page.locator('button[data-step-id="lyrics"]').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "home",
     undefined,
     { timeout: 5_000 }
   );
-  assert.equal(await ctx.page.getByTestId("lyrics-translation-ai-ctx.page").count(), 0, "unmounting step two clears the AI child ctx.page before the workspace is reopened");
-  const homeOffsetAfterStepReopen = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+  assert.equal(await page.getByTestId("lyrics-translation-ai-page").count(), 0, "unmounting step two clears the AI child page before the workspace is reopened");
+  const homeOffsetAfterStepReopen = await page.evaluate(() => {
+    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
+    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
     const viewportRect = viewport?.getBoundingClientRect();
     const homeRect = home?.getBoundingClientRect();
     return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
@@ -401,24 +401,24 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     `reopening Step 2 anchors the Translation home ctx.page inside its viewport: ${homeOffsetAfterStepReopen}`
   );
 
-  await ctx.page.getByTestId("lyrics-swap-preview").click();
-  await ctx.page.getByTestId("lyrics-swap-preview-result").waitFor({ state: "visible" });
+  await page.getByTestId("lyrics-swap-preview").click();
+  await page.getByTestId("lyrics-swap-preview-result").waitFor({ state: "visible" });
   assert.equal(
-    await ctx.page.getByTestId("lyrics-swap-preview-result").evaluate((node) => Boolean(
+    await page.getByTestId("lyrics-swap-preview-result").evaluate((node) => Boolean(
       node.closest(".lyrics-sidebar-operation")?.querySelector('[data-testid="lyrics-swap-preview"]')
     )),
     true,
     "the dangerous column swap keeps its preview and confirmation inline with the invoking operation"
   );
-  await ctx.page.getByTestId("lyrics-swap-preview").click();
-  await ctx.page.getByTestId("lyrics-swap-preview-result").waitFor({ state: "hidden" });
+  await page.getByTestId("lyrics-swap-preview").click();
+  await page.getByTestId("lyrics-swap-preview-result").waitFor({ state: "hidden" });
 
-  await ctx.page.locator('button[data-step-id="layout"]').click();
-  await ctx.page.locator('button[data-step-id="lyrics"]').click();
-  await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"), "translation", "step switching preserves the active sidebar tab");
-  assert.equal(await ctx.page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "step switching retains the desktop collapse control");
-  assert.ok(Math.abs(Number(await ctx.page.getByTestId("lyrics-workspace-split").getAttribute("data-editor-ratio")) - 2 / 3) <= 0.002, "step switching preserves the fixed maximum sidebar width");
+  await page.locator('button[data-step-id="layout"]').click();
+  await page.locator('button[data-step-id="lyrics"]').click();
+  await page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
+  assert.equal(await page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"), "translation", "step switching preserves the active sidebar tab");
+  assert.equal(await page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "step switching retains the desktop collapse control");
+  assert.ok(Math.abs(Number(await page.getByTestId("lyrics-workspace-split").getAttribute("data-editor-ratio")) - 2 / 3) <= 0.002, "step switching preserves the fixed maximum sidebar width");
 }
 
 export async function assertLyricsWorkspaceContentPressure(originalLyrics, translationLyrics, translationToggle) {
@@ -429,7 +429,7 @@ export async function assertLyricsWorkspaceContentPressure(originalLyrics, trans
   const shortThirtySix = Array.from({ length: 36 }, (_, index) => `short phrase ${String(index + 1).padStart(2, "0")}`).join("\n");
   await originalLyrics.fill(shortThirtySix);
   await waitForLyricsLineBudget("36 / 36");
-  const singleColumn = await ctx.page.getByTestId("lyrics-editor-columns").evaluate((columns) => {
+  const singleColumn = await page.getByTestId("lyrics-editor-columns").evaluate((columns) => {
     const editor = columns.querySelector("textarea");
     const viewport = columns.parentElement;
     const columnsRect = columns.getBoundingClientRect();
@@ -453,14 +453,14 @@ export async function assertLyricsWorkspaceContentPressure(originalLyrics, trans
   const ninetySixLines = Array.from({ length: 96 }, (_, index) => `pressure line ${String(index + 1).padStart(2, "0")}`).join("\n");
   await originalLyrics.fill(ninetySixLines);
   await waitForLyricsLineBudget("96 / 36");
-  await ctx.page.getByTestId("lyrics-shared-scroll").evaluate((node) => {
+  await page.getByTestId("lyrics-shared-scroll").evaluate((node) => {
     node.scrollTop = node.scrollHeight;
   });
   const longLine = "a deliberately long lyric fragment ".repeat(28).trim();
   const trimmedThirtySix = [longLine, ...Array.from({ length: 35 }, (_, index) => `trimmed line ${index + 2}`)].join("\n");
   await originalLyrics.fill(trimmedThirtySix);
   await waitForLyricsLineBudget("36 / 36");
-  const pressureResult = await ctx.page.getByTestId("lyrics-workspace").evaluate((workspace) => {
+  const pressureResult = await page.getByTestId("lyrics-workspace").evaluate((workspace) => {
     const textarea = workspace.querySelector("textarea");
     const shared = workspace.querySelector('[data-testid="lyrics-shared-scroll"]');
     return {
@@ -481,7 +481,7 @@ export async function assertLyricsWorkspaceContentPressure(originalLyrics, trans
 }
 
 export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, translationLyrics) {
-  const previousMinimumSize = await ctx.electronApp.evaluate(({ BrowserWindow }) => {
+  const previousMinimumSize = await electronApp.evaluate(({ BrowserWindow }) => {
     const window = BrowserWindow.getAllWindows()[0];
     const previous = window.getMinimumSize();
     window.setMinimumSize(600, 600);
@@ -489,20 +489,20 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
   });
   try {
     await setWindowSize(760, 720);
-    await ctx.page.waitForFunction(() => document.querySelector('[data-testid="lyrics-workspace-split"]')?.getAttribute("data-side-by-side") === "false");
-    assert.equal(await ctx.page.getByTestId("lyrics-sidebar").count(), 1, "narrow layout keeps one stable drawer lifecycle");
-    await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "hidden" });
-    assert.equal(await ctx.page.getByTestId("lyrics-workspace-resizer").count(), 0, "narrow layout removes the desktop separator");
-    const editorWidthBefore = await ctx.page.locator("#lyrics-workspace-editor").evaluate((node) => node.getBoundingClientRect().width);
-    await ctx.page.getByTestId("lyrics-command-sidebar-toggle").click();
-    await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
-    await waitForLayoutStable(ctx.page.getByTestId("lyrics-sidebar"));
+    await page.waitForFunction(() => document.querySelector('[data-testid="lyrics-workspace-split"]')?.getAttribute("data-side-by-side") === "false");
+    assert.equal(await page.getByTestId("lyrics-sidebar").count(), 1, "narrow layout keeps one stable drawer lifecycle");
+    await page.getByTestId("lyrics-sidebar").waitFor({ state: "hidden" });
+    assert.equal(await page.getByTestId("lyrics-workspace-resizer").count(), 0, "narrow layout removes the desktop separator");
+    const editorWidthBefore = await page.locator("#lyrics-workspace-editor").evaluate((node) => node.getBoundingClientRect().width);
+    await page.getByTestId("lyrics-command-sidebar-toggle").click();
+    await page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
+    await waitForLayoutStable(page.getByTestId("lyrics-sidebar"));
     assert.equal(
-      await ctx.page.getByTestId("lyrics-sidebar-close-drawer").evaluate((node) => document.activeElement === node),
+      await page.getByTestId("lyrics-sidebar-close-drawer").evaluate((node) => document.activeElement === node),
       true,
       "opening the narrow drawer moves keyboard focus to its close control"
     );
-    const drawerGeometry = await ctx.page.evaluate(() => {
+    const drawerGeometry = await page.evaluate(() => {
       const editor = document.querySelector('#lyrics-workspace-editor');
       const sidebar = document.querySelector('[data-testid="lyrics-sidebar"]');
       const split = document.querySelector('[data-testid="lyrics-workspace-split"]');
@@ -525,58 +525,58 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
     assert.ok(Math.abs(drawerGeometry.sidebarBottom - drawerGeometry.splitBottom) <= 1, `drawer anchors to the workspace bottom: ${JSON.stringify(drawerGeometry)}`);
     assert.ok(drawerGeometry.sidebarWidth >= editorWidthBefore - 1, `drawer uses the workspace width without shrinking the editor: ${JSON.stringify(drawerGeometry)}`);
     assert.ok(drawerGeometry.horizontalOverflow <= 1, `760px drawer avoids horizontal ctx.page overflow: ${JSON.stringify(drawerGeometry)}`);
-    assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("role"), "dialog", "narrow drawer exposes dialog semantics");
-    assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("aria-modal"), "true", "narrow drawer identifies its modal focus boundary");
-    if (ctx.runVisualDiagnostics) {
-      await ctx.page.screenshot({ path: path.join(reportDirectory, "step-two-drawer-760x720.png"), fullPage: false });
+    assert.equal(await page.getByTestId("lyrics-sidebar").getAttribute("role"), "dialog", "narrow drawer exposes dialog semantics");
+    assert.equal(await page.getByTestId("lyrics-sidebar").getAttribute("aria-modal"), "true", "narrow drawer identifies its modal focus boundary");
+    if (runVisualDiagnostics) {
+      await page.screenshot({ path: path.join(reportDirectory, "step-two-drawer-760x720.png"), fullPage: false });
     }
 
-    await ctx.page.getByTestId("lyrics-sidebar-close-drawer").click();
-    await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "hidden" });
-    assert.equal(await ctx.page.getByTestId("lyrics-command-find").count(), 0, "narrow command bar does not expose low-value find/replace");
+    await page.getByTestId("lyrics-sidebar-close-drawer").click();
+    await page.getByTestId("lyrics-sidebar").waitFor({ state: "hidden" });
+    assert.equal(await page.getByTestId("lyrics-command-find").count(), 0, "narrow command bar does not expose low-value find/replace");
     for (const command of ["undo", "redo", "search", "ai"]) {
-      await ctx.page.getByTestId(`lyrics-command-${command}`).waitFor({ state: "visible" });
+      await page.getByTestId(`lyrics-command-${command}`).waitFor({ state: "visible" });
     }
     for (const command of ["fetch"]) {
-      await ctx.page.getByTestId(`lyrics-command-${command}`).waitFor({ state: "visible" });
+      await page.getByTestId(`lyrics-command-${command}`).waitFor({ state: "visible" });
     }
     await activateLyricsTool("paste");
-    assert.equal(await ctx.page.getByTestId("lyrics-sidebar").isVisible(), true, "search reveals the invoked tool in the drawer");
-    await ctx.page.getByTestId("lyrics-sidebar-close-drawer").click();
-    await ctx.page.getByTestId("lyrics-command-sidebar-toggle").click();
-    await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
-    await ctx.page.waitForFunction(
+    assert.equal(await page.getByTestId("lyrics-sidebar").isVisible(), true, "search reveals the invoked tool in the drawer");
+    await page.getByTestId("lyrics-sidebar-close-drawer").click();
+    await page.getByTestId("lyrics-command-sidebar-toggle").click();
+    await page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
+    await page.waitForFunction(
       () => document.activeElement?.getAttribute("data-testid") === "lyrics-sidebar-close-drawer",
       undefined,
       { timeout: 5_000 }
     );
     assert.equal(
-      await ctx.page.getByTestId("lyrics-sidebar-close-drawer").evaluate((node) => document.activeElement === node),
+      await page.getByTestId("lyrics-sidebar-close-drawer").evaluate((node) => document.activeElement === node),
       true,
       "plain drawer disclosure focuses the close control"
     );
-    await ctx.page.getByTestId("lyrics-sidebar-close-drawer").press("Shift+Tab");
+    await page.getByTestId("lyrics-sidebar-close-drawer").press("Shift+Tab");
     assert.equal(
-      await ctx.page.getByTestId("lyrics-sidebar").evaluate((node) => node.contains(document.activeElement)),
+      await page.getByTestId("lyrics-sidebar").evaluate((node) => node.contains(document.activeElement)),
       true,
       "reverse Tab remains inside the modal drawer"
     );
-    await ctx.page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
     assert.equal(
-      await ctx.page.getByTestId("lyrics-sidebar-close-drawer").evaluate((node) => document.activeElement === node),
+      await page.getByTestId("lyrics-sidebar-close-drawer").evaluate((node) => document.activeElement === node),
       true,
       "forward Tab wraps from the drawer's final control to its close control"
     );
-    await ctx.page.getByTestId("lyrics-sidebar-tab-translation").click();
-    await ctx.page.getByTestId("translation-toggle").waitFor({ state: "visible" });
-    await ctx.page.getByTestId("ai-translate-button").click();
-    await ctx.page.waitForFunction(
-      () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "ai"
-        && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-ctx.page-back",
+    await page.getByTestId("lyrics-sidebar-tab-translation").click();
+    await page.getByTestId("translation-toggle").waitFor({ state: "visible" });
+    await page.getByTestId("ai-translate-button").click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "ai"
+        && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-page-back",
       undefined,
       { timeout: 5_000 }
     );
-    const setupScrollBeforeRun = await ctx.page.getByTestId("ai-translate-setup-ctx.page").evaluate((node) => {
+    const setupScrollBeforeRun = await page.getByTestId("ai-translate-setup-page").evaluate((node) => {
       const target = Math.min(96, Math.max(0, node.scrollHeight - node.clientHeight));
       node.scrollTop = target;
       return { target, actual: node.scrollTop };
@@ -587,30 +587,30 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
       `the narrow AI setup ctx.page has an independently scrollable position: ${JSON.stringify(setupScrollBeforeRun)}`
     );
     await setNativeDialogDecision("accept", "覆盖现有译文？");
-    await ctx.page.getByTestId("confirm-ai-translate").evaluate((node) => {
+    await page.getByTestId("confirm-ai-translate").evaluate((node) => {
       if (!(node instanceof HTMLButtonElement)) throw new Error("AI confirm control is not a button");
       node.click();
     });
-    await ctx.page.waitForFunction(
+    await page.waitForFunction(
       () => document.querySelector('[data-testid="ai-translate-stage-viewport"]')?.getAttribute("data-ai-stage") === "run"
-        && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-run-ctx.page-back",
+        && document.activeElement?.getAttribute("data-testid") === "lyrics-ai-run-page-back",
       undefined,
       { timeout: 5_000 }
     );
-    await ctx.page.getByTestId("lyrics-sidebar-tab-translation").focus();
+    await page.getByTestId("lyrics-sidebar-tab-translation").focus();
     assert.equal(
-      await ctx.page.getByTestId("lyrics-sidebar-tab-translation").evaluate((node) => document.activeElement === node),
+      await page.getByTestId("lyrics-sidebar-tab-translation").evaluate((node) => document.activeElement === node),
       true,
-      "the fixed Translation tab can hold focus while the runtime ctx.page is active"
+      "the fixed Translation tab can hold focus while the runtime page is active"
     );
-    await ctx.page.keyboard.press("Escape");
-    await ctx.page.waitForFunction(
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
       () => document.querySelector('[data-testid="ai-translate-stage-viewport"]')?.getAttribute("data-ai-stage") === "setup"
         && document.activeElement?.getAttribute("data-testid") === "confirm-ai-translate",
       undefined,
       { timeout: 5_000 }
     );
-    const setupScrollAfterRun = await ctx.page.getByTestId("ai-translate-setup-ctx.page").evaluate((node) => node.scrollTop);
+    const setupScrollAfterRun = await page.getByTestId("ai-translate-setup-page").evaluate((node) => node.scrollTop);
     assert.ok(
       Math.abs(setupScrollAfterRun - setupScrollBeforeRun.target) <= 1,
       `returning from runtime restores the setup ctx.page scroll position: ${JSON.stringify({
@@ -619,23 +619,23 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
       })}`
     );
     assert.equal(
-      await ctx.page.getByTestId("lyrics-translation-ctx.page-viewport").getAttribute("data-sidebar-ctx.page"),
+      await page.getByTestId("lyrics-translation-page-viewport").getAttribute("data-sidebar-page"),
       "ai",
       "the first narrow Escape cancels runtime and returns to AI setup without leaving the AI route"
     );
     assert.equal(
-      await ctx.page.getByTestId("lyrics-sidebar").isVisible(),
+      await page.getByTestId("lyrics-sidebar").isVisible(),
       true,
       "the first narrow Escape keeps the modal drawer open even when focus started on its fixed tabs"
     );
-    await ctx.page.keyboard.press("Escape");
-    await ctx.page.waitForFunction(
-      () => document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-translation-ctx.page") === "home",
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-translation-page") === "home",
       undefined,
       { timeout: 5_000 }
     );
-    const exitFocusTrap = await ctx.page.evaluate(() => {
-      const exitingPage = document.querySelector('[data-testid="lyrics-translation-ai-ctx.page"][inert]');
+    const exitFocusTrap = await page.evaluate(() => {
+      const exitingPage = document.querySelector('[data-testid="lyrics-translation-ai-page"][inert]');
       const lastHomeControl = document.querySelector('[data-testid="lyrics-swap-preview"]');
       if (!(exitingPage instanceof HTMLElement) || !(lastHomeControl instanceof HTMLElement)) {
         return null;
@@ -663,20 +663,20 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
       },
       "the narrow focus trap ignores inert exit controls and wraps to the active Translation tab"
     );
-    await waitForLayoutStable(ctx.page.getByTestId("lyrics-translation-home-ctx.page"));
-    const focusAfterAiEscape = await ctx.page.evaluate(() => ({
+    await waitForLayoutStable(page.getByTestId("lyrics-translation-home-page"));
+    const focusAfterAiEscape = await page.evaluate(() => ({
       testId: document.activeElement?.getAttribute("data-testid"),
       tag: document.activeElement?.tagName,
       drawerOpen: !document.querySelector('[data-testid="lyrics-sidebar"]')?.hasAttribute("hidden"),
-      homeActive: document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]')?.getAttribute("data-ctx.page-active"),
-      reducedMotion: document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getAttribute("data-reduced-motion"),
+      homeActive: document.querySelector('[data-testid="lyrics-translation-home-page"]')?.getAttribute("data-page-active"),
+      reducedMotion: document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-reduced-motion"),
       homeOffset: (() => {
-        const viewportRect = document.querySelector('[data-testid="lyrics-translation-ctx.page-viewport"]')?.getBoundingClientRect();
-        const homeRect = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]')?.getBoundingClientRect();
+        const viewportRect = document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getBoundingClientRect();
+        const homeRect = document.querySelector('[data-testid="lyrics-translation-home-page"]')?.getBoundingClientRect();
         return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
       })(),
       homeTransform: (() => {
-        const home = document.querySelector('[data-testid="lyrics-translation-home-ctx.page"]');
+        const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
         return home ? getComputedStyle(home).transform : null;
       })()
     }));
@@ -689,19 +689,19 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
       "ai-translate-button",
       `the second narrow Escape restores focus after returning home: ${JSON.stringify(focusAfterAiEscape)}`
     );
-    assert.equal(await ctx.page.getByTestId("lyrics-sidebar").isVisible(), true, "the second narrow Escape returns to Translation home without closing the drawer");
-    await ctx.page.keyboard.press("Escape");
-    await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "hidden" });
-    await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "lyrics-command-sidebar-toggle");
+    assert.equal(await page.getByTestId("lyrics-sidebar").isVisible(), true, "the second narrow Escape returns to Translation home without closing the drawer");
+    await page.keyboard.press("Escape");
+    await page.getByTestId("lyrics-sidebar").waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "lyrics-command-sidebar-toggle");
     assert.equal(
-      await ctx.page.getByTestId("lyrics-command-sidebar-toggle").evaluate((node) => document.activeElement === node),
+      await page.getByTestId("lyrics-command-sidebar-toggle").evaluate((node) => document.activeElement === node),
       true,
       "the drawer close control restores focus to its disclosure"
     );
 
     await setWindowSize(610, 720);
-    await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
-    const stacked = await ctx.page.getByTestId("lyrics-editor-columns").evaluate((columns) => {
+    await waitForLayoutStable(page.getByTestId("lyrics-workspace"));
+    const stacked = await page.getByTestId("lyrics-editor-columns").evaluate((columns) => {
       const editors = [...columns.querySelectorAll('textarea:not([data-lyrics-editor-measure="true"])')]
         .map((node) => node.getBoundingClientRect());
       return {
@@ -719,11 +719,11 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
     assert.ok(stacked.horizontalOverflow <= 1, `610px bilingual editor avoids horizontal ctx.page overflow: ${JSON.stringify(stacked)}`);
     assert.equal(await originalLyrics.isVisible(), true, "narrow mode keeps the original editor usable");
     assert.equal(await translationLyrics.isVisible(), true, "narrow mode keeps the translation editor usable");
-    if (ctx.runVisualDiagnostics) {
-      await ctx.page.screenshot({ path: path.join(reportDirectory, "step-two-stacked-610x720.png"), fullPage: false });
+    if (runVisualDiagnostics) {
+      await page.screenshot({ path: path.join(reportDirectory, "step-two-stacked-610x720.png"), fullPage: false });
     }
   } finally {
-    await ctx.electronApp.evaluate(({ BrowserWindow }, minimum) => {
+    await electronApp.evaluate(({ BrowserWindow }, minimum) => {
       BrowserWindow.getAllWindows()[0].setMinimumSize(...minimum);
     }, previousMinimumSize);
     await setWindowSize(1000, 700);
