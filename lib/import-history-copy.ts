@@ -1,6 +1,6 @@
 const SUPPORTED_LOCALES = ["zh", "zh-TW", "en", "fr", "ja", "es"] as const;
-import type { Locale } from "@/lib/types";
-import enHistoryCopy, { type HistoryCopy } from "@/lib/locales/import-history/en";
+import type { Locale } from "./types";
+import enHistoryCopy, { type HistoryCopy } from "./locales/import-history/en";
 
 export type { HistoryCopy };
 
@@ -19,19 +19,19 @@ export async function loadImportHistoryCopy(locale: Locale): Promise<HistoryCopy
     let loaded: HistoryCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("@/lib/locales/import-history/zh")).default;
+        loaded = (await import("./locales/import-history/zh")).default;
         break;
       case "zh-TW":
-        loaded = (await import("@/lib/locales/import-history/zh-TW")).default;
+        loaded = (await import("./locales/import-history/zh-TW")).default;
         break;
       case "fr":
-        loaded = (await import("@/lib/locales/import-history/fr")).default;
+        loaded = (await import("./locales/import-history/fr")).default;
         break;
       case "ja":
-        loaded = (await import("@/lib/locales/import-history/ja")).default;
+        loaded = (await import("./locales/import-history/ja")).default;
         break;
       case "es":
-        loaded = (await import("@/lib/locales/import-history/es")).default;
+        loaded = (await import("./locales/import-history/es")).default;
         break;
       default:
         loaded = enHistoryCopy;

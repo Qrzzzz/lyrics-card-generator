@@ -1,4 +1,4 @@
-import type { AIUiCopy } from "@/lib/ai/ui-copy";
+import type { AIUiCopy } from "../../ai/ui-copy";
 
 const copy: AIUiCopy = {
     settings: "设置",

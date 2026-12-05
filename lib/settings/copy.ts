@@ -1,6 +1,6 @@
 const SUPPORTED_LOCALES = ["zh", "zh-TW", "en", "fr", "ja", "es"] as const;
-import type { Locale } from "@/lib/types";
-import enSettingsCopy, { type SettingsCopy } from "@/lib/locales/settings/en";
+import type { Locale } from "../types";
+import enSettingsCopy, { type SettingsCopy } from "../locales/settings/en";
 
 export type { SettingsCopy };
 
@@ -19,19 +19,19 @@ export async function loadSettingsCopy(locale: Locale): Promise<SettingsCopy> {
     let loaded: SettingsCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("@/lib/locales/settings/zh")).default;
+        loaded = (await import("../locales/settings/zh")).default;
         break;
       case "zh-TW":
-        loaded = (await import("@/lib/locales/settings/zh-TW")).default;
+        loaded = (await import("../locales/settings/zh-TW")).default;
         break;
       case "fr":
-        loaded = (await import("@/lib/locales/settings/fr")).default;
+        loaded = (await import("../locales/settings/fr")).default;
         break;
       case "ja":
-        loaded = (await import("@/lib/locales/settings/ja")).default;
+        loaded = (await import("../locales/settings/ja")).default;
         break;
       case "es":
-        loaded = (await import("@/lib/locales/settings/es")).default;
+        loaded = (await import("../locales/settings/es")).default;
         break;
       default:
         loaded = enSettingsCopy;

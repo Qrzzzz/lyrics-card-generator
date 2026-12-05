@@ -1,4 +1,4 @@
-import { PROJECT_SIGNATURE_TEXT } from "@/lib/project-signature";
+import { PROJECT_SIGNATURE_TEXT } from "../../project-signature";
 
 export const enMainMessages = {
     "settings.canvas": "Content and canvas",

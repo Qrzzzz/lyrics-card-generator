@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/types";
+import type { Locale } from "../types";
 
 export type AIUiCopy = {
   settings: string;
@@ -72,7 +72,7 @@ export type AIUiCopy = {
   cancelled: string;
 };
 
-import enAIUiCopy from "@/lib/locales/ai-ui/en";
+import enAIUiCopy from "../locales/ai-ui/en";
 
 const loadedAIUiCopy: Partial<Record<Locale, AIUiCopy>> = {
   en: enAIUiCopy
@@ -89,19 +89,19 @@ export async function loadAIUiCopy(locale: Locale): Promise<AIUiCopy> {
     let loaded: AIUiCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("@/lib/locales/ai-ui/zh")).default;
+        loaded = (await import("../locales/ai-ui/zh")).default;
         break;
       case "zh-TW":
-        loaded = (await import("@/lib/locales/ai-ui/zh-TW")).default;
+        loaded = (await import("../locales/ai-ui/zh-TW")).default;
         break;
       case "fr":
-        loaded = (await import("@/lib/locales/ai-ui/fr")).default;
+        loaded = (await import("../locales/ai-ui/fr")).default;
         break;
       case "ja":
-        loaded = (await import("@/lib/locales/ai-ui/ja")).default;
+        loaded = (await import("../locales/ai-ui/ja")).default;
         break;
       case "es":
-        loaded = (await import("@/lib/locales/ai-ui/es")).default;
+        loaded = (await import("../locales/ai-ui/es")).default;
         break;
       default:
         loaded = enAIUiCopy;

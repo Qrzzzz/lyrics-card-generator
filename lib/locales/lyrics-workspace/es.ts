@@ -1,4 +1,4 @@
-import type { LyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
+import type { LyricsWorkspaceCopy } from "../../../components/editor/lyrics-workspace-copy";
 
 const copy: LyricsWorkspaceCopy = {
     separatorTool: "Insertar separador",

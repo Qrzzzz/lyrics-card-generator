@@ -1,10 +1,10 @@
 const SUPPORTED_LOCALES = ["zh", "zh-TW", "en", "fr", "ja", "es"] as const;
-import type { Locale } from "@/lib/types";
-import { loadMainMessages } from "@/lib/i18n";
-import { loadSettingsCopy } from "@/lib/settings/copy";
-import { loadLyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
-import { loadImportHistoryCopy } from "@/lib/import-history-copy";
-import { loadAIUiCopy } from "@/lib/ai/ui-copy";
+import type { Locale } from "./types";
+import { loadMainMessages } from "./i18n";
+import { loadSettingsCopy } from "./settings/copy";
+import { loadLyricsWorkspaceCopy } from "../components/editor/lyrics-workspace-copy";
+import { loadImportHistoryCopy } from "./import-history-copy";
+import { loadAIUiCopy } from "./ai/ui-copy";
 
 const loadedLocales = new Set<Locale>(["en"]);
 const pendingLocaleLoads = new Map<Locale, Promise<void>>();

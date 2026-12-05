@@ -1,4 +1,4 @@
-import { PROJECT_SIGNATURE_TEXT } from "@/lib/project-signature";
+import { PROJECT_SIGNATURE_TEXT } from "../../project-signature";
 import type { MessageMap } from "./en";
 
 const esMainMessages: MessageMap = {

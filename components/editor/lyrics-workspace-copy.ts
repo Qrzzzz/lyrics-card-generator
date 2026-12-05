@@ -1,5 +1,5 @@
-import type { Locale } from "@/lib/types";
-import enWorkspaceCopy from "@/lib/locales/lyrics-workspace/en";
+import type { Locale } from "../../lib/types";
+import enWorkspaceCopy from "../../lib/locales/lyrics-workspace/en";
 
 export type LyricsWorkspaceCopy = {
   separatorTool: string;
@@ -109,19 +109,19 @@ export async function loadLyricsWorkspaceCopy(locale: Locale): Promise<LyricsWor
     let loaded: LyricsWorkspaceCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("@/lib/locales/lyrics-workspace/zh")).default;
+        loaded = (await import("../../lib/locales/lyrics-workspace/zh")).default;
         break;
       case "zh-TW":
-        loaded = (await import("@/lib/locales/lyrics-workspace/zh-TW")).default;
+        loaded = (await import("../../lib/locales/lyrics-workspace/zh-TW")).default;
         break;
       case "fr":
-        loaded = (await import("@/lib/locales/lyrics-workspace/fr")).default;
+        loaded = (await import("../../lib/locales/lyrics-workspace/fr")).default;
         break;
       case "ja":
-        loaded = (await import("@/lib/locales/lyrics-workspace/ja")).default;
+        loaded = (await import("../../lib/locales/lyrics-workspace/ja")).default;
         break;
       case "es":
-        loaded = (await import("@/lib/locales/lyrics-workspace/es")).default;
+        loaded = (await import("../../lib/locales/lyrics-workspace/es")).default;
         break;
       default:
         loaded = enWorkspaceCopy;

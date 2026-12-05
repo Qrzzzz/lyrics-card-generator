@@ -1,6 +1,6 @@
 const SUPPORTED_LOCALES = ["zh", "zh-TW", "en", "fr", "ja", "es"] as const;
-import type { Locale } from "@/lib/types";
-import { enMainMessages, type MessageKey, type MessageMap } from "@/lib/locales/main/en";
+import type { Locale } from "./types";
+import { enMainMessages, type MessageKey, type MessageMap } from "./locales/main/en";
 
 export type { MessageKey, MessageMap };
 
@@ -20,19 +20,19 @@ export async function loadMainMessages(locale: Locale): Promise<MessageMap> {
     let loaded: MessageMap;
     switch (locale) {
       case "zh":
-        loaded = (await import("@/lib/locales/main/zh")).default;
+        loaded = (await import("./locales/main/zh")).default;
         break;
       case "zh-TW":
-        loaded = (await import("@/lib/locales/main/zh-TW")).default;
+        loaded = (await import("./locales/main/zh-TW")).default;
         break;
       case "fr":
-        loaded = (await import("@/lib/locales/main/fr")).default;
+        loaded = (await import("./locales/main/fr")).default;
         break;
       case "ja":
-        loaded = (await import("@/lib/locales/main/ja")).default;
+        loaded = (await import("./locales/main/ja")).default;
         break;
       case "es":
-        loaded = (await import("@/lib/locales/main/es")).default;
+        loaded = (await import("./locales/main/es")).default;
         break;
       default:
         loaded = enMainMessages;
