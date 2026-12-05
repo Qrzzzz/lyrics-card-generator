@@ -1,3 +1,6 @@
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PaletteBackground } from "../components/preview/PaletteBackground";
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import { readFileSync } from "node:fs";
@@ -515,4 +518,32 @@ function directionalRadius(anchor: ColorFieldPlan["anchors"][number], direction:
     (cosine * cosine) / (anchor.radiusMajor * anchor.radiusMajor) +
     (sine * sine) / (anchor.radiusMinor * anchor.radiusMinor)
   );
+}
+
+// Verify multiple simultaneously mounted PaletteBackground instances (e.g. visible preview + off-screen ExportCardHost)
+// emit unique SVG filter IDs and each <g filter="url(#...)"> references its own <filter id="...">.
+{
+  Object.assign(globalThis, { React });
+  const sharedProps = {
+    width: 1080,
+    height: 1350,
+    layoutSeed: 7,
+    palette: DEFAULT_PALETTE
+  };
+  const markup = renderToStaticMarkup(
+    React.createElement(
+      React.Fragment,
+      null,
+      React.createElement(PaletteBackground, sharedProps),
+      React.createElement(PaletteBackground, sharedProps)
+    )
+  );
+  const filterIds = Array.from(markup.matchAll(/<filter[^>]*\sid="([^"]+)"/g), (match) => match[1]);
+  const filterRefs = Array.from(markup.matchAll(/<g[^>]*\sfilter="url\(#([^)]+)\)"/g), (match) => match[1]);
+  assert.equal(filterIds.length, 2, "two mounted PaletteBackground instances emit two SVG filter elements");
+  assert.equal(new Set(filterIds).size, 2, "identical PaletteBackground props must not collide on SVG filter id");
+  assert.deepEqual(filterRefs, filterIds, "each <g> filter url(#...) must match its paired <filter id>");
+  for (const id of filterIds) {
+    assert.match(id, /^palette-field-soften-[0-9a-f]+-[a-zA-Z0-9_-]+$/, "filter id keeps safe SVG/CSS identifier syntax");
+  }
 }

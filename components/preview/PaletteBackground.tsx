@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "@/lib/background-grid";
 import { DEFAULT_PALETTE } from "@/lib/palette-background";
 import {
@@ -33,7 +33,8 @@ export function PaletteBackground({
     const nextPlan = createColorFieldPlan({ width, height, palette: activePalette, spatialPalette, layoutSeed });
     return { plan: nextPlan, mesh: createColorFieldMesh(nextPlan) };
   }, [activePalette, height, spatialPalette, width, layoutSeed]);
-  const filterId = `palette-field-soften-${plan.seed.toString(16)}`;
+  const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const filterId = `palette-field-soften-${plan.seed.toString(16)}-${instanceId}`;
 
   return (
     <div
