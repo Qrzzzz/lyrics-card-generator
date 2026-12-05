@@ -17,7 +17,7 @@ export async function fileDigest(file) {
 }
 export async function desktopContractDigest(root = process.cwd()) {
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  const topScripts = (await readdir(path.join(root, 'scripts'))).filter(name => /(?:desktop|electron-test-lifecycle|editor-language-test|choice-test|prepare-electron-dist|build-installer|stage-updater-runtime|release-main-runtime)/.test(name)).sort().map(name => `scripts/${name}`);
+  const topScripts = (await readdir(path.join(root, 'scripts'), { withFileTypes: true })).filter(entry => entry.isFile() && /(?:desktop|electron-test-lifecycle|editor-language-test|choice-test|prepare-electron-dist|build-installer|stage-updater-runtime|release-main-runtime)/.test(entry.name)).map(entry => `scripts/${entry.name}`).sort();
   const settingsScripts = (await readdir(path.join(root, 'scripts', 'desktop-settings'))).filter(name => name.endsWith('.mjs')).sort().map(name => `scripts/desktop-settings/${name}`);
   const scripts = [...topScripts, ...settingsScripts];
   const hash = createHash('sha256').update(JSON.stringify(packageJson.scripts));
