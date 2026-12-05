@@ -11,6 +11,10 @@ import { messages } from "../lib/i18n";
 import { PROJECT_SIGNATURE_TEXT } from "../lib/project-signature";
 import { getPortraitLayout } from "../lib/card-layout-engine";
 import { settingsCopy } from "../lib/settings/copy";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
@@ -143,3 +147,6 @@ for (const locale of Object.keys(messages)) {
 }
 
 console.log("project signature component, layout, defaults, and copy checks passed");
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

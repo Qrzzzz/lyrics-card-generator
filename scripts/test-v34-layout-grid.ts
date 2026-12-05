@@ -21,6 +21,10 @@ import {
   LYRIC_LINE_HEIGHT_STEP
 } from "../lib/lyric-typography";
 import type { AppState, CardStyle, Locale } from "../lib/types";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 const baseStyle: CardStyle = {
   backgroundMode: "palette",
@@ -505,3 +509,6 @@ assert.equal(resolveBackgroundGridDensity(undefined), "medium");
 assert.equal(resolveBackgroundGridDensity("sparse"), "sparse");
 
 console.log(JSON.stringify({ ok: true, v34LayoutGridTests: 81 }, null, 2));
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

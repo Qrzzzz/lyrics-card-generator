@@ -8,6 +8,10 @@ import { DEFAULT_AI_SETTINGS } from "../lib/ai/types";
 import { settingsCopy } from "../lib/settings/copy";
 import type { Locale } from "../lib/types";
 import { createRequire } from "node:module";
+import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
+
+async function runWithLoadedLocales() {
+  await ensureAllLocalesLoaded();
 
 const { createSupportAddressCopier } = createRequire(import.meta.url)("../electron/support-addresses.js") as {
   createSupportAddressCopier: (clipboard: { writeText: (text: string) => void }) => (event: unknown, id: unknown) => boolean;
@@ -52,3 +56,6 @@ async function main() {
   console.log("Support addresses, decoded QR assets and six-language navigation passed.");
 }
 void main();
+
+}
+runWithLoadedLocales().catch((error) => { console.error(error); process.exit(1); });

@@ -151,7 +151,7 @@ export const LYRICS_TOOLS: readonly LyricsTool[] = [
     label: "duplicateTool",
     target: "lyrics-review-duplicate-line",
     mode: "locate",
-    keywords: "重复 重複 duplicate repeated lines doublons 重複 duplicadas"
+    keywords: "重复 重复行 重複 duplicate repeated lines doublons 重複 duplicadas"
   },
   {
     id: "long",
@@ -196,13 +196,11 @@ export const LYRICS_TOOLS: readonly LyricsTool[] = [
   }
 ];
 
-const localizedNames = new Map(
-  LYRICS_TOOLS.map((tool) => [
-    tool.id,
-    (["zh", "zh-TW", "en", "fr", "ja", "es"] as const)
-      .map((locale) => getLyricsWorkspaceCopy(locale)[tool.label])
-  ])
-);
+function getLocalizedToolNames(tool: (typeof LYRICS_TOOLS)[number]) {
+  return (["zh", "zh-TW", "en", "fr", "ja", "es"] as const).map(
+    (locale) => getLyricsWorkspaceCopy(locale)[tool.label]
+  );
+}
 
 type SearchEntry = { id: string; label: string; keywords: string; aliases?: readonly string[] };
 
@@ -237,7 +235,7 @@ export function rankPaletteItems<T>(query: string, items: readonly T[], describe
 }
 
 export function describeLyricsTool(tool: LyricsTool, copy: LyricsWorkspaceCopy): SearchEntry {
-  return { id: tool.id, label: copy[tool.label], keywords: tool.keywords, aliases: localizedNames.get(tool.id) };
+  return { id: tool.id, label: copy[tool.label], keywords: tool.keywords, aliases: getLocalizedToolNames(tool) };
 }
 
 export function searchLyricsTools(query: string, copy: LyricsWorkspaceCopy, tools = LYRICS_TOOLS) {

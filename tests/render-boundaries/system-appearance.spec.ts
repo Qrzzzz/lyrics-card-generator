@@ -2,7 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { installDesktopFixture } from "../helpers/desktop-render-fixture";
 import type { UserSettings } from "../../lib/settings/types";
 import type { Locale } from "../../lib/types";
+import { ensureAllLocalesLoaded } from "../../lib/locale-bundle";
 import { settingsCopy } from "../../lib/settings/copy";
+
+test.beforeAll(async () => {
+  await ensureAllLocalesLoaded();
+});
 import { waitForChoiceToSettle } from "../../scripts/choice-test-helpers.mjs";
 
 async function open(page: Page, settings: Partial<UserSettings>, locale: Locale = "en") {

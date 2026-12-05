@@ -216,11 +216,15 @@ assert.ok(
     sidebarNavigationSource.includes("onCloseAITranslate()"),
   "narrow layouts dismiss the AI child page before closing the modal overlay drawer"
 );
-for (const locale of ['zh:', '"zh-TW":', 'en:', 'fr:', 'ja:', 'es:']) {
-  assert.ok(copySource.includes(locale), `workspace copy includes ${locale}`);
-}
+const workspaceLocaleSources = ["en", "zh", "zh-TW", "fr", "ja", "es"].map((locale) =>
+  readFileSync(resolve(`lib/locales/lyrics-workspace/${locale}.ts`), "utf8")
+);
+assert.equal(workspaceLocaleSources.length, 6, "workspace copy has all six locale modules");
 for (const key of ["commonCleanupHeading", "moreCleanupHeading", "columnToolsHeading"]) {
-  assert.equal(copySource.match(new RegExp(`${key}:`, "g"))?.length, 7, `${key} is typed and localized in all six workspace locales`);
+  assert.ok(copySource.includes(`${key}:`), `${key} is typed on LyricsWorkspaceCopy`);
+  for (const localeSource of workspaceLocaleSources) {
+    assert.ok(localeSource.includes(`${key}:`), `${key} is localized in every workspace locale module`);
+  }
 }
 assert.ok(
     copySource.includes("duplicateLineIssue") &&
