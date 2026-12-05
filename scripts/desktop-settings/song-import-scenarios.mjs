@@ -58,7 +58,7 @@ export async function assertSongSearchBehavior() {
     "search results participate in document flow instead of floating over later controls"
   );
   assert.equal(
-    await page.getByTestId("song-search-primary").getByText(/方向键|Enter|Esc/).count(),
+    await ctx.page.getByTestId("song-search-primary").getByText(/方向键|Enter|Esc/).count(),
     0,
     "the mouse-first search UI does not display keyboard instructions"
   );
@@ -68,7 +68,7 @@ export async function assertSongSearchBehavior() {
   await combobox.press("ArrowDown");
   const secondId = await options.nth(1).getAttribute("id");
   await waitForActiveDescendant(secondId);
-  await page.waitForFunction(() => document.querySelector('[data-testid="song-search-listbox"] [role="option"][aria-selected="true"]')?.id.endsWith("option-1"));
+  await ctx.page.waitForFunction(() => document.querySelector('[data-testid="song-search-listbox"] [role="option"][aria-selected="true"]')?.id.endsWith("option-1"));
   assert.equal(await combobox.evaluate((node) => document.activeElement === node), true, "ArrowDown keeps DOM focus on the combobox");
   await combobox.press("ArrowUp");
   await waitForActiveDescendant(firstId);
@@ -80,8 +80,8 @@ export async function assertSongSearchBehavior() {
   await combobox.press("ArrowDown");
   await popup.waitFor({ state: "visible" });
   await combobox.press("Tab");
-  await page.getByTestId("song-search-more").waitFor({ state: "visible" });
-  const tabTarget = await page.evaluate(() => ({
+  await ctx.page.getByTestId("song-search-more").waitFor({ state: "visible" });
+  const tabTarget = await ctx.page.evaluate(() => ({
     tag: document.activeElement?.tagName ?? "",
     role: document.activeElement?.getAttribute("role") ?? "",
     insidePopup: Boolean(document.activeElement?.closest('[data-testid="song-search-popup"]'))
@@ -89,19 +89,19 @@ export async function assertSongSearchBehavior() {
   assert.equal(tabTarget.insidePopup, true, `Tab reaches the explicit popup footer action: ${JSON.stringify(tabTarget)}`);
   assert.notEqual(tabTarget.role, "option", "Tab never focuses an option");
   assert.equal(tabTarget.tag, "BUTTON", "Tab reaches the more-results button");
-  await page.keyboard.press("Tab");
+  await ctx.page.keyboard.press("Tab");
   await popup.waitFor({ state: "hidden" });
 
   await combobox.fill("mouse mock");
   await listbox.waitFor({ state: "visible" });
-  await page.waitForFunction(() => (
+  await ctx.page.waitForFunction(() => (
     document.querySelector('[data-testid="song-search-listbox"] [role="option"]')?.textContent?.includes("mouse mock")
   ));
   // Observe the renderer transition before clicking: disabling the focused
   // input can blur/collapse the popup before a later Playwright round trip.
   // Hold the response until the pending-state proof exists, then deliberately
   // read that proof AFTER the popup has gone away. No short timing window.
-  await page.evaluate(() => {
+  await ctx.page.evaluate(() => {
     const probe = { snapshot: null, observer: null };
     probe.observer = new MutationObserver(() => {
       const input = document.querySelector('[aria-label="歌曲搜索"]');
@@ -115,24 +115,24 @@ export async function assertSongSearchBehavior() {
   });
   const pendingResolve = { requested: false, released: false };
   pendingResolve.response = new Promise(resolve => { pendingResolve.release = resolve; });
-  heldSongResolve = pendingResolve;
+  ctx.heldSongResolve = pendingResolve;
   try {
     await options.nth(2).click();
     await expect.poll(() => pendingResolve.requested).toBe(true);
-    await page.waitForFunction(() => window.__lyricsSongResolveProbe?.snapshot, undefined, { timeout: 5_000 });
+    await ctx.page.waitForFunction(() => window.__lyricsSongResolveProbe?.snapshot, undefined, { timeout: 5_000 });
     assert.equal(pendingResolve.released, false, "the disabled state was observed before releasing the response");
     pendingResolve.released = true;
     pendingResolve.release();
     await combobox.waitFor({ state: "visible" });
-    await page.waitForFunction(() => !document.querySelector('[aria-label="歌曲搜索"]')?.hasAttribute("disabled"));
+    await ctx.page.waitForFunction(() => !document.querySelector('[aria-label="歌曲搜索"]')?.hasAttribute("disabled"));
     assert.match(await combobox.inputValue(), /result 3 - Mock Artist 3/, "mouse selection resolves the clicked option");
     await popup.waitFor({ state: "hidden" });
-    assert.deepEqual(await page.evaluate(() => window.__lyricsSongResolveProbe.snapshot),
+    assert.deepEqual(await ctx.page.evaluate(() => window.__lyricsSongResolveProbe.snapshot),
       { inputDisabled: true, optionCount: 8, disabledCount: 8 }, "all options disable during resolve, even when inspected after completion");
   } finally {
     pendingResolve.release();
-    heldSongResolve = null;
-    await page.evaluate(() => {
+    ctx.heldSongResolve = null;
+    await ctx.page.evaluate(() => {
       window.__lyricsSongResolveProbe?.observer.disconnect();
       delete window.__lyricsSongResolveProbe;
     });
@@ -140,7 +140,7 @@ export async function assertSongSearchBehavior() {
 
   await combobox.fill("enter mock");
   await listbox.waitFor({ state: "visible" });
-  await page.waitForFunction(() => (
+  await ctx.page.waitForFunction(() => (
     document.querySelector('[data-testid="song-search-listbox"] [role="option"]')?.textContent?.includes("enter mock")
   ));
   await combobox.press("ArrowDown");
@@ -149,7 +149,7 @@ export async function assertSongSearchBehavior() {
   assert.ok(Number.isInteger(activeIndex), `active descendant exposes an option index: ${activeId}`);
   await setNativeDialogDecision("accept", "替换当前歌曲？");
   await combobox.press("Enter");
-  await page.waitForFunction((expectedIndex) => (
+  await ctx.page.waitForFunction((expectedIndex) => (
     document.querySelector('[aria-label="歌曲搜索"]')?.value === `Resolved result ${expectedIndex + 1} - Mock Artist ${expectedIndex + 1}`
   ), activeIndex);
   assert.match(
@@ -160,22 +160,22 @@ export async function assertSongSearchBehavior() {
   assert.ok(searchRequests.length >= 3, "search route mock received keyboard, Tab, and mouse queries");
   assert.equal(resolveRequests.length, 2, "mouse and Enter each resolve exactly one mocked result");
   assert.match(
-    await page.getByTestId("song-import-aside").textContent(),
+    await ctx.page.getByTestId("song-import-aside").textContent(),
     new RegExp(`Resolved result ${activeIndex + 1}.*Mock Artist ${activeIndex + 1}`, "s"),
     "resolved song state is reflected in the combined import panel"
   );
 }
 
 export async function assertSongImportAsideBehavior() {
-  const aside = page.getByTestId("song-import-aside");
-  const stepper = page.locator('[data-stepper-presentation="focus"]');
+  const aside = ctx.page.getByTestId("song-import-aside");
+  const stepper = ctx.page.locator('[data-stepper-presentation="focus"]');
   const manualToggle = aside.getByTestId("song-info-toggle");
   const nextButton = stepper.getByTestId("stepper-next-button");
   const tinyPng = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
     "base64"
   );
-  await page.evaluate(() => {
+  await ctx.page.evaluate(() => {
     const originalCreateObjectUrl = URL.createObjectURL.bind(URL);
     const originalRevokeObjectUrl = URL.revokeObjectURL.bind(URL);
     const audit = { created: [], revoked: [] };
@@ -204,14 +204,14 @@ export async function assertSongImportAsideBehavior() {
   assert.equal(await manualToggle.getAttribute("aria-expanded"), "false", "manual song details start collapsed");
   const manualRegionId = await manualToggle.getAttribute("aria-controls");
   assert.ok(manualRegionId, "manual song details expose a controlled region id");
-  const manualRegion = page.locator(`#${manualRegionId}`);
+  const manualRegion = ctx.page.locator(`#${manualRegionId}`);
   const originalTitle = (await aside.getByTestId("song-info-summary").locator("dd").first().textContent())?.trim() ?? "";
 
   await manualToggle.focus();
   await manualToggle.press("Enter");
   const manualEditor = aside.getByTestId("song-info-editor");
   await manualEditor.waitFor({ state: "visible" });
-  await page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-testid="song-info-editor"]')));
+  await ctx.page.waitForFunction(() => Boolean(document.activeElement?.closest('[data-testid="song-info-editor"]')));
   await manualToggle.waitFor({ state: "detached" });
   assert.equal(await manualToggle.count(), 0, "the summary-only manual entry leaves with the incoming editor");
   assert.equal(
@@ -223,34 +223,34 @@ export async function assertSongImportAsideBehavior() {
   assert.equal(await manualRegion.getAttribute("data-song-info-view"), "editor", "the controlled panel swaps to the editor view");
   await nextButton.click();
   assert.equal(
-    await page.locator('[aria-current="step"]').getAttribute("data-step-id"),
+    await ctx.page.locator('[aria-current="step"]').getAttribute("data-step-id"),
     "link",
     "an unresolved manual draft blocks forward step navigation"
   );
   assert.match(
-    await page.getByTestId("app-toast").filter({ hasText: /保存或取消手动调整/ }).textContent() ?? "",
+    await ctx.page.getByTestId("app-toast").filter({ hasText: /保存或取消手动调整/ }).textContent() ?? "",
     /保存或取消手动调整/,
     "blocked navigation explains how to resolve the manual draft"
   );
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-cancel");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-cancel");
   const titleInput = manualEditor.locator('input:not([type="file"])').first();
   await titleInput.fill("Discarded manual title");
   const draftCoverInput = manualEditor.locator('input[type="file"]');
   await draftCoverInput.setInputFiles({ name: "draft-one.png", mimeType: "image/png", buffer: tinyPng });
-  await page.waitForFunction(() => window.__songCoverObjectUrlAudit?.created.length === 1);
+  await ctx.page.waitForFunction(() => window.__songCoverObjectUrlAudit?.created.length === 1);
   await draftCoverInput.setInputFiles({ name: "draft-two.png", mimeType: "image/png", buffer: tinyPng });
-  await page.waitForFunction(() => {
+  await ctx.page.waitForFunction(() => {
     const audit = window.__songCoverObjectUrlAudit;
     return Boolean(audit && audit.revoked.includes(audit.created[0]));
   });
   await manualEditor.getByTestId("song-info-cancel").click();
-  await page.waitForFunction(() => {
+  await ctx.page.waitForFunction(() => {
     const audit = window.__songCoverObjectUrlAudit;
     return Boolean(audit && audit.revoked.includes(audit.created[1]));
   });
   const restoredSummary = aside.getByTestId("song-info-summary");
   await restoredSummary.waitFor({ state: "visible" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-toggle");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-toggle");
   assert.equal(await manualRegion.getAttribute("data-song-info-view"), "summary", "cancel reverses back to the summary view");
   assert.equal(
     (await restoredSummary.locator("dd").first().textContent())?.trim(),
@@ -275,7 +275,7 @@ export async function assertSongImportAsideBehavior() {
   await saveEditor.getByTestId("song-info-save").click();
   const savedSummary = aside.getByTestId("song-info-summary");
   await savedSummary.waitFor({ state: "visible" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-toggle");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-toggle");
   assert.equal(
     (await savedSummary.locator("dd").first().textContent())?.trim(),
     "Saved manual title",
@@ -298,11 +298,11 @@ export async function assertSongImportAsideBehavior() {
   });
   await replacementEditor.getByTestId("song-info-save").click();
   await aside.getByTestId("song-info-summary").waitFor({ state: "visible" });
-  await page.waitForFunction(() => {
+  await ctx.page.waitForFunction(() => {
     const audit = window.__songCoverObjectUrlAudit;
     return Boolean(audit && audit.created.length === 4 && audit.revoked.includes(audit.created[2]));
   });
-  const objectUrlAudit = await page.evaluate(() => window.__songCoverObjectUrlAudit);
+  const objectUrlAudit = await ctx.page.evaluate(() => window.__songCoverObjectUrlAudit);
   assert.deepEqual(
     objectUrlAudit.revoked,
     objectUrlAudit.created.slice(0, 3),
@@ -318,20 +318,20 @@ export async function assertSongImportAsideBehavior() {
   const guardedEditor = aside.getByTestId("song-info-editor");
   await guardedEditor.waitFor({ state: "visible" });
   await guardedEditor.locator('input:not([type="file"])').first().fill("Stale manual title");
-  const linkInput = page.locator('input[aria-label="音乐链接"]');
+  const linkInput = ctx.page.locator('input[aria-label="音乐链接"]');
   assert.equal(await linkInput.count(), 1, "the link revision guard targets the unique explicit music URL input");
   const revisionGuardUrl = "https://example.com/revision-guard";
   // Observe the final controlled state while dispatching a focus-independent
   // native input update. Manual-editor autofocus must not redirect the trigger.
   await Promise.all([
-    page.waitForFunction(({ regionId, expectedUrl }) => {
+    ctx.page.waitForFunction(({ regionId, expectedUrl }) => {
       const inputs = document.querySelectorAll('input[aria-label="音乐链接"]');
       return inputs.length === 1
         && inputs[0] instanceof HTMLInputElement
         && inputs[0].value === expectedUrl
         && document.getElementById(regionId)?.getAttribute("data-song-info-view") === "summary";
     }, { regionId: manualRegionId, expectedUrl: revisionGuardUrl }),
-    page.evaluate((expectedUrl) => {
+    ctx.page.evaluate((expectedUrl) => {
       const inputs = document.querySelectorAll('input[aria-label="音乐链接"]');
       if (inputs.length !== 1 || !(inputs[0] instanceof HTMLInputElement)) {
         throw new Error(`Expected one music URL input, found ${inputs.length}`);
@@ -352,12 +352,12 @@ export async function assertSongImportAsideBehavior() {
     "an external document revision closes the editor without overwriting newer document state"
   );
   assert.equal(await manualToggle.getAttribute("aria-expanded"), "false", "an external document revision resets the editor state");
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-toggle");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "song-info-toggle");
   await linkInput.fill("");
   await manualToggle.focus();
 
   await manualToggle.press("Tab");
-  const activeElementAfterManualTab = await page.evaluate(() => ({
+  const activeElementAfterManualTab = await ctx.page.evaluate(() => ({
     tagName: document.activeElement?.tagName ?? null,
     testId: document.activeElement?.getAttribute("data-testid") ?? null,
     text: document.activeElement?.textContent?.trim() ?? null
@@ -367,7 +367,7 @@ export async function assertSongImportAsideBehavior() {
     "stepper-next-button",
     `the summary footer places manual adjustment immediately before Next in keyboard order; received ${JSON.stringify(activeElementAfterManualTab)}`
   );
-  await page.evaluate(() => {
+  await ctx.page.evaluate(() => {
     window.__restoreSongCoverObjectUrlAudit?.();
     delete window.__restoreSongCoverObjectUrlAudit;
     delete window.__songCoverObjectUrlAudit;
@@ -376,13 +376,13 @@ export async function assertSongImportAsideBehavior() {
 
 export async function assertExamplesSurfaceBehavior() {
   await setWindowSize(1000, 700);
-  const entry = page.locator('[data-testid="editor-surface"] [data-testid="examples-button"]');
+  const entry = ctx.page.locator('[data-testid="editor-surface"] [data-testid="examples-button"]');
   await entry.click();
-  const surface = page.getByTestId("examples-surface");
-  await page.locator('[data-testid="examples-surface"][data-surface-state="open"]').waitFor({ state: "visible" });
-  const close = page.getByTestId("examples-close-button");
+  const surface = ctx.page.getByTestId("examples-surface");
+  await ctx.page.locator('[data-testid="examples-surface"][data-surface-state="open"]').waitFor({ state: "visible" });
+  const close = ctx.page.getByTestId("examples-close-button");
   await close.waitFor({ state: "visible" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "examples-close-button");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "examples-close-button");
 
   const geometry = await surface.evaluate((node) => {
     const header = node.querySelector(".examples-wing__header");
@@ -414,16 +414,16 @@ export async function assertExamplesSurfaceBehavior() {
   assert.equal(geometry.legacyHeaderCount, 0, "examples no longer render the legacy bottom app header");
   assert.ok(geometry.lastCard.bottom <= geometry.scroller.bottom + 1, `the final card scrolls fully into the clear viewport: ${JSON.stringify(geometry)}`);
 
-  await page.keyboard.press("Escape");
-  await page.locator('[data-testid="examples-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "examples-button");
+  await ctx.page.keyboard.press("Escape");
+  await ctx.page.locator('[data-testid="examples-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "examples-button");
   assert.equal(await entry.evaluate((node) => document.activeElement === node), true, "Escape restores focus to the examples entry");
 
   await entry.click();
   await close.waitFor({ state: "visible" });
   await close.click();
-  await page.locator('[data-testid="examples-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "examples-button");
+  await ctx.page.locator('[data-testid="examples-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "examples-button");
   assert.equal(await entry.evaluate((node) => document.activeElement === node), true, "the top-right X restores focus to the examples entry");
 }
 

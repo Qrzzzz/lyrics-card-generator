@@ -137,9 +137,9 @@ export async function assertFocusedPresentation(width, height) {
 }
 
 export async function assertUnifiedPreviewChrome(stepId) {
-  await page.locator(`button[data-step-id="${stepId}"]`).click();
-  await waitForLayoutStable(page.locator('[data-stepper-presentation="preview-workbench"]'));
-  const result = await page.evaluate(() => {
+  await ctx.page.locator(`button[data-step-id="${stepId}"]`).click();
+  await waitForLayoutStable(ctx.page.locator('[data-stepper-presentation="preview-workbench"]'));
+  const result = await ctx.page.evaluate(() => {
     const editor = document.querySelector('[data-testid="editor-surface"]');
     const stepper = editor?.querySelector('[data-stepper-presentation="preview-workbench"]');
     const rail = stepper?.querySelector('.lyrics-stepper-rail');
@@ -225,7 +225,7 @@ export async function assertUnifiedPreviewChrome(stepId) {
 }
 
 export async function readPreviewWorkbenchGeometry() {
-  return page.evaluate(() => {
+  return ctx.page.evaluate(() => {
     const viewport = document.querySelector('[data-testid="preview-workbench-viewport"]');
     const track = document.querySelector('[data-testid="preview-workbench-track"]');
     const editor = document.querySelector('[data-workbench-panel="editor-settings"]');
@@ -270,8 +270,8 @@ export async function readPreviewWorkbenchGeometry() {
 
 export async function assertDirectionalWorkbenchTransitions() {
   async function switchAndRead(stepId) {
-    await page.locator(`button[data-step-id="${stepId}"]`).click();
-    await page.waitForFunction((expectedStepId) => {
+    await ctx.page.locator(`button[data-step-id="${stepId}"]`).click();
+    await ctx.page.waitForFunction((expectedStepId) => {
       const container = document.querySelector('[data-testid="preview-workbench-settings-transition"]');
       if (!(container instanceof HTMLElement) || container.children.length !== 1) return false;
       const panel = container.firstElementChild;
@@ -280,7 +280,7 @@ export async function assertDirectionalWorkbenchTransitions() {
       return style.opacity === "1" && style.transform === "none";
     }, stepId, { timeout: 5_000 });
 
-    return page.getByTestId("preview-workbench-settings-transition").evaluate((container) => {
+    return ctx.page.getByTestId("preview-workbench-settings-transition").evaluate((container) => {
       const panel = container.firstElementChild;
       const preview = document.querySelector('[data-testid="lyric-card-preview"]');
       const previewRect = preview?.getBoundingClientRect();
@@ -295,10 +295,10 @@ export async function assertDirectionalWorkbenchTransitions() {
     });
   }
 
-  await page.locator('button[data-step-id="layout"]').click();
-  await waitForLayoutStable(page.getByTestId("preview-workbench-track"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="preview-workbench-settings-transition"]')?.children.length === 1);
-  await page.getByTestId("lyric-card-preview").evaluate((preview) => preview.setAttribute("data-motion-probe", "stable"));
+  await ctx.page.locator('button[data-step-id="layout"]').click();
+  await waitForLayoutStable(ctx.page.getByTestId("preview-workbench-track"));
+  await ctx.page.waitForFunction(() => document.querySelector('[data-testid="preview-workbench-settings-transition"]')?.children.length === 1);
+  await ctx.page.getByTestId("lyric-card-preview").evaluate((preview) => preview.setAttribute("data-motion-probe", "stable"));
   const baseline = await switchAndRead("layout");
   const checks = [
     ["font", "forward"],
@@ -322,8 +322,8 @@ export async function assertDirectionalWorkbenchTransitions() {
 
 export async function assertPreviewWorkbenchPan() {
   await setWindowSize(1280, 900);
-  await page.locator('button[data-step-id="visual"]').click();
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await ctx.page.locator('button[data-step-id="visual"]').click();
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
 
   const initial = await readPreviewWorkbenchGeometry();
   assert.ok(Math.abs(initial.settingsRatio - 0.5) <= 0.005, `step five starts at an equal split: ${JSON.stringify(initial)}`);
@@ -332,14 +332,14 @@ export async function assertPreviewWorkbenchPan() {
   assert.ok(initial.resizerMaximum >= 66, "a 1280-wide window exposes the full two-thirds setting range");
   assert.equal(initial.visualColumns, 2, "the default-width visual settings use two compact columns");
 
-  const resizer = page.getByTestId('preview-workbench-resizer');
+  const resizer = ctx.page.getByTestId('preview-workbench-resizer');
   const idleResizerLine = await resizer.evaluate((element) => {
     const line = getComputedStyle(element, '::before');
     return { backgroundColor: line.backgroundColor, width: line.width };
   });
   assert.equal(idleResizerLine.width, '1px', "the resize separator renders as one thin line without a wider visual handle");
   await resizer.hover();
-  await page.waitForFunction((idleColor) => {
+  await ctx.page.waitForFunction((idleColor) => {
     const element = document.querySelector('[data-testid="preview-workbench-resizer"]');
     return element && getComputedStyle(element, '::before').backgroundColor !== idleColor;
   }, idleResizerLine.backgroundColor);
@@ -350,9 +350,9 @@ export async function assertPreviewWorkbenchPan() {
   assert.equal(hoveredResizerLine.width, '1px', "hover feedback keeps the separator at one-pixel width");
   assert.notEqual(hoveredResizerLine.backgroundColor, idleResizerLine.backgroundColor, "hover changes only the separator line color");
   await resizer.focus();
-  await page.keyboard.press('End');
-  await page.waitForFunction(() => Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) > 0.65);
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await ctx.page.keyboard.press('End');
+  await ctx.page.waitForFunction(() => Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) > 0.65);
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
   const expanded = await readPreviewWorkbenchGeometry();
   assert.ok(
     expanded.editor && expanded.preview && initial.editor && initial.preview &&
@@ -362,45 +362,45 @@ export async function assertPreviewWorkbenchPan() {
     `End expands settings while preserving the preview minimum: ${JSON.stringify({ initial, expanded })}`
   );
   assert.equal(expanded.visualColumns, 3, "the wider visual settings reflow eight toggles into three columns");
-  await page.screenshot({ path: path.join(reportDirectory, "step-five-expanded.png"), fullPage: false });
+  await ctx.page.screenshot({ path: path.join(reportDirectory, "step-five-expanded.png"), fullPage: false });
 
-  await page.locator('button[data-step-id="layout"]').click();
-  await waitForLayoutStable(page.getByTestId('layout-settings-grid'));
+  await ctx.page.locator('button[data-step-id="layout"]').click();
+  await waitForLayoutStable(ctx.page.getByTestId('layout-settings-grid'));
   const expandedLayout = await readPreviewWorkbenchGeometry();
   assert.equal(expandedLayout.layoutColumns, expanded.visualColumns, "layout and visual settings use the same three-column rule at the same expanded width");
-  await page.screenshot({ path: path.join(reportDirectory, "step-three-expanded.png"), fullPage: false });
+  await ctx.page.screenshot({ path: path.join(reportDirectory, "step-three-expanded.png"), fullPage: false });
 
-  await page.locator('button[data-step-id="visual"]').click();
-  await waitForLayoutStable(page.getByTestId('visual-toggle-grid'));
-  await page.getByTestId('preview-workbench-resizer').focus();
-  await page.keyboard.press('Home');
-  await page.waitForFunction(() => Math.abs(Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) - 0.5) < 0.005);
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await ctx.page.locator('button[data-step-id="visual"]').click();
+  await waitForLayoutStable(ctx.page.getByTestId('visual-toggle-grid'));
+  await ctx.page.getByTestId('preview-workbench-resizer').focus();
+  await ctx.page.keyboard.press('Home');
+  await ctx.page.waitForFunction(() => Math.abs(Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) - 0.5) < 0.005);
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
   assert.equal((await readPreviewWorkbenchGeometry()).visualColumns, 2, "Home restores the equal split and two-column toggles");
 
-  const viewportBox = await page.getByTestId('preview-workbench-viewport').boundingBox();
-  const resizerBox = await page.getByTestId('preview-workbench-resizer').boundingBox();
+  const viewportBox = await ctx.page.getByTestId('preview-workbench-viewport').boundingBox();
+  const resizerBox = await ctx.page.getByTestId('preview-workbench-resizer').boundingBox();
   assert.ok(viewportBox && resizerBox, "the adjustable workbench exposes draggable geometry");
-  await page.mouse.move(resizerBox.x + resizerBox.width / 2, resizerBox.y + Math.min(80, resizerBox.height / 2));
-  await page.mouse.down();
-  await page.mouse.move(viewportBox.x + 10 + (viewportBox.width - 20) * 0.62, resizerBox.y + Math.min(80, resizerBox.height / 2), { steps: 8 });
-  await page.mouse.up();
-  await page.waitForFunction(() => {
+  await ctx.page.mouse.move(resizerBox.x + resizerBox.width / 2, resizerBox.y + Math.min(80, resizerBox.height / 2));
+  await ctx.page.mouse.down();
+  await ctx.page.mouse.move(viewportBox.x + 10 + (viewportBox.width - 20) * 0.62, resizerBox.y + Math.min(80, resizerBox.height / 2), { steps: 8 });
+  await ctx.page.mouse.up();
+  await ctx.page.waitForFunction(() => {
     const ratio = Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio'));
     return ratio > 0.60 && ratio < 0.64;
   });
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
   const dragged = await readPreviewWorkbenchGeometry();
   assert.equal(dragged.resizerDragging, "false", "pointer release ends the resize interaction");
   assert.ok(dragged.settingsRatio > 0.60 && dragged.settingsRatio < 0.64, `pointer drag sets a continuous ratio: ${JSON.stringify(dragged)}`);
 
-  await page.getByTestId('preview-workbench-resizer').dblclick();
-  await page.waitForFunction(() => Math.abs(Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) - 0.5) < 0.005);
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
-  await page.getByTestId('preview-workbench-resizer').focus();
-  await page.keyboard.press('End');
-  await page.waitForFunction(() => Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) > 0.65);
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await ctx.page.getByTestId('preview-workbench-resizer').dblclick();
+  await ctx.page.waitForFunction(() => Math.abs(Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) - 0.5) < 0.005);
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
+  await ctx.page.getByTestId('preview-workbench-resizer').focus();
+  await ctx.page.keyboard.press('End');
+  await ctx.page.waitForFunction(() => Number(document.querySelector('[data-testid="preview-workbench-viewport"]')?.getAttribute('data-settings-ratio')) > 0.65);
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
   const before = await readPreviewWorkbenchGeometry();
   assert.equal(before.exportActive, "false", "step five keeps the editor side of the workbench active");
   assert.deepEqual(before.editorState, { active: "true", ariaHidden: "false", inert: false }, "step five editor settings remain interactive");
@@ -413,11 +413,11 @@ export async function assertPreviewWorkbenchPan() {
     `step five shows settings then preview while export remains off-screen: ${JSON.stringify(before)}`
   );
 
-  const pressureStage = page.getByTestId('lyric-card-preview-pressure');
+  const pressureStage = ctx.page.getByTestId('lyric-card-preview-pressure');
   const pressureBox = await pressureStage.boundingBox();
   assert.ok(pressureBox, "step five preview pressure target is visible");
-  await page.mouse.move(pressureBox.x + pressureBox.width * 0.18, pressureBox.y + pressureBox.height * 0.2);
-  await page.waitForFunction(() => getComputedStyle(document.querySelector(".preview-pressure-card")).transform !== "none");
+  await ctx.page.mouse.move(pressureBox.x + pressureBox.width * 0.18, pressureBox.y + pressureBox.height * 0.2);
+  await ctx.page.waitForFunction(() => getComputedStyle(document.querySelector(".preview-pressure-card")).transform !== "none");
   const pressureState = await pressureStage.evaluate((element) => {
     const card = element.querySelector('.preview-pressure-card');
     const style = card ? getComputedStyle(card) : null;
@@ -432,14 +432,14 @@ export async function assertPreviewWorkbenchPan() {
   assert.ok(pressureState.filter?.includes("drop-shadow"), `preview hover keeps the raised card shadow: ${JSON.stringify(pressureState)}`);
 
   const expectedStepSixPanelWidth = (before.viewport.width - before.resizer.width) / 2;
-  await page.locator('button[data-step-id="export"]').click();
-  await page.waitForFunction(({ initialWidth, targetWidth }) => {
+  await ctx.page.locator('button[data-step-id="export"]').click();
+  await ctx.page.waitForFunction(({ initialWidth, targetWidth }) => {
     const preview = document.querySelector('[data-workbench-panel="preview"]');
     const width = preview?.getBoundingClientRect().width ?? 0;
     return width > initialWidth + 1 && width < targetWidth - 1;
   }, { initialWidth: before.preview.width, targetWidth: expectedStepSixPanelWidth });
   const during = await readPreviewWorkbenchGeometry();
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
   const after = await readPreviewWorkbenchGeometry();
 
   assert.ok(
@@ -450,10 +450,10 @@ export async function assertPreviewWorkbenchPan() {
     `step five to six synchronizes the left pan with a smooth preview expansion: ${JSON.stringify({ before, during })}`
   );
   assert.equal(after.exportActive, "true", "step six activates the export side of the workbench");
-  assert.equal(await page.getByTestId('preview-workbench-resizer').count(), 0, "step six hides the step-three-to-five resize separator");
+  assert.equal(await ctx.page.getByTestId('preview-workbench-resizer').count(), 0, "step six hides the step-three-to-five resize separator");
   assert.deepEqual(after.editorState, { active: "false", ariaHidden: "true", inert: true }, "step five settings become inert off-screen left");
   assert.deepEqual(after.exportState, { active: "true", ariaHidden: "false", inert: false }, "step six export settings become interactive on the right");
-  const exportFormatState = await page.locator('[data-workbench-panel="export-settings"] .choice-dropdown[data-choice-values="png webp jpg"] [role="combobox"]').evaluateAll((buttons) =>
+  const exportFormatState = await ctx.page.locator('[data-workbench-panel="export-settings"] .choice-dropdown[data-choice-values="png webp jpg"] [role="combobox"]').evaluateAll((buttons) =>
     ["png", "webp", "jpg"].map((value) => ({value, checked: buttons[0]?.getAttribute("data-choice-value") === value ? "true" : "false"}))
   );
   assert.deepEqual(
@@ -479,8 +479,8 @@ export async function assertPreviewWorkbenchPan() {
   );
   assert.ok(after.transform && after.transform !== "none", `step six retains the translated workbench transform: ${after.transform}`);
 
-  await page.locator('button[data-step-id="visual"]').click();
-  await page.waitForFunction(
+  await ctx.page.locator('button[data-step-id="visual"]').click();
+  await ctx.page.waitForFunction(
     ({ expectedPreviewLeft, tolerance }) => {
       const viewport = document.querySelector('[data-testid="preview-workbench-viewport"]');
       const editor = document.querySelector('[data-workbench-panel="editor-settings"]');
@@ -501,7 +501,7 @@ export async function assertPreviewWorkbenchPan() {
     { expectedPreviewLeft: before.preview.left, tolerance: 1.5 },
     { polling: 80, timeout: 10_000 }
   );
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
   const reversed = await readPreviewWorkbenchGeometry();
   assert.equal(reversed.exportActive, "false", "reverse navigation restores the editor side of the workbench");
   assert.deepEqual(reversed.editorState, { active: "true", ariaHidden: "false", inert: false }, "reverse navigation re-enables visual settings");
@@ -516,9 +516,9 @@ export async function assertPreviewWorkbenchPan() {
   );
 
   await setWindowSize(1000, 700);
-  await page.locator('button[data-step-id="export"]').click();
-  await waitForLayoutStable(page.getByTestId('preview-workbench-track'));
-  const narrow = await page.evaluate(() => {
+  await ctx.page.locator('button[data-step-id="export"]').click();
+  await waitForLayoutStable(ctx.page.getByTestId('preview-workbench-track'));
+  const narrow = await ctx.page.evaluate(() => {
     const preview = document.querySelector('[data-workbench-panel="preview"]');
     const editor = document.querySelector('[data-workbench-panel="editor-settings"]');
     const exportPanel = document.querySelector('[data-workbench-panel="export-settings"]');
@@ -547,18 +547,18 @@ export async function assertPreviewWorkbenchPan() {
 
 export async function assertPreviewFits(width, height, scrolled) {
   await setWindowSize(width, height);
-  await page.locator('[data-testid="editor-surface"]').evaluate((element, shouldScroll) => {
+  await ctx.page.locator('[data-testid="editor-surface"]').evaluate((element, shouldScroll) => {
     element.scrollTop = shouldScroll ? element.scrollHeight : 0;
   }, scrolled);
   try {
-    await page.waitForFunction(() => {
+    await ctx.page.waitForFunction(() => {
       const preview = document.querySelector('[data-testid="lyric-card-preview"]');
       if (!(preview instanceof HTMLElement)) return false;
       const rect = preview.getBoundingClientRect();
       return rect.top >= -1 && rect.bottom <= window.innerHeight + 1;
     }, undefined, { timeout: 5_000 });
   } catch (error) {
-    const geometry = await page.evaluate(() => {
+    const geometry = await ctx.page.evaluate(() => {
       const preview = document.querySelector('[data-testid="lyric-card-preview"]');
       const previewPanel = document.querySelector('[data-workbench-panel="preview"]');
       const track = document.querySelector('[data-testid="preview-workbench-track"]');
@@ -578,7 +578,7 @@ export async function assertPreviewFits(width, height, scrolled) {
     });
     throw new Error(`${width}x${height} preview did not settle inside the viewport: ${JSON.stringify(geometry)}`, { cause: error });
   }
-  const bounds = await page.getByTestId("lyric-card-preview").evaluate((element) => {
+  const bounds = await ctx.page.getByTestId("lyric-card-preview").evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const shell = element.querySelector('[data-testid="lyric-card-preview-shell"]');
     return {
@@ -598,9 +598,9 @@ export async function assertPreviewFits(width, height, scrolled) {
 
 export async function assertExampleImportRemeasuresPreview() {
   await setWindowSize(1440, 900);
-  await waitForLayoutStable(page.getByTestId("preview-workbench-track"), 10_000);
-  await waitForLayoutStable(page.getByTestId("lyric-card-preview-shell"), 10_000);
-  await page.waitForFunction(() => {
+  await waitForLayoutStable(ctx.page.getByTestId("preview-workbench-track"), 10_000);
+  await waitForLayoutStable(ctx.page.getByTestId("lyric-card-preview-shell"), 10_000);
+  await ctx.page.waitForFunction(() => {
     const shell = document.querySelector('[data-testid="lyric-card-preview-shell"]');
     const card = shell?.querySelector('[data-export-card="true"]');
     if (!(shell instanceof HTMLElement) || !(card instanceof HTMLElement)) return false;
@@ -616,7 +616,7 @@ export async function assertExampleImportRemeasuresPreview() {
     const scale = Number(shell.getAttribute("data-preview-scale"));
     return Number.isFinite(scale) && Math.abs(scale - expectedScale) <= 0.005;
   }, undefined, { timeout: 10_000 });
-  const beforeMeasurement = await page.getByTestId("lyric-card-preview-shell").evaluate((shell) => {
+  const beforeMeasurement = await ctx.page.getByTestId("lyric-card-preview-shell").evaluate((shell) => {
     const card = shell.querySelector('[data-export-card="true"]');
     if (!(shell instanceof HTMLElement) || !(card instanceof HTMLElement)) return null;
     const rect = shell.getBoundingClientRect();
@@ -642,17 +642,17 @@ export async function assertExampleImportRemeasuresPreview() {
     Math.abs(beforeMeasurement.actual - beforeMeasurement.expected) <= 0.005,
     `precondition uses the calculated preview scale: ${JSON.stringify(beforeMeasurement)}`
   );
-  assert.equal(await page.locator('button[data-step-id="layout"]').getAttribute("aria-current"), "step", "example import starts on step three");
+  assert.equal(await ctx.page.locator('button[data-step-id="layout"]').getAttribute("aria-current"), "step", "example import starts on step three");
 
-  await page.getByTestId("editor-surface").getByTestId("examples-button").click();
-  await page.getByTestId("load-example-opalite").waitFor({ state: "visible" });
+  await ctx.page.getByTestId("editor-surface").getByTestId("examples-button").click();
+  await ctx.page.getByTestId("load-example-opalite").waitFor({ state: "visible" });
   await setNativeDialogDecision("accept", "替换当前歌曲？");
-  await page.getByTestId("load-example-opalite").click();
+  await ctx.page.getByTestId("load-example-opalite").click();
 
-  await waitForLayoutStable(page.getByTestId("editor-surface"), 10_000);
-  await waitForLayoutStable(page.getByTestId("preview-workbench-track"), 10_000);
-  await waitForLayoutStable(page.getByTestId("lyric-card-preview-shell"), 10_000);
-  await page.waitForFunction(() => {
+  await waitForLayoutStable(ctx.page.getByTestId("editor-surface"), 10_000);
+  await waitForLayoutStable(ctx.page.getByTestId("preview-workbench-track"), 10_000);
+  await waitForLayoutStable(ctx.page.getByTestId("lyric-card-preview-shell"), 10_000);
+  await ctx.page.waitForFunction(() => {
     const surface = document.querySelector('[data-testid="editor-surface"]');
     const shell = document.querySelector('[data-testid="lyric-card-preview-shell"]');
     const card = shell?.querySelector('[data-export-card="true"]');
@@ -676,7 +676,7 @@ export async function assertExampleImportRemeasuresPreview() {
       Math.abs(scale - expectedScale) <= 0.005;
   }, undefined, { timeout: 10_000 });
 
-  const afterMeasurement = await page.getByTestId("lyric-card-preview-shell").evaluate((shell) => {
+  const afterMeasurement = await ctx.page.getByTestId("lyric-card-preview-shell").evaluate((shell) => {
     const card = shell.querySelector('[data-export-card="true"]');
     if (!(shell instanceof HTMLElement) || !(card instanceof HTMLElement)) return null;
     const rect = shell.getBoundingClientRect();
@@ -702,33 +702,33 @@ export async function assertExampleImportRemeasuresPreview() {
     Math.abs(afterMeasurement.actual - afterMeasurement.expected) <= 0.005,
     `example import restores the calculated preview scale: ${JSON.stringify(afterMeasurement)}`
   );
-  assert.equal(await page.locator('button[data-step-id="layout"]').getAttribute("aria-current"), "step", "example import returns directly to step three");
+  assert.equal(await ctx.page.locator('button[data-step-id="layout"]').getAttribute("aria-current"), "step", "example import returns directly to step three");
 }
 
 export async function assertBuiltInExamplesAutoWidth() {
-  await page.locator('button[data-step-id="font"]').click();
-  const lineHeight = page.getByRole("slider", { name: "行高", exact: true });
+  await ctx.page.locator('button[data-step-id="font"]').click();
+  const lineHeight = ctx.page.getByRole("slider", { name: "行高", exact: true });
   assert.equal(await lineHeight.getAttribute("min"), "1.5", "desktop exposes the new line-height minimum");
   assert.equal(await lineHeight.getAttribute("max"), "2.1", "desktop exposes the new line-height maximum");
   assert.equal(await lineHeight.getAttribute("step"), "0.05", "desktop preserves 0.05 line-height steps");
   assert.equal(await lineHeight.inputValue(), "1.8", "desktop starts at the new 1.8 line height");
 
-  await page.locator('button[data-step-id="layout"]').click();
+  await ctx.page.locator('button[data-step-id="layout"]').click();
 
-  const autoWidth = page.getByRole("switch", { name: "自动宽度", exact: true });
-  const width = page.getByRole("slider", { name: "宽度", exact: true });
+  const autoWidth = ctx.page.getByRole("switch", { name: "自动宽度", exact: true });
+  const width = ctx.page.getByRole("slider", { name: "宽度", exact: true });
   const results = {};
 
   for (const [caseIndex, example] of builtInAutoWidthCases.entries()) {
-    await page.locator('button[data-step-id="layout"]').click();
+    await ctx.page.locator('button[data-step-id="layout"]').click();
     if (await autoWidth.getAttribute("aria-checked") === "true") {
       await autoWidth.click();
     }
 
-    await page.getByTestId("editor-surface").getByTestId("examples-button").click();
-    await page.getByTestId(`load-example-${example.id}`).waitFor({ state: "visible" });
+    await ctx.page.getByTestId("editor-surface").getByTestId("examples-button").click();
+    await ctx.page.getByTestId(`load-example-${example.id}`).waitFor({ state: "visible" });
     if (caseIndex === 0) {
-      const actualIds = await page.locator('[data-testid^="load-example-"]').evaluateAll((nodes) =>
+      const actualIds = await ctx.page.locator('[data-testid^="load-example-"]').evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("data-testid")?.replace("load-example-", "")).filter(Boolean)
       );
       assert.deepEqual(
@@ -739,24 +739,24 @@ export async function assertBuiltInExamplesAutoWidth() {
     }
 
     await setNativeDialogDecision("accept", "替换当前歌曲？");
-    await page.getByTestId(`load-example-${example.id}`).click();
-    await page.locator('button[data-step-id="layout"][aria-current="step"]').waitFor({ state: "visible" });
+    await ctx.page.getByTestId(`load-example-${example.id}`).click();
+    await ctx.page.locator('button[data-step-id="layout"][aria-current="step"]').waitFor({ state: "visible" });
 
-    await page.locator('button[data-step-id="lyrics"]').click();
-    const original = page.getByRole("textbox", { name: "原文", exact: true });
+    await ctx.page.locator('button[data-step-id="lyrics"]').click();
+    const original = ctx.page.getByRole("textbox", { name: "原文", exact: true });
     assert.equal(
       (await original.inputValue()).split(/\r?\n/).filter((line) => line.trim()).length,
       example.lyricLines,
       `${example.id} loads its original lyric lines`
     );
-    const translationToggle = page.getByTestId("translation-toggle");
+    const translationToggle = ctx.page.getByTestId("translation-toggle");
     assert.equal(
       await translationToggle.getAttribute("aria-checked"),
       example.translationLines > 0 ? "true" : "false",
       `${example.id} resolves the zh translation state`
     );
     if (example.translationLines > 0) {
-      const translation = page.getByRole("textbox", { name: "译文", exact: true });
+      const translation = ctx.page.getByRole("textbox", { name: "译文", exact: true });
       assert.equal(
         (await translation.inputValue()).split(/\r?\n/).filter((line) => line.trim()).length,
         example.translationLines,
@@ -764,7 +764,7 @@ export async function assertBuiltInExamplesAutoWidth() {
       );
     }
 
-    await page.locator('button[data-step-id="layout"]').click();
+    await ctx.page.locator('button[data-step-id="layout"]').click();
     const settledWidths = [];
     for (const key of ["Home", "End"]) {
       if (await autoWidth.getAttribute("aria-checked") === "true") {
@@ -772,7 +772,7 @@ export async function assertBuiltInExamplesAutoWidth() {
       }
       await width.focus();
       await width.press(key);
-      await page.evaluate(async () => { await document.fonts.ready; });
+      await ctx.page.evaluate(async () => { await document.fonts.ready; });
       await autoWidth.click();
       const settled = await waitForSliderValueInRange(
         width,

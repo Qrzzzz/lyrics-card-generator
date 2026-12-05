@@ -245,7 +245,7 @@ export async function assertLyricsInputEditingSemantics(originalLyrics, translat
   ).join("\n");
   await fillExact(originalLyrics, originalFixture);
   await fillExact(translationLyrics, translationFixture);
-  await waitForLayoutStable(page.getByTestId("lyrics-workspace"));
+  await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
 
   // A native selection notification can arrive before the input's scheduled
   // viewport restoration. Keep both in one task to exercise that ordering.
@@ -278,7 +278,7 @@ export async function assertLyricsInputEditingSemantics(originalLyrics, translat
     await expect.poll(async () => { const selection = await getLyricsContext(originalLyrics); return { start: selection.start, end: selection.end }; }).toEqual({ start: caret, end: caret });
     const before = await getLyricsContext(originalLyrics);
     await originalLyrics.pressSequentially("x");
-    await page.waitForFunction(
+    await ctx.page.waitForFunction(
       ({ expected, testId }) => document.querySelector(`[data-testid="${testId}"]`)?.value === expected,
       {
         expected: `${originalFixture.slice(0, caret)}x${originalFixture.slice(caret)}`,
@@ -386,19 +386,19 @@ export async function assertLyricsInputEditingSemantics(originalLyrics, translat
   await fillExact(originalLyrics, undoFixture);
   const undoCaret = "undo alpha".length;
   await selectLyricsRange(originalLyrics, undoCaret, undoCaret);
-  await page.keyboard.insertText("Z");
+  await ctx.page.keyboard.insertText("Z");
   const redoValue = "undo alphaZ\nundo beta";
-  await page.waitForFunction(
+  await ctx.page.waitForFunction(
     (expected) => document.querySelector('[data-testid="lyrics-editor-original"]')?.value === expected,
     redoValue
   );
-  await page.keyboard.press("Control+Z");
-  await page.waitForFunction(
+  await ctx.page.keyboard.press("Control+Z");
+  await ctx.page.waitForFunction(
     (expected) => document.querySelector('[data-testid="lyrics-editor-original"]')?.value === expected,
     undoFixture
   );
-  await page.keyboard.press("Control+Y");
-  await page.waitForFunction(
+  await ctx.page.keyboard.press("Control+Y");
+  await ctx.page.waitForFunction(
     (expected) => document.querySelector('[data-testid="lyrics-editor-original"]')?.value === expected,
     redoValue
   );
@@ -409,7 +409,7 @@ export async function assertLyricsInputEditingSemantics(originalLyrics, translat
   const translationMarker = "input line 41";
   const translationCaret = translationFixture.indexOf(translationMarker) + translationMarker.length;
   await selectLyricsRange(translationLyrics, translationCaret, translationCaret, 0.5);
-  await page.keyboard.insertText("T");
+  await ctx.page.keyboard.insertText("T");
   assert.equal(
     await translationLyrics.inputValue(),
     `${translationFixture.slice(0, translationCaret)}T${translationFixture.slice(translationCaret)}`,
@@ -421,11 +421,11 @@ export async function assertLyricsInputEditingSemantics(originalLyrics, translat
   const replacementFixture = "alpha  \nbeta";
   await fillExact(originalLyrics, replacementFixture);
   await selectLyricsRange(originalLyrics, 0, "alpha  ".length, 0);
-  await page.waitForFunction(() => /原文第 1.*1 行/.test(
+  await ctx.page.waitForFunction(() => /原文第 1.*1 行/.test(
     document.querySelector('[data-testid="lyrics-cleanup-scope-summary"]')?.textContent ?? ""
   ));
   await activateLyricsTool("paste");
-  await page.waitForFunction(
+  await ctx.page.waitForFunction(
     () => document.querySelector('[data-testid="lyrics-editor-original"]')?.value === "alpha\nbeta"
   );
   const replacementContext = await getLyricsContext(originalLyrics);

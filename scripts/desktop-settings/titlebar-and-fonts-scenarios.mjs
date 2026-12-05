@@ -23,13 +23,13 @@ export async function selectVisualTheme(mode, acrylicEnabled) {
     await acrylicToggle.click();
   }
   const expectedTheme = acrylicEnabled ? `${mode}-acrylic` : mode;
-  await page.waitForFunction(
+  await ctx.page.waitForFunction(
     (theme) => document.querySelector('.app-shell')?.getAttribute('data-ui-theme') === theme,
     expectedTheme
   );
-  await page.getByTestId("settings-close-button").click();
-  await page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
-  await page.waitForFunction(() => {
+  await ctx.page.getByTestId("settings-close-button").click();
+  await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
+  await ctx.page.waitForFunction(() => {
     const surface = document.querySelector('[data-testid="settings-surface"][data-surface-state="closed"]');
     if (!(surface instanceof HTMLElement)) return false;
     const transform = new DOMMatrixReadOnly(getComputedStyle(surface).transform);
@@ -38,9 +38,9 @@ export async function selectVisualTheme(mode, acrylicEnabled) {
 }
 
 export async function analyzeTitlebarVisualEffect(theme) {
-  const effect = page.getByTestId("titlebar-gradual-blur");
+  const effect = ctx.page.getByTestId("titlebar-gradual-blur");
   await effect.waitFor({ state: "visible" });
-  const geometry = await page.evaluate(() => {
+  const geometry = await ctx.page.evaluate(() => {
     const toRect = (element) => {
       if (!(element instanceof HTMLElement)) return null;
       const rect = element.getBoundingClientRect();
@@ -70,8 +70,8 @@ export async function analyzeTitlebarVisualEffect(theme) {
   await effect.evaluate((element) => {
     element.style.visibility = "hidden";
   });
-  await page.waitForTimeout(180);
-  const offBuffer = await page.screenshot({
+  await ctx.page.waitForTimeout(180);
+  const offBuffer = await ctx.page.screenshot({
     path: path.join(reportDirectory, `${prefix}-effect-off.png`),
     clip
   });
@@ -85,8 +85,8 @@ export async function analyzeTitlebarVisualEffect(theme) {
     element.style.setProperty("-webkit-backdrop-filter", "none");
     return original;
   });
-  await page.waitForTimeout(180);
-  const blurOffBuffer = await page.screenshot({
+  await ctx.page.waitForTimeout(180);
+  const blurOffBuffer = await ctx.page.screenshot({
     path: path.join(reportDirectory, `${prefix}-blur-off.png`),
     clip
   });
@@ -94,19 +94,19 @@ export async function analyzeTitlebarVisualEffect(theme) {
     element.style.setProperty("backdrop-filter", original.backdropFilter);
     element.style.setProperty("-webkit-backdrop-filter", original.webkitBackdropFilter);
   }, originalBackdropFilter);
-  await page.waitForTimeout(180);
-  const onBuffer = await page.screenshot({
+  await ctx.page.waitForTimeout(180);
+  const onBuffer = await ctx.page.screenshot({
     path: path.join(reportDirectory, `${prefix}-effect-on.png`),
     clip
   });
-  await page.screenshot({ path: path.join(reportDirectory, `${prefix}-final.png`), fullPage: false });
+  await ctx.page.screenshot({ path: path.join(reportDirectory, `${prefix}-final.png`), fullPage: false });
 
   const images = {
     off: offBuffer.toString("base64"),
     blurOff: blurOffBuffer.toString("base64"),
     on: onBuffer.toString("base64")
   };
-  const metrics = await page.evaluate(async ({ images: encoded, geometry: measured, clip: crop }) => {
+  const metrics = await ctx.page.evaluate(async ({ images: encoded, geometry: measured, clip: crop }) => {
     const loadImage = (base64) => new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
@@ -197,7 +197,7 @@ export async function analyzeTitlebarVisualEffect(theme) {
     };
   }, { images, geometry, clip });
 
-  const comparisonDataUrl = await page.evaluate(async ({ images: encoded }) => {
+  const comparisonDataUrl = await ctx.page.evaluate(async ({ images: encoded }) => {
     const loadImage = (base64) => new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
@@ -255,14 +255,14 @@ export async function analyzeTitlebarVisualEffect(theme) {
 
 export async function assertTitlebarWindowInteractions(style = "traffic-lights") {
   await setWindowSize(1000, 700);
-  const titlebar = page.locator(".desktop-titlebar");
-  const effect = page.getByTestId("titlebar-gradual-blur");
+  const titlebar = ctx.page.locator(".desktop-titlebar");
+  const effect = ctx.page.getByTestId("titlebar-gradual-blur");
   const buttons = [
-    page.locator(style === "windows" ? ".desktop-titlebar__button--close" : ".traffic-light--close"),
-    page.locator(style === "windows" ? ".desktop-titlebar__button--minimize" : ".traffic-light--minimize"),
-    page.locator(style === "windows" ? ".desktop-titlebar__button--maximize" : ".traffic-light--maximize")
+    ctx.page.locator(style === "windows" ? ".desktop-titlebar__button--close" : ".traffic-light--close"),
+    ctx.page.locator(style === "windows" ? ".desktop-titlebar__button--minimize" : ".traffic-light--minimize"),
+    ctx.page.locator(style === "windows" ? ".desktop-titlebar__button--maximize" : ".traffic-light--maximize")
   ];
-  const stacking = await page.evaluate(() => {
+  const stacking = await ctx.page.evaluate(() => {
     const bar = document.querySelector(".desktop-titlebar");
     const visualEffect = document.querySelector('[data-testid="titlebar-gradual-blur"]');
     const brand = document.querySelector(".desktop-titlebar__brand");
@@ -293,41 +293,41 @@ export async function assertTitlebarWindowInteractions(style = "traffic-lights")
   }
 
   await buttons[2].click();
-  await page.waitForFunction(() => document.body.dataset.windowMaximized === "true");
+  await ctx.page.waitForFunction(() => document.body.dataset.windowMaximized === "true");
   assert.equal(
-    await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()),
+    await ctx.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()),
     true,
     `${style} maximize button maximizes the native window`
   );
   await buttons[2].click();
-  await page.waitForFunction(() => document.body.dataset.windowMaximized === "false");
+  await ctx.page.waitForFunction(() => document.body.dataset.windowMaximized === "false");
   assert.equal(
-    await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()),
+    await ctx.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMaximized()),
     false,
     `${style} restore button returns the native window to windowed mode`
   );
 
   await buttons[1].click();
   for (let attempt = 0; attempt < 20; attempt += 1) {
-    if (await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMinimized())) break;
-    await page.waitForTimeout(50);
+    if (await ctx.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMinimized())) break;
+    await ctx.page.waitForTimeout(50);
   }
   assert.equal(
-    await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMinimized()),
+    await ctx.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isMinimized()),
     true,
     `${style} minimize button minimizes the native window`
   );
-  await electronApp.evaluate(({ BrowserWindow }) => {
+  await ctx.electronApp.evaluate(({ BrowserWindow }) => {
     const window = BrowserWindow.getAllWindows()[0];
     window.restore();
     window.show();
     window.focus();
   });
-  await page.waitForFunction(() => document.visibilityState === "visible");
+  await ctx.page.waitForFunction(() => document.visibilityState === "visible");
 
   await setWindowSize(1000, 700);
   assert.equal(
-    await page.evaluate(() => {
+    await ctx.page.evaluate(() => {
       const hit = document.elementFromPoint(500, 24);
       return Boolean(hit?.closest(".desktop-titlebar") && !hit.closest("button"));
     }),
@@ -339,55 +339,55 @@ export async function assertTitlebarWindowInteractions(style = "traffic-lights")
 }
 
 export async function assertTitlebarStylePreferences() {
-  const titlebar = page.locator(".desktop-titlebar");
+  const titlebar = ctx.page.locator(".desktop-titlebar");
   await expect(titlebar).toHaveAttribute("data-titlebar-style", "traffic-lights");
   await assertTitlebarWindowInteractions();
 
   async function openAppearance() {
-    await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+    await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
     await waitForVisible("settings-surface");
     await selectSettingsSection("appearance");
   }
 
   async function selectStyle(style) {
-    await selectChoiceValue(style, page.getByTestId("settings-surface"));
+    await selectChoiceValue(style, ctx.page.getByTestId("settings-surface"));
     await expect(titlebar).toHaveAttribute("data-titlebar-style", style);
-    await page.waitForFunction((expected) => {
+    await ctx.page.waitForFunction((expected) => {
       const stored = JSON.parse(localStorage.getItem("lyric-card-generator-app-preferences-v2") || "null");
       return stored?.userSettings.uiTitlebarStyle === expected;
     }, style);
     await expect.poll(async () => {
-      const stored = await page.evaluate(() => window.lyricsCardDesktop.loadAppPreferences());
+      const stored = await ctx.page.evaluate(() => window.lyricsCardDesktop.loadAppPreferences());
       return stored?.userSettings.uiTitlebarStyle;
     }).toBe(style);
   }
 
   await openAppearance();
   await selectStyle("windows");
-  await page.getByRole("combobox", { name: "顶栏样式", exact: true }).scrollIntoViewIfNeeded();
-  await page.getByTestId("settings-surface").screenshot({ path: path.join(reportDirectory, "titlebar-style-settings.png") });
-  await expect(page.locator(".traffic-light")).toHaveCount(0);
-  await expect(page.locator(".desktop-titlebar__button")).toHaveCount(3);
-  await page.getByTestId("settings-close-button").click();
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator('.app-shell[data-preferences-loaded="true"]')).toBeVisible();
+  await ctx.page.getByRole("combobox", { name: "顶栏样式", exact: true }).scrollIntoViewIfNeeded();
+  await ctx.page.getByTestId("settings-surface").screenshot({ path: path.join(reportDirectory, "titlebar-style-settings.png") });
+  await expect(ctx.page.locator(".traffic-light")).toHaveCount(0);
+  await expect(ctx.page.locator(".desktop-titlebar__button")).toHaveCount(3);
+  await ctx.page.getByTestId("settings-close-button").click();
+  await ctx.page.reload({ waitUntil: "domcontentloaded" });
+  await expect(ctx.page.locator('.app-shell[data-preferences-loaded="true"]')).toBeVisible();
   await expect(titlebar).toHaveAttribute("data-titlebar-style", "windows");
   await assertTitlebarWindowInteractions("windows");
 
-  await page.locator(".desktop-titlebar__button--minimize").focus();
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".desktop-titlebar__button--maximize")).toBeFocused();
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.body.dataset.windowMaximized === "true");
-  await expect(page.locator(".desktop-titlebar__button--maximize")).toHaveAttribute("aria-label", "窗口化");
-  await expect(page.locator(".desktop-titlebar__button--maximize .lucide-copy")).toBeVisible();
-  await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.body.dataset.windowMaximized === "false");
+  await ctx.page.locator(".desktop-titlebar__button--minimize").focus();
+  await ctx.page.keyboard.press("Tab");
+  await expect(ctx.page.locator(".desktop-titlebar__button--maximize")).toBeFocused();
+  await ctx.page.keyboard.press("Enter");
+  await ctx.page.waitForFunction(() => document.body.dataset.windowMaximized === "true");
+  await expect(ctx.page.locator(".desktop-titlebar__button--maximize")).toHaveAttribute("aria-label", "窗口化");
+  await expect(ctx.page.locator(".desktop-titlebar__button--maximize .lucide-copy")).toBeVisible();
+  await ctx.page.keyboard.press("Enter");
+  await ctx.page.waitForFunction(() => document.body.dataset.windowMaximized === "false");
 
   await openAppearance();
   for (const theme of ["light", "dark"]) {
-    await selectChoiceValue(theme, page.getByTestId("settings-surface"));
-    await page.getByTestId("settings-close-button").click();
+    await selectChoiceValue(theme, ctx.page.getByTestId("settings-surface"));
+    await ctx.page.getByTestId("settings-close-button").click();
     await setWindowSize(1000, 700);
     const geometry = await titlebar.evaluate((bar) => {
       const brand = bar.querySelector(".desktop-titlebar__brand").getBoundingClientRect();
@@ -410,49 +410,49 @@ export async function assertTitlebarStylePreferences() {
     await openAppearance();
   }
   await selectStyle("traffic-lights");
-  await expect(page.locator(".desktop-titlebar__button")).toHaveCount(0);
-  await expect(page.locator(".traffic-light")).toHaveCount(3);
+  await expect(ctx.page.locator(".desktop-titlebar__button")).toHaveCount(0);
+  await expect(ctx.page.locator(".traffic-light")).toHaveCount(3);
   await titlebar.screenshot({ path: path.join(reportDirectory, "titlebar-traffic-lights.png") });
   await selectStyle("windows");
   await selectSettingsSection("general");
   await setNativeDialogDecision("accept");
-  await page.getByTestId("restore-app-preferences").click();
+  await ctx.page.getByTestId("restore-app-preferences").click();
   await expect(titlebar).toHaveAttribute("data-titlebar-style", "traffic-lights");
   await selectSettingsSection("appearance");
   await selectStyle("windows");
-  await page.getByTestId("settings-close-button").click();
+  await ctx.page.getByTestId("settings-close-button").click();
 
   // Close through the visible control and reopen the same profile to exercise
   // the save-before-close handshake and persistence beyond a renderer reload.
-  await page.evaluate(() => window.lyricsCardDesktop.onWindowCloseRequested(() => {
+  await ctx.page.evaluate(() => window.lyricsCardDesktop.onWindowCloseRequested(() => {
     localStorage.setItem("titlebar-test-close-requests", String(Number(localStorage.getItem("titlebar-test-close-requests") || 0) + 1));
   }));
   await Promise.all([
-    electronApp.waitForEvent("close", { timeout: 15_000 }),
-    page.locator(".desktop-titlebar__button--close").click()
+    ctx.electronApp.waitForEvent("close", { timeout: 15_000 }),
+    ctx.page.locator(".desktop-titlebar__button--close").click()
   ]);
-  electronApp = await electron.launch({
+  ctx.electronApp = await electron.launch({
     executablePath: ctx.executablePath,
     env: { ...process.env, LYRICS_CARD_TEST_USER_DATA: ctx.userDataDirectory },
     timeout: 60_000
   });
-  page = await electronApp.firstWindow({ timeout: 60_000 });
-  await expect(page.locator('.app-shell[data-preferences-loaded="true"]')).toBeVisible({ timeout: 60_000 });
-  await expect(page.locator(".desktop-titlebar")).toHaveAttribute("data-titlebar-style", "windows");
-  assert.equal(await page.evaluate(() => localStorage.getItem("titlebar-test-close-requests")), "1", "Windows close requests exactly one renderer flush before exiting");
-  assert.equal(await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1, "switching styles does not create extra windows");
+  ctx.page = await ctx.electronApp.firstWindow({ timeout: 60_000 });
+  await expect(ctx.page.locator('.app-shell[data-preferences-loaded="true"]')).toBeVisible({ timeout: 60_000 });
+  await expect(ctx.page.locator(".desktop-titlebar")).toHaveAttribute("data-titlebar-style", "windows");
+  assert.equal(await ctx.page.evaluate(() => localStorage.getItem("titlebar-test-close-requests")), "1", "Windows close requests exactly one renderer flush before exiting");
+  assert.equal(await ctx.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length), 1, "switching styles does not create extra windows");
 }
 
 export async function assertTitlebarScrollPerformance() {
   await setWindowSize(1000, 700);
-  const effect = page.getByTestId("titlebar-gradual-blur");
+  const effect = ctx.page.getByTestId("titlebar-gradual-blur");
   const runPass = async (enabled) => {
     await effect.evaluate((element, shouldEnable) => {
       if (shouldEnable) element.style.removeProperty("visibility");
       else element.style.visibility = "hidden";
     }, enabled);
-    await page.waitForTimeout(120);
-    return page.evaluate(async () => {
+    await ctx.page.waitForTimeout(120);
+    return ctx.page.evaluate(async () => {
       const scroller = document.querySelector('[data-testid="lyrics-shared-scroll"]');
       if (!(scroller instanceof HTMLElement)) throw new Error("Lyrics scroller is unavailable for performance comparison");
       const maximum = scroller.scrollHeight - scroller.clientHeight;
@@ -487,15 +487,15 @@ export async function assertTitlebarScrollPerformance() {
   assert.ok(enabled.p95Ms <= Math.max(50, disabled.p95Ms * 2.5 + 8), `titlebar blur keeps reasonable p95 scroll pacing: ${JSON.stringify({ disabled, enabled })}`);
   assert.ok(enabled.meanMs <= Math.max(30, disabled.meanMs * 2 + 6), `titlebar blur keeps reasonable mean scroll pacing: ${JSON.stringify({ disabled, enabled })}`);
   assert.ok(enabled.over34Ms <= disabled.over34Ms + 12, `titlebar effect does not add sustained long frames: ${JSON.stringify({ disabled, enabled })}`);
-  titlebarPerformanceComparison = { disabled, enabled };
+  ctx.titlebarPerformanceComparison = { disabled, enabled };
 }
 
 export async function assertAcrylicVisuals() {
   await setWindowSize(1440, 900);
-  await page.locator('button[data-step-id="link"]').click();
+  await ctx.page.locator('button[data-step-id="link"]').click();
   await selectVisualTheme("light", true);
 
-  const lightTokens = await page.evaluate(() => {
+  const lightTokens = await ctx.page.evaluate(() => {
     const shell = document.querySelector('.app-shell');
     const primary = document.querySelector('[data-testid="song-search-primary"]');
     const panel = primary?.querySelector('.glass-panel');
@@ -526,26 +526,26 @@ export async function assertAcrylicVisuals() {
   assert.match(lightTokens?.inputBackground ?? "", /rgba\(255, 255, 255, 0\.88\)/, "light acrylic inputs keep a 88% white surface");
   assert.match(lightTokens?.buttonBackground ?? "", /rgba\(241, 245, 249, 0\.86\)/, "light acrylic buttons keep a 86% neutral surface");
   assert.equal(lightTokens?.subtleColor, "rgb(71, 85, 105)", "light acrylic subtle copy is fully opaque");
-  await page.screenshot({ path: path.join(reportDirectory, "light-acrylic-step-one.png"), fullPage: false });
-  if (runVisualDiagnostics) await analyzeTitlebarVisualEffect("light-acrylic");
+  await ctx.page.screenshot({ path: path.join(reportDirectory, "light-acrylic-step-one.png"), fullPage: false });
+  if (ctx.runVisualDiagnostics) await analyzeTitlebarVisualEffect("light-acrylic");
 
-  await page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
+  await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
   await selectSettingsSection("ai");
-  await page.getByTestId("ai-open-library").click();
-  const preset = page.getByTestId("preset-card-lyrical");
+  await ctx.page.getByTestId("ai-open-library").click();
+  const preset = ctx.page.getByTestId("preset-card-lyrical");
   await preset.hover();
   await expect(preset.locator(".settings-preset-card__action")).toHaveCSS("color", "rgb(15, 23, 42)");
-  const createPreset = page.getByTestId("preset-create");
+  const createPreset = ctx.page.getByTestId("preset-create");
   await createPreset.hover();
   await expect(createPreset).toHaveCSS("color", "rgb(15, 23, 42)");
   await createPreset.focus();
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Tab");
+  await ctx.page.keyboard.press("Shift+Tab");
+  await ctx.page.keyboard.press("Tab");
   await expect(createPreset).toHaveCSS("outline-style", "solid");
-  await page.getByTestId("settings-close-button").click();
+  await ctx.page.getByTestId("settings-close-button").click();
 
   await selectVisualTheme("dark", true);
-  const darkTokens = await page.evaluate(() => {
+  const darkTokens = await ctx.page.evaluate(() => {
     const shell = document.querySelector('.app-shell');
     if (!(shell instanceof HTMLElement)) return null;
     const style = getComputedStyle(shell);
@@ -560,31 +560,31 @@ export async function assertAcrylicVisuals() {
     { theme: "dark-acrylic", foreground: "255 255 255", panel: "15 23 42/0.34" },
     "dark acrylic keeps its existing foreground and transparent panel tokens"
   );
-  await page.screenshot({ path: path.join(reportDirectory, "dark-acrylic-step-one.png"), fullPage: false });
-  if (runVisualDiagnostics) await analyzeTitlebarVisualEffect("dark-acrylic");
+  await ctx.page.screenshot({ path: path.join(reportDirectory, "dark-acrylic-step-one.png"), fullPage: false });
+  if (ctx.runVisualDiagnostics) await analyzeTitlebarVisualEffect("dark-acrylic");
 
   await selectVisualTheme("light", false);
   assert.equal(
-    await page.locator(".app-shell").getAttribute("data-ui-theme"),
+    await ctx.page.locator(".app-shell").getAttribute("data-ui-theme"),
     "light",
     "ordinary light theme remains selectable without Acrylic"
   );
-  if (runVisualDiagnostics) await analyzeTitlebarVisualEffect("light");
+  if (ctx.runVisualDiagnostics) await analyzeTitlebarVisualEffect("light");
 
   await selectVisualTheme("dark", false);
   assert.equal(
-    await page.locator(".app-shell").getAttribute("data-ui-theme"),
+    await ctx.page.locator(".app-shell").getAttribute("data-ui-theme"),
     "dark",
     "ordinary dark theme remains selectable without Acrylic"
   );
-  if (runVisualDiagnostics) await analyzeTitlebarVisualEffect("dark");
+  if (ctx.runVisualDiagnostics) await analyzeTitlebarVisualEffect("dark");
 }
 
 export async function assertFontPickerBehavior() {
-  await page.locator('button[data-step-id="font"]').click();
-  await page.getByTestId("font-scheme-panel").waitFor({ state: "visible" });
+  await ctx.page.locator('button[data-step-id="font"]').click();
+  await ctx.page.getByTestId("font-scheme-panel").waitFor({ state: "visible" });
 
-  const presetFontFamilies = await page.locator('[data-testid^="apply-font-preset-"]').evaluateAll((buttons) => (
+  const presetFontFamilies = await ctx.page.locator('[data-testid^="apply-font-preset-"]').evaluateAll((buttons) => (
     buttons.map((button) => ({
       testId: button.getAttribute("data-testid"),
       fontFamily: getComputedStyle(button.querySelector("p")).fontFamily
@@ -601,21 +601,21 @@ export async function assertFontPickerBehavior() {
     "the Source Han Serif card renders its sample in its own font stack"
   );
 
-  const overview = page.getByTestId("font-scheme-overview");
-  const customTrigger = page.getByTestId("edit-custom-font-scheme");
-  const picker = page.getByTestId("font-picker-scheme");
-  const cjkRole = page.getByTestId("font-picker-category-cjk");
-  const latinRole = page.getByTestId("font-picker-category-latin");
-  const historicalPreview = page.getByTestId("font-scheme-preview-panel");
-  const realPreview = page.locator('[data-testid="lyric-card-preview"] article[data-export-card="true"]');
+  const overview = ctx.page.getByTestId("font-scheme-overview");
+  const customTrigger = ctx.page.getByTestId("edit-custom-font-scheme");
+  const picker = ctx.page.getByTestId("font-picker-scheme");
+  const cjkRole = ctx.page.getByTestId("font-picker-category-cjk");
+  const latinRole = ctx.page.getByTestId("font-picker-category-latin");
+  const historicalPreview = ctx.page.getByTestId("font-scheme-preview-panel");
+  const realPreview = ctx.page.locator('[data-testid="lyric-card-preview"] article[data-export-card="true"]');
   assert.equal(await overview.count(), 1, "the font page starts in its compact overview");
   assert.equal(await customTrigger.count(), 1, "custom font editing has one overview entry point");
   assert.equal(await cjkRole.count(), 0, "role selection is not duplicated outside the editor subview");
   assert.equal(await latinRole.count(), 0, "the Latin role selector is also absent from the overview");
   assert.equal(await picker.count(), 0, "the inline workbench stays collapsed before custom editing starts");
   assert.equal(await historicalPreview.count(), 0, "the historical sample card is absent outside custom editing");
-  assert.equal(await page.getByTestId("apply-font-preset-source-han-sans").getAttribute("aria-pressed"), "true", "the fresh font page marks the saved preset in place");
-  const presetSelectionColors = await page.getByTestId("apply-font-preset-source-han-sans").evaluate((node) => {
+  assert.equal(await ctx.page.getByTestId("apply-font-preset-source-han-sans").getAttribute("aria-pressed"), "true", "the fresh font page marks the saved preset in place");
+  const presetSelectionColors = await ctx.page.getByTestId("apply-font-preset-source-han-sans").evaluate((node) => {
     const style = getComputedStyle(node);
     return { border: style.borderTopColor, background: style.backgroundColor };
   });
@@ -625,55 +625,55 @@ export async function assertFontPickerBehavior() {
   await overview.waitFor({ state: "detached" });
   await historicalPreview.waitFor({ state: "visible" });
   await realPreview.waitFor({ state: "detached" });
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "font-picker-search");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "font-picker-search");
   assert.equal(await cjkRole.count(), 1, "the editor subview exposes one CJK role selector");
   assert.equal(await latinRole.count(), 1, "the editor subview exposes one Latin role selector");
-  const windowsDuringEdit = await electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
+  const windowsDuringEdit = await ctx.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
   assert.equal(windowsDuringEdit, 1, "font editing remains inside the main application window");
   assert.equal(await historicalPreview.count(), 1, "the font specimen replaces the real lyric card in the right pane");
-  assert.equal(await page.getByTestId("font-preview-palette").count(), 0, "the specimen no longer repeats the fixed four-color legend");
+  assert.equal(await ctx.page.getByTestId("font-preview-palette").count(), 0, "the specimen no longer repeats the fixed four-color legend");
   assert.doesNotMatch(
     await historicalPreview.textContent() ?? "",
     /真实歌词卡片相同的背景算法|same background algorithm/i,
     "the removed background-algorithm explanation stays out of the specimen"
   );
-  const applyButton = page.getByTestId("save-custom-font-scheme");
+  const applyButton = ctx.page.getByTestId("save-custom-font-scheme");
   assert.equal(await applyButton.isEnabled(), false, "an unchanged font draft cannot be applied");
   assert.match(await applyButton.textContent() ?? "", /应用字体方案|Apply Font Scheme/i, "the disabled apply button keeps a visible label");
-  await page.waitForFunction(() => (
+  await ctx.page.waitForFunction(() => (
     document.querySelector('[data-stepper-presentation="preview-workbench"]')?.getAttribute("data-navigation-guard-active") === "true"
   ));
-  await page.locator('button[data-step-id="visual"]').click();
-  await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-testid="app-toast"]')).some((toast) => (
+  await ctx.page.locator('button[data-step-id="visual"]').click();
+  await ctx.page.waitForFunction(() => Array.from(document.querySelectorAll('[data-testid="app-toast"]')).some((toast) => (
     /应用或取消自定义字体方案/.test(toast.textContent ?? "")
   )));
-  assert.equal(await page.locator('[aria-current="step"]').getAttribute("data-step-id"), "font", "an unresolved font draft blocks step navigation");
+  assert.equal(await ctx.page.locator('[aria-current="step"]').getAttribute("data-step-id"), "font", "an unresolved font draft blocks step navigation");
   assert.match(
-    await page.getByTestId("app-toast").filter({ hasText: /应用或取消自定义字体方案/ }).textContent() ?? "",
+    await ctx.page.getByTestId("app-toast").filter({ hasText: /应用或取消自定义字体方案/ }).textContent() ?? "",
     /应用或取消自定义字体方案/,
     "blocked navigation explains how to resolve the custom font draft"
   );
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "cancel-custom-font-scheme");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "cancel-custom-font-scheme");
 
   const firstCjkOption = picker.locator('[data-font-family="Microsoft YaHei"]').first();
   await firstCjkOption.hover();
-  await page.waitForFunction(() => (
+  await ctx.page.waitForFunction(() => (
     document.querySelector('[data-testid="font-lyric-preview"] p')?.getAttribute("style")?.includes("Microsoft YaHei")
   ));
   assert.equal(await picker.getAttribute("data-dirty"), "false", "hover preview does not mutate the font draft");
   await firstCjkOption.click();
-  assert.equal(await page.getByTestId("save-custom-font-scheme").isEnabled(), true, "changing either role enables atomic apply");
+  assert.equal(await ctx.page.getByTestId("save-custom-font-scheme").isEnabled(), true, "changing either role enables atomic apply");
   assert.equal(
     await firstCjkOption.locator('[data-font-selection-indicator="true"]').getAttribute("data-selected"),
     "true",
     "the selected font uses an explicit checked indicator"
   );
   assert.match(
-    await page.getByTestId("font-lyric-preview").locator("p").first().evaluate((node) => node.style.fontFamily),
+    await ctx.page.getByTestId("font-lyric-preview").locator("p").first().evaluate((node) => node.style.fontFamily),
     /Microsoft YaHei/,
     "the restored sample card follows the CJK draft"
   );
-  await page.getByTestId("cancel-custom-font-scheme").click();
+  await ctx.page.getByTestId("cancel-custom-font-scheme").click();
   await picker.waitFor({ state: "detached" });
   await overview.waitFor({ state: "visible" });
   await realPreview.waitFor({ state: "visible" });
@@ -686,22 +686,22 @@ export async function assertFontPickerBehavior() {
   await picker.waitFor({ state: "visible" });
   await picker.locator('[data-font-family="Microsoft YaHei"]').first().click();
   await latinRole.click();
-  await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "font-picker-search");
+  await ctx.page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "font-picker-search");
   await picker.locator('[data-font-family="Arial"]').first().click();
   assert.match(await cjkRole.textContent() ?? "", /Microsoft YaHei/, "the sole CJK role selector reflects its draft selection");
   assert.match(await latinRole.textContent() ?? "", /Arial/, "the sole Latin role selector reflects its draft selection");
   assert.equal(await picker.getAttribute("data-dirty"), "true", "selected draft fonts remain explicitly unapplied");
-  assert.match(await page.getByTestId("font-scheme-draft-status").textContent() ?? "", /尚未应用|not yet applied/i, "the editor distinguishes its draft from the applied scheme");
+  assert.match(await ctx.page.getByTestId("font-scheme-draft-status").textContent() ?? "", /尚未应用|not yet applied/i, "the editor distinguishes its draft from the applied scheme");
   assert.equal(await realPreview.count(), 0, "the real lyric card stays offstage while the draft specimen is active");
   assert.match(
-    await page.getByTestId("font-lyric-preview").locator("p").nth(1).evaluate((node) => node.style.fontFamily),
+    await ctx.page.getByTestId("font-lyric-preview").locator("p").nth(1).evaluate((node) => node.style.fontFamily),
     /Arial/,
     "the restored sample card follows the Latin draft"
   );
   await picker.screenshot({ path: path.join(reportDirectory, "inline-font-picker-panel.png") });
   await historicalPreview.screenshot({ path: path.join(reportDirectory, "font-scheme-sample-card.png") });
-  await page.screenshot({ path: path.join(reportDirectory, "inline-font-picker-with-sample-card.png"), fullPage: false });
-  await page.getByTestId("save-custom-font-scheme").click();
+  await ctx.page.screenshot({ path: path.join(reportDirectory, "inline-font-picker-with-sample-card.png"), fullPage: false });
+  await ctx.page.getByTestId("save-custom-font-scheme").click();
   await picker.waitFor({ state: "detached" });
   await overview.waitFor({ state: "visible" });
   await realPreview.waitFor({ state: "visible" });
@@ -719,32 +719,32 @@ export async function assertFontPickerBehavior() {
   assert.equal(await historicalPreview.count(), 0, "applying custom fonts hides the editing-only sample card");
   assert.equal(await customTrigger.evaluate((node) => document.activeElement === node), true, "apply restores focus to the single custom-scheme entry");
 
-  await page.locator('button[data-step-id="link"]').click();
-  await page.locator('button[data-step-id="font"]').click();
-  await page.getByTestId("font-scheme-panel").waitFor({ state: "visible" });
-  assert.match(await page.getByTestId("edit-custom-font-scheme").textContent() ?? "", /Microsoft YaHei/, "reopening the font page preserves the saved CJK selection");
-  assert.match(await page.getByTestId("edit-custom-font-scheme").textContent() ?? "", /Arial/, "reopening the font page preserves the saved Latin selection");
+  await ctx.page.locator('button[data-step-id="link"]').click();
+  await ctx.page.locator('button[data-step-id="font"]').click();
+  await ctx.page.getByTestId("font-scheme-panel").waitFor({ state: "visible" });
+  assert.match(await ctx.page.getByTestId("edit-custom-font-scheme").textContent() ?? "", /Microsoft YaHei/, "reopening the font page preserves the saved CJK selection");
+  assert.match(await ctx.page.getByTestId("edit-custom-font-scheme").textContent() ?? "", /Arial/, "reopening the font page preserves the saved Latin selection");
 
-  await page.getByTestId("apply-font-preset-mona-sans").click();
-  await page.waitForFunction(() => {
+  await ctx.page.getByTestId("apply-font-preset-mona-sans").click();
+  await ctx.page.waitForFunction(() => {
     const card = document.querySelector('[data-testid="lyric-card-preview"] article[data-export-card="true"]');
     return card && getComputedStyle(card).fontFamily.startsWith('"Mona Sans"');
   });
-  await page.locator('button[data-step-id="link"]').click();
-  await page.locator('button[data-step-id="font"]').click();
-  assert.equal(await page.getByTestId("apply-font-preset-mona-sans").getAttribute("aria-pressed"), "true", "Mona Sans remains selected when reopening the font page");
-  assert.equal(await page.evaluate(async () => {
+  await ctx.page.locator('button[data-step-id="link"]').click();
+  await ctx.page.locator('button[data-step-id="font"]').click();
+  assert.equal(await ctx.page.getByTestId("apply-font-preset-mona-sans").getAttribute("aria-pressed"), "true", "Mona Sans remains selected when reopening the font page");
+  assert.equal(await ctx.page.evaluate(async () => {
     await document.fonts.ready;
     return Array.from(document.fonts).some((face) => face.family === "Mona Sans" && face.status === "loaded");
   }), true, "the packaged Mona Sans face is loaded");
 
-  await page.getByTestId("apply-font-preset-source-han-sans").click();
-  await page.waitForFunction(() => {
+  await ctx.page.getByTestId("apply-font-preset-source-han-sans").click();
+  await ctx.page.waitForFunction(() => {
     const preset = document.querySelector('[data-testid="apply-font-preset-source-han-sans"]');
     const custom = document.querySelector('[data-testid="edit-custom-font-scheme"]')?.textContent ?? "";
     return preset?.getAttribute("aria-pressed") === "true" && !custom.includes("Microsoft YaHei") && !custom.includes("Arial");
   });
 
-  await page.locator('button[data-step-id="link"]').click();
+  await ctx.page.locator('button[data-step-id="link"]').click();
 }
 
