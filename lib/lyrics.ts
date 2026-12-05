@@ -1,10 +1,25 @@
 import type { LyricsCandidate } from "@/lib/types";
 
+const LRC_METADATA_LINE_RE = /^\[(?:ar|ti|al|au|lr|length|by|offset|re|ve):[^\]]*\]$/i;
+const LEADING_LRC_TIMESTAMPS_RE = /^(?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\][ \t]*)+/;
+const INLINE_LRC_TIMESTAMPS_RE = /(?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]|<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>)/g;
+
 export function stripLrcTimestamps(lrc: string) {
-  return lrc
-    .split(/\r?\n/)
-    .map((line) => line.replace(/^(\[[^\]]+\])+\s*/, "").trimEnd())
-    .filter((line, index, lines) => line.trim() || lines[index - 1]?.trim())
+  const cleanedLines: string[] = [];
+
+  for (const rawLine of lrc.split(/\r?\n/)) {
+    if (LRC_METADATA_LINE_RE.test(rawLine.trim())) {
+      continue;
+    }
+
+    const cleaned = rawLine
+      .replace(LEADING_LRC_TIMESTAMPS_RE, "")
+      .replace(INLINE_LRC_TIMESTAMPS_RE, "")
+      .trimEnd();
+    cleanedLines.push(cleaned);
+  }
+
+  return cleanedLines
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

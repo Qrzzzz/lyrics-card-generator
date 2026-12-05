@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { rankLyricsCandidate, stripLrcTimestamps } from "../lib/lyrics";
+import { POST as parseLocalAudio } from "../app/api/parse-local-audio/route";
 import {
   buildNeteaseSongUrl,
   normalizeNeteaseDetail,
@@ -296,3 +299,109 @@ void testCandidatePool()
     console.error(error);
     process.exitCode = 1;
   });
+
+// Boundary checks for unified LRC cleaning across LRCLIB, NetEase, and local audio imports.
+const boundaryLrc = [
+  "[ar:周杰伦]",
+  "[ti:晴天]",
+  "[al:叶惠美]",
+  "[by:LRC]",
+  "[offset:+500]",
+  "[length:04:29]",
+  "[00:01.00][Chorus]",
+  "[00:02.50] [合] Hello <00:03.00>world [00:03.50]again",
+  "[00:04.00]你<00:04.20>好<00:04.50>世界",
+  "[00:05.00]",
+  "[00:06.00]",
+  "[Verse 1]",
+  "[00:07.12][00:08.12][男] 第一句",
+  "[00:09.00][女] 第二句"
+].join("\n");
+
+const expectedCleanedLrc = [
+  "[Chorus]",
+  "[合] Hello world again",
+  "你好世界",
+  "",
+  "[Verse 1]",
+  "[男] 第一句",
+  "[女] 第二句"
+].join("\n");
+
+assert.equal(stripLrcTimestamps(boundaryLrc), expectedCleanedLrc);
+
+const lrclibCandidate = rankLyricsCandidate(
+  { trackName: "晴天", artistName: "周杰伦", syncedLyrics: boundaryLrc },
+  "晴天",
+  "周杰伦"
+);
+assert.ok(lrclibCandidate, "LRCLIB candidate with bracketed lyric markers should be ranked");
+assert.equal(lrclibCandidate.lyrics, expectedCleanedLrc);
+
+const neteaseBoundaryLyrics = normalizeNeteaseLyrics({ lrc: { lyric: boundaryLrc } });
+assert.equal(neteaseBoundaryLyrics, expectedCleanedLrc);
+
+function buildMp3WithUsltLyrics(title: string, lyricsText: string): ArrayBuffer {
+  const toSynchsafe = (value: number) => [
+    (value >> 21) & 0x7f,
+    (value >> 14) & 0x7f,
+    (value >> 7) & 0x7f,
+    value & 0x7f
+  ];
+  const makeFrame = (id: string, payload: Buffer) => {
+    const header = Buffer.alloc(10);
+    header.write(id, 0, "ascii");
+    header.writeUInt32BE(payload.length, 4);
+    return Buffer.concat([header, payload]);
+  };
+  const tit2 = makeFrame("TIT2", Buffer.concat([Buffer.from([0x03]), Buffer.from(title, "utf8")]));
+  const uslt = makeFrame(
+    "USLT",
+    Buffer.concat([Buffer.from([0x03]), Buffer.from("zho", "ascii"), Buffer.from([0x00]), Buffer.from(lyricsText, "utf8")])
+  );
+  const body = Buffer.concat([tit2, uslt]);
+  const tagHeader = Buffer.from([0x49, 0x44, 0x33, 0x03, 0x00, 0x00, ...toSynchsafe(body.length)]);
+  const mpegFrame = Buffer.from([0xff, 0xfb, 0x90, 0x64, ...new Array(413).fill(0)]);
+  const bytes = Buffer.concat([tagHeader, body, mpegFrame]);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+
+async function verifyLocalAudioBoundaryConsistency() {
+  const previousOrigin = process.env.LYRICS_CARD_APP_ORIGIN;
+  process.env.LYRICS_CARD_APP_ORIGIN = "http://localhost:3000";
+  try {
+  const form = new FormData();
+  form.set("file", new File([buildMp3WithUsltLyrics("晴天", boundaryLrc)], "sample.mp3", { type: "audio/mpeg" }));
+  const response = await parseLocalAudio(
+    new Request("http://localhost:3000/api/parse-local-audio", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:3000",
+        "sec-fetch-site": "same-origin",
+        "x-lyrics-card-request": "1"
+      },
+      body: form
+    })
+  );
+  assert.equal(response.status, 200);
+  const payload = (await response.json()) as { ok?: boolean; data?: { lyrics?: string } };
+  assert.equal(payload.ok, true);
+  assert.equal(payload.data?.lyrics, expectedCleanedLrc);
+  } finally {
+    if (previousOrigin === undefined) delete process.env.LYRICS_CARD_APP_ORIGIN;
+    else process.env.LYRICS_CARD_APP_ORIGIN = previousOrigin;
+  }
+}
+
+for (const file of ["lib/music-search/netease.ts", "app/api/parse-local-audio/route.ts"]) {
+  assert.doesNotMatch(
+    readFileSync(file, "utf8"),
+    /function\s+stripLrcTimestamps\b/,
+    `${file} must reuse shared stripLrcTimestamps from lib/lyrics.ts`
+  );
+}
+
+verifyLocalAudioBoundaryConsistency().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

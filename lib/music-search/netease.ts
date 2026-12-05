@@ -1,4 +1,5 @@
 import { getHighResolutionCoverUrl } from "@/lib/cover-url";
+import { stripLrcTimestamps } from "@/lib/lyrics";
 import { REQUEST_HEADERS } from "@/lib/parsers/shared";
 import type { ParsedSongData } from "@/lib/types";
 import type { ResolvedSongSearchResult, SongSearchResult } from "@/lib/music-search/types";
@@ -320,14 +321,6 @@ function getArtists(song: NeteaseRawSong) {
     .filter(Boolean);
 }
 
-function stripLrcTimestamps(text: string) {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.replace(/(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\])+/g, "").trimEnd())
-    .filter((line) => !/^\[(ar|ti|al|by|offset):/i.test(line.trim()))
-    .join("\n")
-    .trim();
-}
 
 function asNeteaseSong(input: unknown): NeteaseRawSong | null {
   if (!input || typeof input !== "object") {

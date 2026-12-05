@@ -1,6 +1,7 @@
 import { parseFromTokenizer } from "music-metadata";
 import { fromBlob } from "strtok3/core";
 import { appApiErrorResponse } from "@/lib/app-api-errors";
+import { stripLrcTimestamps } from "@/lib/lyrics";
 import { appMutationRejectionResponse, validateAppMutationRequest } from "@/lib/app-request";
 import {
   localAudioFileSizeRejection,
@@ -181,14 +182,6 @@ function pictureDataToBase64(data: Uint8Array) {
   return Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString("base64");
 }
 
-function stripLrcTimestamps(text: string) {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.replace(/(?:\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\])+/g, "").trimEnd())
-    .filter((line) => !/^\[(ar|ti|al|by|offset):/i.test(line.trim()))
-    .join("\n")
-    .trim();
-}
 
 function firstValue(values?: string[]) {
   return values?.map((value) => value.trim()).find(Boolean) ?? "";
