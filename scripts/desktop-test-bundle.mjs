@@ -17,9 +17,11 @@ export async function fileDigest(file) {
 }
 export async function desktopContractDigest(root = process.cwd()) {
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  const scripts = (await readdir(path.join(root, 'scripts'))).filter(name => /(?:desktop|electron-test-lifecycle|editor-language-test|choice-test|prepare-electron-dist|build-installer|stage-updater-runtime|release-main-runtime)/.test(name)).sort();
+  const topScripts = (await readdir(path.join(root, 'scripts'))).filter(name => /(?:desktop|electron-test-lifecycle|editor-language-test|choice-test|prepare-electron-dist|build-installer|stage-updater-runtime|release-main-runtime)/.test(name)).sort().map(name => `scripts/${name}`);
+  const settingsScripts = (await readdir(path.join(root, 'scripts', 'desktop-settings'))).filter(name => name.endsWith('.mjs')).sort().map(name => `scripts/desktop-settings/${name}`);
+  const scripts = [...topScripts, ...settingsScripts];
   const hash = createHash('sha256').update(JSON.stringify(packageJson.scripts));
-  for (const file of ['.github/workflows/ci.yml', '.github/workflows/release.yml', 'security/release-source-policy.json', ...scripts.map(name => `scripts/${name}`)]) {
+  for (const file of ['.github/workflows/ci.yml', '.github/workflows/release.yml', 'security/release-source-policy.json', ...scripts]) {
     hash.update(file); hash.update((await readFile(path.join(root, file), 'utf8')).replaceAll('\r\n', '\n'));
   }
   return hash.digest('hex');
