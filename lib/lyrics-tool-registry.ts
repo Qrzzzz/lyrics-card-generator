@@ -151,7 +151,7 @@ export const LYRICS_TOOLS: readonly LyricsTool[] = [
     label: "duplicateTool",
     target: "lyrics-review-duplicate-line",
     mode: "locate",
-    keywords: "重复 重複 duplicate repeated lines doublons 重複 duplicadas"
+    keywords: "重复 重复行 重複 duplicate repeated lines doublons 重複 duplicadas"
   },
   {
     id: "long",

@@ -33,6 +33,7 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
   useSyncExternalStore(subscribeLocaleBundle, getLocaleBundleVersion, getLocaleBundleVersion);
   const currentLocaleRef = useRef(currentLocale);
   currentLocaleRef.current = currentLocale;
+  const pendingLocaleRequestIdRef = useRef(0);
   // One lifetime-stable coordinator preserves both latest-intent composition
   // and the last truly durable value used for failure rollback.
   const preferenceSaveCoordinatorRef = useRef<AppPreferenceSaveCoordinator | null>(null);
@@ -78,11 +79,12 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
   }
 
   async function setLocale(locale: Locale) {
-    currentLocaleRef.current = locale;
+    const requestId = ++pendingLocaleRequestIdRef.current;
     await ensureLocaleLoaded(locale);
-    if (currentLocaleRef.current !== locale) {
+    if (pendingLocaleRequestIdRef.current !== requestId) {
       return;
     }
+    currentLocaleRef.current = locale;
     applyLocale(locale);
     // Locale changes persist immediately, matching the rest of the settings dialog.
     preferenceSaveCoordinatorRef.current!.queueLocale(locale);
@@ -123,10 +125,12 @@ export function useEditorPreferences({ currentLocale, applyLocale }: UseEditorPr
         setUserSettings(loadedSettings);
         syncWindowMaterial(loadedSettings);
         if (isSupportedLocale(storedLocale)) {
+          const requestId = ++pendingLocaleRequestIdRef.current;
           await ensureLocaleLoaded(storedLocale);
-          if (!active) {
+          if (!active || pendingLocaleRequestIdRef.current !== requestId) {
             return;
           }
+          currentLocaleRef.current = storedLocale;
           applyLocaleRef.current(storedLocale);
         }
       })
