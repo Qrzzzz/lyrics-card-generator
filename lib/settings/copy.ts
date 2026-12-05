@@ -9,6 +9,11 @@ const loadedSettingsCopy: Partial<Record<Locale, SettingsCopy>> = {
 };
 const pendingLoads: Partial<Record<Locale, Promise<SettingsCopy>>> = {};
 
+function unwrapDefault<T>(mod: { default: T }): T {
+  const first = mod.default as T & { default?: T };
+  return first && typeof first === "object" && "default" in first && first.default ? first.default : first;
+}
+
 export async function loadSettingsCopy(locale: Locale): Promise<SettingsCopy> {
   const cached = loadedSettingsCopy[locale];
   if (cached) return cached;
@@ -19,19 +24,19 @@ export async function loadSettingsCopy(locale: Locale): Promise<SettingsCopy> {
     let loaded: SettingsCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("../locales/settings/zh")).default;
+        loaded = unwrapDefault(await import("../locales/settings/zh"));
         break;
       case "zh-TW":
-        loaded = (await import("../locales/settings/zh-TW")).default;
+        loaded = unwrapDefault(await import("../locales/settings/zh-TW"));
         break;
       case "fr":
-        loaded = (await import("../locales/settings/fr")).default;
+        loaded = unwrapDefault(await import("../locales/settings/fr"));
         break;
       case "ja":
-        loaded = (await import("../locales/settings/ja")).default;
+        loaded = unwrapDefault(await import("../locales/settings/ja"));
         break;
       case "es":
-        loaded = (await import("../locales/settings/es")).default;
+        loaded = unwrapDefault(await import("../locales/settings/es"));
         break;
       default:
         loaded = enSettingsCopy;

@@ -79,6 +79,11 @@ const loadedAIUiCopy: Partial<Record<Locale, AIUiCopy>> = {
 };
 const pendingLoads: Partial<Record<Locale, Promise<AIUiCopy>>> = {};
 
+function unwrapDefault<T>(mod: { default: T }): T {
+  const first = mod.default as T & { default?: T };
+  return first && typeof first === "object" && "default" in first && first.default ? first.default : first;
+}
+
 export async function loadAIUiCopy(locale: Locale): Promise<AIUiCopy> {
   const cached = loadedAIUiCopy[locale];
   if (cached) return cached;
@@ -89,19 +94,19 @@ export async function loadAIUiCopy(locale: Locale): Promise<AIUiCopy> {
     let loaded: AIUiCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("../locales/ai-ui/zh")).default;
+        loaded = unwrapDefault(await import("../locales/ai-ui/zh"));
         break;
       case "zh-TW":
-        loaded = (await import("../locales/ai-ui/zh-TW")).default;
+        loaded = unwrapDefault(await import("../locales/ai-ui/zh-TW"));
         break;
       case "fr":
-        loaded = (await import("../locales/ai-ui/fr")).default;
+        loaded = unwrapDefault(await import("../locales/ai-ui/fr"));
         break;
       case "ja":
-        loaded = (await import("../locales/ai-ui/ja")).default;
+        loaded = unwrapDefault(await import("../locales/ai-ui/ja"));
         break;
       case "es":
-        loaded = (await import("../locales/ai-ui/es")).default;
+        loaded = unwrapDefault(await import("../locales/ai-ui/es"));
         break;
       default:
         loaded = enAIUiCopy;

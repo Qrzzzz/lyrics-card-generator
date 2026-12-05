@@ -9,6 +9,11 @@ const loadedImportHistoryCopy: Partial<Record<Locale, HistoryCopy>> = {
 };
 const pendingLoads: Partial<Record<Locale, Promise<HistoryCopy>>> = {};
 
+function unwrapDefault<T>(mod: { default: T }): T {
+  const first = mod.default as T & { default?: T };
+  return first && typeof first === "object" && "default" in first && first.default ? first.default : first;
+}
+
 export async function loadImportHistoryCopy(locale: Locale): Promise<HistoryCopy> {
   const cached = loadedImportHistoryCopy[locale];
   if (cached) return cached;
@@ -19,19 +24,19 @@ export async function loadImportHistoryCopy(locale: Locale): Promise<HistoryCopy
     let loaded: HistoryCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("./locales/import-history/zh")).default;
+        loaded = unwrapDefault(await import("./locales/import-history/zh"));
         break;
       case "zh-TW":
-        loaded = (await import("./locales/import-history/zh-TW")).default;
+        loaded = unwrapDefault(await import("./locales/import-history/zh-TW"));
         break;
       case "fr":
-        loaded = (await import("./locales/import-history/fr")).default;
+        loaded = unwrapDefault(await import("./locales/import-history/fr"));
         break;
       case "ja":
-        loaded = (await import("./locales/import-history/ja")).default;
+        loaded = unwrapDefault(await import("./locales/import-history/ja"));
         break;
       case "es":
-        loaded = (await import("./locales/import-history/es")).default;
+        loaded = unwrapDefault(await import("./locales/import-history/es"));
         break;
       default:
         loaded = enHistoryCopy;

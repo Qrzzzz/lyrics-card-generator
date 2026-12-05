@@ -99,6 +99,11 @@ const loadedWorkspaceCopy: Partial<Record<Locale, LyricsWorkspaceCopy>> = {
 };
 const pendingLoads: Partial<Record<Locale, Promise<LyricsWorkspaceCopy>>> = {};
 
+function unwrapDefault<T>(mod: { default: T }): T {
+  const first = mod.default as T & { default?: T };
+  return first && typeof first === "object" && "default" in first && first.default ? first.default : first;
+}
+
 export async function loadLyricsWorkspaceCopy(locale: Locale): Promise<LyricsWorkspaceCopy> {
   const cached = loadedWorkspaceCopy[locale];
   if (cached) return cached;
@@ -109,19 +114,19 @@ export async function loadLyricsWorkspaceCopy(locale: Locale): Promise<LyricsWor
     let loaded: LyricsWorkspaceCopy;
     switch (locale) {
       case "zh":
-        loaded = (await import("../../lib/locales/lyrics-workspace/zh")).default;
+        loaded = unwrapDefault(await import("../../lib/locales/lyrics-workspace/zh"));
         break;
       case "zh-TW":
-        loaded = (await import("../../lib/locales/lyrics-workspace/zh-TW")).default;
+        loaded = unwrapDefault(await import("../../lib/locales/lyrics-workspace/zh-TW"));
         break;
       case "fr":
-        loaded = (await import("../../lib/locales/lyrics-workspace/fr")).default;
+        loaded = unwrapDefault(await import("../../lib/locales/lyrics-workspace/fr"));
         break;
       case "ja":
-        loaded = (await import("../../lib/locales/lyrics-workspace/ja")).default;
+        loaded = unwrapDefault(await import("../../lib/locales/lyrics-workspace/ja"));
         break;
       case "es":
-        loaded = (await import("../../lib/locales/lyrics-workspace/es")).default;
+        loaded = unwrapDefault(await import("../../lib/locales/lyrics-workspace/es"));
         break;
       default:
         loaded = enWorkspaceCopy;

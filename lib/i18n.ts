@@ -10,6 +10,11 @@ const loadedMessages: Partial<Record<Locale, MessageMap>> = {
 
 const pendingLoads: Partial<Record<Locale, Promise<MessageMap>>> = {};
 
+function unwrapDefault<T>(mod: { default: T }): T {
+  const first = mod.default as T & { default?: T };
+  return first && typeof first === "object" && "default" in first && first.default ? first.default : first;
+}
+
 export async function loadMainMessages(locale: Locale): Promise<MessageMap> {
   const cached = loadedMessages[locale];
   if (cached) return cached;
@@ -20,19 +25,19 @@ export async function loadMainMessages(locale: Locale): Promise<MessageMap> {
     let loaded: MessageMap;
     switch (locale) {
       case "zh":
-        loaded = (await import("./locales/main/zh")).default;
+        loaded = unwrapDefault(await import("./locales/main/zh"));
         break;
       case "zh-TW":
-        loaded = (await import("./locales/main/zh-TW")).default;
+        loaded = unwrapDefault(await import("./locales/main/zh-TW"));
         break;
       case "fr":
-        loaded = (await import("./locales/main/fr")).default;
+        loaded = unwrapDefault(await import("./locales/main/fr"));
         break;
       case "ja":
-        loaded = (await import("./locales/main/ja")).default;
+        loaded = unwrapDefault(await import("./locales/main/ja"));
         break;
       case "es":
-        loaded = (await import("./locales/main/es")).default;
+        loaded = unwrapDefault(await import("./locales/main/es"));
         break;
       default:
         loaded = enMainMessages;
