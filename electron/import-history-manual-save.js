@@ -183,8 +183,8 @@ function normalizeManualLyricDocument(value, lyrics, translationText) {
   };
 }
 /**
- * IPC Structured Clone and JSON.parse produce plain data trees; enforce bounded
- * depth/node/byte budgets without proxy, accessor, or descriptor machinery.
+ * IPC Structured Clone and JSON.parse provide plain data trees. Enforce bounded
+ * depth/node/byte budgets and reject accessor properties for direct service callers.
  */
 function jsonLikeTreeFitsWithinByteLimit(root, maximumBytes, maximumDepth) {
   if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0 ||
@@ -204,12 +204,23 @@ function jsonLikeTreeFitsWithinByteLimit(root, maximumBytes, maximumDepth) {
       if (typeof value !== "object") return false;
       if (Array.isArray(value)) {
         if (Object.getPrototypeOf(value) !== Array.prototype) return false;
-        for (const child of value) pending.push({ value: child, depth: depth + 1 });
+        const keys = Reflect.ownKeys(value);
+        if (keys.length !== value.length + 1 || !keys.includes("length")) return false;
+        for (let index = 0; index < value.length; index += 1) {
+          const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+          if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) return false;
+          pending.push({ value: descriptor.value, depth: depth + 1 });
+        }
         continue;
       }
       const prototype = Object.getPrototypeOf(value);
       if (prototype !== Object.prototype && prototype !== null) return false;
-      for (const child of Object.values(value)) pending.push({ value: child, depth: depth + 1 });
+      for (const key of Reflect.ownKeys(value)) {
+        if (typeof key !== "string") return false;
+        const descriptor = Object.getOwnPropertyDescriptor(value, key);
+        if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) return false;
+        pending.push({ value: descriptor.value, depth: depth + 1 });
+      }
     }
     const serialized = JSON.stringify(root);
     return typeof serialized === "string" && Buffer.byteLength(serialized, "utf8") <= maximumBytes;

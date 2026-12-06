@@ -1,10 +1,14 @@
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
+const nodeFsPromises = require("node:fs/promises");
+const nodeOs = require("node:os");
+const nodePath = require("node:path");
 const { assertTrustedIpcEvent, isTrustedIpcEvent } = require("../electron/ipc-security");
 const { normalizeLoopbackHttpUrl, resolveLocalAppUrl } = require("../electron/local-app-url");
 const { createManualSaveIpcHandlers } = require("../electron/manual-save-ipc");
 const { createImportFileCapabilityRegistry } = require("../electron/import-file-capabilities");
 const { registerPreferencesIpc } = require("../electron/ipc/preferences-ipc");
+const { writeHistoryRecoveryCopy } = require("../electron/import-history-storage");
 const { isAllowedLocalNavigation, parseAllowedExternalUrl } = require("../electron/url-policy");
 
 const localUrl = "http://127.0.0.1:43123";
@@ -318,6 +322,25 @@ async function testImportFileCapabilityRegistry() {
   assert.equal(registry.activeCount, 0, "window teardown clears the unified capability registry");
 }
 
+
+async function testHistoryRecoveryCopy() {
+  const directory = await nodeFsPromises.mkdtemp(nodePath.join(nodeOs.tmpdir(), "lyrics-history-recovery-"));
+  const target = nodePath.join(directory, "history.json");
+  const document = { schemaVersion: 2, records: [] };
+  const events = [];
+  try {
+    await writeHistoryRecoveryCopy(nodeFsPromises, target, document, (event, detail) => {
+      events.push({ event, bytes: detail.bytes });
+    });
+    assert.deepEqual(JSON.parse(await nodeFsPromises.readFile(target, "utf8")), document);
+    assert.deepEqual(events.map(({ event }) => event), ["backup-serialize", "backup-write"]);
+    assert.equal(events[0].bytes, Buffer.byteLength(JSON.stringify(document), "utf8"));
+    assert.deepEqual(await nodeFsPromises.readdir(directory), ["history.json"], "temporary recovery files are removed");
+  } finally {
+    await nodeFsPromises.rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function testPreferencesAvoidHistoryQueueUnlessLimitShrinks() {
   const handlers = new Map();
   let current = { revision: 0, updatedAt: 0, userSettings: { importHistoryLimit: 10 } };
@@ -367,6 +390,7 @@ Promise.all([
   testManualSaveIpcEarlyRejection(),
   testLocalAppUrlSelection(),
   testImportFileCapabilityRegistry(),
+  testHistoryRecoveryCopy(),
   testPreferencesAvoidHistoryQueueUnlessLimitShrinks()
 ])
   .then(() => console.log("Electron security contract tests passed"))
