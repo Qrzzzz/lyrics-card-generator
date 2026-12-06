@@ -741,7 +741,7 @@ function registerDesktopIpc() {
     normalizeImportHistoryLimit,
     importHistoryStore,
     trackImportHistoryMutation,
-    enqueueAppPreferencesWrite: (preferences) => appPreferencesService.write(preferences),
+    enqueueAppPreferencesWrite: (preferences) => enqueueAppPreferencesWrite(preferences),
     getSystemFontDirectoryService: () => systemFontDirectoryService,
     shell,
     parseAllowedExternalUrl,
