@@ -31,7 +31,6 @@ const {
 const { cleanupImportHistoryTemporaryFiles, preserveCorruptHistoryFile } = require("./import-history-file-stream");
 const {
   DEFAULT_IMPORT_HISTORY_LIMIT,
-  DEFAULT_IMPORT_HISTORY_LIMIT,
   IMPORT_HISTORY_SCHEMA_VERSION,
   MAX_HISTORY_TRANSFER_BYTES,
   MAX_HISTORY_TRANSFER_RECORDS,

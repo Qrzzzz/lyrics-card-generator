@@ -34,11 +34,13 @@ function createImportFileCapabilityRegistry({
     return "";
   }
 
-  function consume(type, senderId, token, predicate = () => true) {
+  function consume(type, senderId, token, expectedKind, expectedRecordId) {
     prune();
     if (typeof token !== "string") return null;
     const entry = entries.get(token);
-    if (!entry || entry.type !== type || entry.senderId !== senderId || !predicate(entry)) return null;
+    if (!entry || entry.type !== type || entry.senderId !== senderId) return null;
+    if (expectedKind !== undefined && entry.kind !== expectedKind) return null;
+    if (expectedRecordId !== undefined && entry.recordId !== expectedRecordId) return null;
     entries.delete(token);
     return entry.file ? { ...entry.file } : null;
   }
@@ -50,14 +52,14 @@ function createImportFileCapabilityRegistry({
       return token ? { token } : null;
     },
     takeFile(senderId, token, kind) {
-      return consume("file", senderId, token, (entry) => entry.kind === kind);
+      return consume("file", senderId, token, kind);
     },
     registerRelocation({ senderId, recordId, file }) {
       if (typeof recordId !== "string" || !recordId || !file || typeof file !== "object") return "";
       return issue("relocation", senderId, { recordId, file: { ...file } });
     },
     takeRelocation(senderId, recordId, token) {
-      return consume("relocation", senderId, token, (entry) => entry.recordId === recordId);
+      return consume("relocation", senderId, token, undefined, recordId);
     },
     prune,
     clear() {
