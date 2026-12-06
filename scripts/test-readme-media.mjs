@@ -72,11 +72,6 @@ const cover = await sharp(coverPath).metadata();
 assert.equal(cover.format, "webp");
 assert.equal(cover.width, cover.height, "the generated cover source must remain square");
 
-const generator = await readFile(path.join(root, "scripts", "generate-readme-media.mjs"), "utf8");
-assert.match(generator, /const lineHeight = 1\.7;/);
-assert.match(generator, /ensureSwitch\(switches\.nth\(0\), true\)/);
-assert.match(generator, /ensureSwitch\(switches\.nth\(1\), true\)/);
-
 process.stdout.write(
   `README media checks passed for ${Object.keys(readmes).length} locales, ${expectedCards.size} cards, and ${expectedScreenshots.size} interface screenshots.\n`
 );

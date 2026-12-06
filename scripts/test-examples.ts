@@ -1,7 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import {
   EXAMPLE_SONGS,
   EXAMPLE_TRANSLATION_LANGUAGES,
@@ -91,53 +88,4 @@ for (const example of EXAMPLE_SONGS) {
   }
 }
 
-const examplesSource = readFileSync(resolve("lib/examples.ts"), "utf8");
-const examplesFloorSource = readFileSync(resolve("components/editor/ExamplesFloor.tsx"), "utf8");
-const lyricEditorSource = readFileSync(resolve("components/editor/LyricEditor.tsx"), "utf8");
-const surfaceCloseButtonSource = readFileSync(resolve("components/layout/SurfaceCloseButton.tsx"), "utf8");
-const exampleSongCardStart = examplesFloorSource.indexOf("function ExampleSongCard");
-const exampleSongCardEnd = examplesFloorSource.indexOf("function getExampleCardStyle");
-assert.ok(exampleSongCardStart >= 0 && exampleSongCardEnd > exampleSongCardStart, "example song card source bounds");
-const exampleSongCardSource = examplesFloorSource.slice(exampleSongCardStart, exampleSongCardEnd);
-const paletteGeneratorClientSource = readFileSync(resolve("app/example-palette-generator/ExamplePaletteGeneratorClient.tsx"), "utf8");
-const paletteGeneratorScriptSource = readFileSync(resolve("scripts/generate-example-palettes.ts"), "utf8");
-assert.ok(!examplesSource.includes("preview:"), "examples must not retain generated lyric-card previews");
-assert.ok(!examplesFloorSource.includes("song.palette.colors.map"), "examples floor does not render palette swatches");
-assert.ok(examplesFloorSource.includes("resolveReadableTextTokens(primary)"), "examples floor reuses readable text tokens");
-assert.ok(examplesFloorSource.includes("{song.album}"), "examples floor displays real album metadata");
-assert.equal(exampleSongCardSource.match(/<button\b/g)?.length, 1, "example song card has one interactive control");
-assert.ok(!exampleSongCardSource.includes("<article"), "example song card root is not a passive article");
-assert.ok(!exampleSongCardSource.includes("<ActionButton"), "example song card has no nested load button");
-assert.ok(exampleSongCardSource.includes("type=\"button\""), "example song card uses a native button");
-assert.ok(exampleSongCardSource.includes("data-testid={`load-example-${song.id}`}"), "example song card keeps its load test id");
-assert.ok(exampleSongCardSource.includes("onClick={() => onLoad"), "the whole example card triggers loading");
-assert.ok(examplesFloorSource.includes("examples-grid"), "examples floor uses the responsive gallery grid");
-assert.ok(examplesFloorSource.includes("examples-toggle-track"), "examples floor uses its compact translation toggle");
-assert.ok(examplesFloorSource.includes("examples-translation-switch"), "examples floor keeps the translation switch borderless");
-assert.ok(examplesFloorSource.includes("settings-wing__header examples-wing__header"), "examples reuse the settings-style top header");
-assert.ok(examplesFloorSource.includes('testId="examples-close-button"'), "examples expose the shared close control at the top");
-assert.ok(!examplesFloorSource.includes("TitlebarGradualBlur"), "examples remove the bottom blur layer");
-assert.ok(examplesFloorSource.includes("pb-6"), "examples keep only compact clear space below the final row");
-assert.ok(examplesFloorSource.includes("examples-floor__content-scroll"), "example cards scroll independently below the fixed header");
-assert.ok(surfaceCloseButtonSource.includes("examples-close-button__icon"), "settings and examples share one close button implementation");
-assert.equal(lyricEditorSource.match(/<EditorHeader\b/g)?.length ?? 0, 0, "examples no longer render the legacy bottom app header");
-assert.ok(!lyricEditorSource.includes("headerDockY"), "examples no longer measure a docked bottom header");
-assert.ok(!examplesFloorSource.includes("var(--app-header-height)"), "examples no longer reserve space for the removed bottom header");
-assert.ok(paletteGeneratorClientSource.includes("extractPaletteFromImage(item.coverDataUrl)"), "palette generator extracts directly from album covers");
-assert.ok(paletteGeneratorClientSource.includes("palette === DEFAULT_PALETTE"), "palette generator rejects extraction fallback colors");
-assert.ok(!paletteGeneratorClientSource.includes("LyricCard"), "palette generator does not render lyric cards");
-assert.ok(!paletteGeneratorClientSource.includes("toPng"), "palette generator does not render preview PNG files");
-assert.ok(paletteGeneratorScriptSource.includes("validatePaletteResults(results)"), "palette generator validates result ids");
-assert.ok(paletteGeneratorScriptSource.includes("findExampleBlock(source, result.id)"), "palette sync is scoped to one example block");
-assert.ok(paletteGeneratorScriptSource.includes("safeFetch(rawUrl"), "palette cover downloads use the redirect-safe fetch path");
-assert.ok(paletteGeneratorScriptSource.includes("maxResponseBytes: imageLimit"), "palette cover downloads keep a hard body limit");
-assert.ok(paletteGeneratorScriptSource.includes("allowedContentTypes: [\"image/\"]"), "palette cover downloads require image content");
-assert.ok(!paletteGeneratorScriptSource.includes("validatePublicHttpUrl"), "palette cover downloads do not use validate-then-fetch");
-assert.ok(!paletteGeneratorScriptSource.includes("fetch(safety.url"), "palette cover downloads do not bypass safe fetch");
-assert.equal(
-  execFileSync("git", ["ls-files", "tmp"], { encoding: "utf8" }).trim(),
-  "",
-  "temporary example-generation files must not be tracked"
-);
-
-console.log(JSON.stringify({ ok: true, exampleSongTests: 44 + EXAMPLE_SONGS.length * 18 }, null, 2));
+console.log(`Example song data tests passed (${EXAMPLE_SONGS.length} examples)`);

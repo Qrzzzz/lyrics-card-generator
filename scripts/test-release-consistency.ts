@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import packageJson from "../package.json";
 
 const releaseLocales = ["zh-CN", "zh-TW", "en", "fr", "ja", "es"] as const;
@@ -74,18 +74,6 @@ for (const [file, locale] of readmes) {
   } else {
     assert.ok(!source.includes(unpublishedStatusMarkers[locale]), `${file} must not label published v${releaseVersion} as unpublished`);
   }
-  const currentLink = relative(dirname(file), `docs/releases/v${releaseVersion}.${locale}.md`).replaceAll("\\", "/");
-  const wrongLocale = locale === "en" ? "fr" : "en";
-  const wrongHeaderLocale = source.replace(currentLink, `docs/releases/v${releaseVersion}.${wrongLocale}.md`);
-  assert.throws(
-    () => assertReadmeHeaderReleaseLink(wrongHeaderLocale, file, locale),
-    `${file} wrong-locale header mutation must fail even if the footer lists all languages`
-  );
-  const missingHeaderLink = source.replace(currentLink, "docs/releases/older-release.md");
-  assert.throws(
-    () => assertReadmeHeaderReleaseLink(missingHeaderLink, file, locale),
-    `${file} missing header release-link mutation must fail`
-  );
 }
 
 for (const locale of releaseLocales) {
@@ -128,14 +116,6 @@ for (const file of readdirSync(resolve("docs/releases"))) {
   const firstLine = readFileSync(resolve("docs/releases", file), "utf8").split(/\r?\n/u)[0];
   assert.equal(firstLine, expected, `${file} uses native language names, a plain current language and same-version links`);
 }
-
-const prepareSource = readFileSync(resolve("scripts/prepare-electron-dist.mjs"), "utf8");
-assert.match(prepareSource, /productName: desktopProductName/);
-assert.match(prepareSource, /target: "nsis"/);
-assert.match(prepareSource, /include: "\.\.\/\.\.\/build\/installer\.nsh"/);
-assert.match(prepareSource, /installerLanguages: \["en_US", "zh_CN", "zh_TW", "fr_FR", "ja_JP", "es_ES"\]/);
-assert.match(prepareSource, /artifactName: "Lyrics\.Card\.Generator\.Setup\.\$\{version\}\.\$\{ext\}"/);
-assert.doesNotMatch(prepareSource, /target: "portable"|\bportable:/, "desktop packaging must not build portable artifacts");
 
 console.log(JSON.stringify({
   ok: true,

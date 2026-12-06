@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { defaultState } from "../components/editor/editor-defaults";
 import {
   AUTO_HEIGHT_SETTLE_TOLERANCE,
@@ -463,53 +461,6 @@ class FakeFontSet implements ExportCardFontSetLike {
   dispatch(type: "loading" | "loadingdone" | "loadingerror") {
     for (const listener of this.listeners.get(type) ?? []) listener(new Event(type));
   }
-}
-
-{
-  const readinessHookSource = readFileSync(
-    resolve("components/editor/hooks/useExportCardReadiness.ts"),
-    "utf8"
-  );
-  const coordinatorSource = readFileSync(
-    resolve("components/editor/hooks/export-card-dom-coordinator.ts"),
-    "utf8"
-  );
-  const autoHeightSource = readFileSync(
-    resolve("components/editor/hooks/useMeasuredAutoCanvasHeight.ts"),
-    "utf8"
-  );
-  const lyricEditorSource = readFileSync(resolve("components/editor/LyricEditor.tsx"), "utf8");
-  const stepperSource = readFileSync(resolve("components/editor/SettingsStepper.tsx"), "utf8");
-  const exportPanelSource = readFileSync(resolve("components/editor/ExportPanel.tsx"), "utf8");
-
-  assert.equal(
-    (coordinatorSource.match(/new ResizeObserver\(/g) ?? []).length,
-    1,
-    "the live export tree has one ResizeObserver construction site"
-  );
-  assert.equal(
-    (coordinatorSource.match(/new MutationObserver\(/g) ?? []).length,
-    1,
-    "the live export tree has one MutationObserver construction site"
-  );
-  assert.doesNotMatch(
-    readinessHookSource,
-    /useState/,
-    "asynchronous readiness does not own LyricEditor hook state"
-  );
-  assert.equal(
-    (readinessHookSource.match(/measureAutoCanvasHeight\(/g) ?? []).length,
-    1,
-    "one coordinated geometry pass feeds auto-height and readiness"
-  );
-  assert.doesNotMatch(autoHeightSource, /ResizeObserver|MutationObserver|requestAnimationFrame/);
-  assert.doesNotMatch(lyricEditorSource, /useMeasuredAutoCanvasHeight/);
-  assert.ok(stepperSource.includes("useOptionalExportCardReadinessSnapshot"));
-  assert.ok(exportPanelSource.includes("useOptionalExportCardReadinessSnapshot"));
-  assert.ok(
-    lyricEditorSource.includes("getLiveExportCardValidation"),
-    "desktop retain live export-time defense"
-  );
 }
 
 async function coordinatorLifecycleTest() {

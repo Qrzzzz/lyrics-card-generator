@@ -484,23 +484,6 @@ async function assertAppOriginBoundary() {
     "trusted proxy mode requires an explicit canonical origin"
   );
 
-  const appRequestSource = readFileSync("lib/app-request.ts", "utf8");
-  assert.doesNotMatch(appRequestSource, /headers\.get\(["']host["']\)/, "client Host never authorizes app mutations");
-  assert.doesNotMatch(appRequestSource, /request\.url/, "request URL never becomes the canonical origin");
-
-  const electronMainSource = readFileSync("electron/main.js", "utf8");
-  assert.match(electronMainSource, /\[APP_CANONICAL_ORIGIN_ENV\]: url/);
-  assert.match(electronMainSource, /\[APP_TRUST_PROXY_ENV\]: "0"/);
-  const electronDevSource = readFileSync("scripts/start-electron-dev.mjs", "utf8");
-  assert.match(electronDevSource, /LYRICS_CARD_APP_ORIGIN: url/);
-  assert.match(electronDevSource, /LYRICS_CARD_TRUST_PROXY: "0"/);
-  const packageJson = JSON.parse(readFileSync("package.json", "utf8")) as {
-    scripts?: { dev?: string; "dev:clean"?: string };
-  };
-  assert.match(packageJson.scripts?.dev ?? "", /LYRICS_CARD_APP_ORIGIN=http:\/\/localhost:3000/);
-  assert.match(packageJson.scripts?.dev ?? "", /LYRICS_CARD_TRUST_PROXY=0/);
-  assert.match(packageJson.scripts?.["dev:clean"] ?? "", /npm run dev/, "clean development reuses the pinned origin");
-
   setAppOriginEnvironment(APP_ORIGIN, "0");
 }
 
@@ -767,39 +750,6 @@ async function assertLocalAudioUploadLimits() {
   assert.equal(parsedApePayload.data?.title, "APE Fixture");
   assert.equal(parsedApePayload.data?.lyrics, "APE lyric");
 
-  const routeSource = readFileSync("app/api/parse-local-audio/route.ts", "utf8");
-  assert.match(
-    routeSource,
-    /fromBlob\(file, \{ fileInfo: \{ path: parserPath \} \}\)/,
-    "music-metadata uses bounded random-access Blob reads with a stable parser hint"
-  );
-  assert.match(
-    routeSource,
-    /limitLocalAudioMetadataTokenizer\(tokenizer\)/,
-    "token lengths are checked before music-metadata can allocate them"
-  );
-  assert.match(
-    routeSource,
-    /parseFromTokenizer\(limitedTokenizer, \{ observer: createLocalAudioMetadataObserver\(\) \}\)/,
-    "the random-access tokenizer retains trailing-tag discovery with observer early-stop guards"
-  );
-  assert.doesNotMatch(routeSource, /parseWebStream\(/, "non-seekable parsing cannot silently skip trailing APEv2 tags");
-  assert.doesNotMatch(routeSource, /file\.arrayBuffer\(\)/, "metadata parsing does not materialize a second full file copy");
-  const metadataGuardIndex = routeSource.indexOf("const metadataSizeRejection = localAudioMetadataSizeRejection");
-  const coverEncodingIndex = routeSource.indexOf("pictureDataToBase64(picture.data)");
-  const lyricExpansionIndex = routeSource.indexOf("stripLrcTimestamps(rawLyrics)");
-  assert.ok(
-    metadataGuardIndex >= 0
-      && metadataGuardIndex < coverEncodingIndex
-      && metadataGuardIndex < lyricExpansionIndex,
-    "embedded metadata budgets are checked before base64 and lyric expansion"
-  );
-  assert.match(
-    routeSource,
-    /Buffer\.from\(data\.buffer, data\.byteOffset, data\.byteLength\)\.toString\("base64"\)/,
-    "accepted cover encoding reuses the parser buffer instead of copying it"
-  );
-
   assert.equal(isLocalAudioFileTooLarge({ size: MAX_LOCAL_AUDIO_BYTES }), false);
   assert.equal(isLocalAudioFileTooLarge({ size: MAX_LOCAL_AUDIO_BYTES + 1 }), true);
   assert.equal(MAX_LOCAL_AUDIO_EMBEDDED_COVER_BYTES, 8 * 1024 * 1024);
@@ -835,21 +785,6 @@ async function assertLocalAudioUploadLimits() {
     "local_audio_metadata_too_large",
     "embedded-lyrics budget"
   );
-  const clientSource = readFileSync("components/editor/LocalAudioParser.tsx", "utf8");
-  const clientGuardIndex = clientSource.indexOf("isLocalAudioFileTooLarge(file)");
-  const beginImportIndex = clientSource.indexOf("await beginImport(preparation.signal)", clientGuardIndex);
-  const formDataIndex = clientSource.indexOf("new FormData()", clientGuardIndex);
-  const fetchIndex = clientSource.indexOf('fetch("/api/parse-local-audio"', clientGuardIndex);
-  assert.ok(clientGuardIndex >= 0, "the local-audio picker uses the shared size guard");
-  assert.ok(
-    clientGuardIndex < beginImportIndex && beginImportIndex < formDataIndex && formDataIndex < fetchIndex,
-    "the client rejects an oversized selection before import setup, FormData construction, and fetch"
-  );
-  const clientGuard = clientSource.slice(clientGuardIndex, beginImportIndex);
-  assert.match(clientGuard, /local_audio_too_large/);
-  assert.match(clientGuard, /setStatus\("error"\)/);
-  assert.match(clientGuard, /return;/, "the oversized client guard exits before fetch");
-
   console.log("local-audio upload byte-limit evidence", JSON.stringify({
     knownLengthPulledBytes: knownOversized.stats.pulledBytes,
     missingLengthPulledBytes: missingLength.stats.pulledBytes,

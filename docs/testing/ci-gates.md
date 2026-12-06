@@ -195,3 +195,10 @@ attempt 2，原 runtime ID 与摘要不变，原成功任务和步骤时间不�
 
 移除纯源码匹配的标题栏与历史 UI 测试入口。标题栏窗口操作、历史导入/恢复
 分别由 editor 的 titlebar 场景及 data 组负责；本地化完整性仍由统一语言用例
+
+### 精简源码匹配与过度防御断言
+
+单元测试回归行为、数据契约与核心安全边界，移除用 `readFileSync` 对 JSX、Tailwind 类名、注释文案、内部函数调用或历史版本遗留词进行字符串/正则镜像的脆性断言：
+
+- 删除纯源码匹配、历史遗留及元配置测试脚本：`test-v321-theme-tokens.ts`、`test-card-content-depth.ts`、`test-electron-static-analysis.cjs`、`test-editor-refactor.ts`。
+- 保留布局算法、示例数据、色彩空间、文档事务、导出就绪度、资源预算及 Electron 安全与存储行为测试，剥离附着其上的组件/脚本源码字符串检查；Electron 安全合约仅保留 `ipcMain.handle` 统一包装、权限拒绝与 CSP 等顶层不变量。

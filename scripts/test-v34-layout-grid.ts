@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { defaultState } from "../components/editor/editor-defaults";
 import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "../lib/background-grid";
 import { AUTO_HEIGHT_MIN, getCardSize, PRESET_CARD_SIZES } from "../lib/card-size";
@@ -426,79 +424,6 @@ for (const [locale, title] of Object.entries(expectedTextDesignTitles) as Array<
   assert.ok(messages[locale].fontSchemeDescription.trim(), `${locale} text-design description`);
   assert.ok(messages[locale].pureWhite.trim(), `${locale} white color label`);
 }
-
-// Source checks pin the UI wiring that pure normalization tests cannot observe.
-const stylePanelSource = readFileSync(resolve("components/editor/StylePanel.tsx"), "utf8");
-const fontSchemePanelSource = readFileSync(resolve("components/editor/font-scheme/FontSchemePanel.tsx"), "utf8");
-const colorControlsSource = readFileSync(resolve("components/editor/style-panel/ColorControls.tsx"), "utf8");
-const previewPaneSource = readFileSync(resolve("components/editor/PreviewPane.tsx"), "utf8");
-const lyricCardPreviewSource = readFileSync(resolve("components/preview/LyricCardPreview.tsx"), "utf8");
-const lyricCardSource = readFileSync(resolve("components/preview/LyricCard.tsx"), "utf8");
-const autoHeightSource = readFileSync(resolve("components/editor/hooks/useMeasuredAutoCanvasHeight.ts"), "utf8");
-const exportCoordinatorSource = readFileSync(resolve("components/editor/hooks/export-card-dom-coordinator.ts"), "utf8");
-const landscapeCardSource = readFileSync(resolve("components/preview/LandscapeLyricCard.tsx"), "utf8");
-const instrumentalBlockSource = readFileSync(resolve("components/preview/InstrumentalBlock.tsx"), "utf8");
-const fontPanelSource = stylePanelSource.slice(
-  stylePanelSource.indexOf("export function FontSchemeSettingsPanel"),
-  stylePanelSource.indexOf("export function LayoutSettingsPanel")
-);
-const visualPanelSource = stylePanelSource.slice(stylePanelSource.indexOf("export function VisualSettingsPanel"));
-assert.ok(fontPanelSource.includes("<ColorControls"), "text color is part of the text-design step");
-assert.ok(!stylePanelSource.includes("CustomFontPanel"), "the retired custom-font panel stays removed");
-assert.ok(!visualPanelSource.includes("<ColorControls"), "visual step no longer duplicates text color");
-assert.ok(!stylePanelSource.includes('option value="4:5"'), "portrait presets omit 4:5");
-assert.ok(!stylePanelSource.includes('option value="9:16"'), "portrait presets omit 9:16");
-assert.ok(!stylePanelSource.includes("const portraitRatio"), "portrait ratio is never masked only at render time");
-assert.ok(stylePanelSource.includes("<SegmentedControl<CardAlign>"), "alignment uses the keyboard-accessible segmented slider");
-assert.ok(stylePanelSource.includes("<SegmentedControl<CardRatio>"), "size mode uses a segmented slider");
-assert.ok(stylePanelSource.includes("<PrecisionSlider"), "layout range inputs use the shared polished slider");
-assert.ok(!stylePanelSource.includes('label={t("coverCrop")}'), "cover crop control is removed");
-assert.ok(fontSchemePanelSource.includes('data-testid="font-scheme-overview"'), "font schemes start in a dedicated overview");
-assert.ok(fontSchemePanelSource.includes('data-testid="edit-custom-font-scheme"'), "custom font editing has one overview entry point");
-assert.ok(!fontSchemePanelSource.includes('data-testid="choose-cjk-font"'), "the overview does not duplicate the CJK role selector");
-assert.ok(!fontSchemePanelSource.includes('data-testid="choose-latin-font"'), "the overview does not duplicate the Latin role selector");
-assert.ok(!fontSchemePanelSource.includes('className="settings-surface'), "the inline font editor does not nest another elevated settings surface");
-assert.ok(fontSchemePanelSource.includes('data-testid="font-scheme-draft-status"'), "the editor exposes applied-versus-draft status");
-assert.ok(colorControlsSource.includes('{ value: "white", label: t("pureWhite") }'), "white mode is exposed");
-assert.ok(!colorControlsSource.includes("TEXT_COLOR_PRESETS"), "legacy color presets are not exposed");
-assert.ok(!previewPaneSource.includes("fontSchemePreview ? { ...style, fontScheme: fontSchemePreview } : style"), "font drafts no longer render through the offstage real card");
-assert.ok(
-  previewPaneSource.includes('data-testid="preview-pane-view-transition"') &&
-    previewPaneSource.includes('key="lyric-card-preview-page"') &&
-    previewPaneSource.includes('key="font-scheme-preview"'),
-  "the real card and font specimen share one mutually exclusive preview track"
-);
-assert.ok(previewPaneSource.includes("lg:sticky lg:top-0 lg:z-20"), "the right preview pane stays pinned above scrolling controls");
-assert.ok(
-  previewPaneSource.includes('fontSchemePreview?.mode === "custom"') &&
-    previewPaneSource.includes("<FontSchemePreviewPanel"),
-  "the dedicated font sample card returns only while a custom scheme is being previewed"
-);
-assert.ok(lyricCardPreviewSource.includes("self-start"), "live preview panel follows its own content height");
-assert.ok(!lyricCardPreviewSource.includes("min-h-[520px]"), "live preview canvas no longer reserves empty vertical space");
-assert.ok(!lyricCardPreviewSource.includes("min-h-[calc(100vh-48px)]"), "live preview border no longer stretches to the viewport");
-assert.ok(!lyricCardSource.includes("cropScale={style.coverCropScale}"), "portrait rendering fixes crop scale");
-assert.ok(!landscapeCardSource.includes("cropScale={style.coverCropScale}"), "landscape rendering fixes crop scale");
-assert.ok(instrumentalBlockSource.includes("data-instrumental-song-info"), "instrumental metadata has a dedicated spaced layout");
-assert.ok(instrumentalBlockSource.includes("song.album?.trim()"), "instrumental album ignores blank metadata");
-assert.ok(instrumentalBlockSource.includes("data-instrumental-album"), "instrumental cards render album metadata when enabled");
-assert.ok(instrumentalBlockSource.includes("mt-6"), "instrumental title and artist use relaxed spacing");
-assert.ok(instrumentalBlockSource.includes('allowMultiLineTitle ? "multi-line-title" : "truncate"'), "instrumental titles honor the multi-line setting");
-assert.ok(lyricCardSource.includes("allowMultiLineTitle={style.allowMultiLineTitle}"), "instrumental rendering receives the multi-line title setting");
-assert.ok(instrumentalBlockSource.includes("infoBudget") && instrumentalBlockSource.includes("top: infoTop"), "instrumental metadata fits independently of the cover transition");
-assert.ok(lyricCardSource.includes('pt-8 pb-4'), "lyrics keep a smaller but non-zero bottom breathing room");
-assert.ok(
-  exportCoordinatorSource.includes("createMutationObserver") &&
-    exportCoordinatorSource.includes("characterData: true") &&
-    exportCoordinatorSource.includes("childList: true"),
-  "arbitrary content mutations trigger coordinated auto-height measurement"
-);
-assert.ok(autoHeightSource.includes("state.song.title"), "song title changes trigger auto-height measurement");
-assert.ok(
-  autoHeightSource.includes("state.lyricDocument.revision"),
-  "structured lyric revisions trigger auto-height measurement"
-);
-assert.ok(autoHeightSource.includes("Math.max(AUTO_HEIGHT_MIN, nextHeight)"), "auto-height uses the compact lower bound");
 
 assert.deepEqual(BACKGROUND_GRID_SIZE_BY_DENSITY, {
   sparse: 72,

@@ -3,8 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { PaletteBackground } from "../components/preview/PaletteBackground";
 import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import {
   colorDistanceOklab,
   createColorFieldMesh,
@@ -274,15 +272,6 @@ assert.notDeepEqual(
   movedSpatialRegion.anchors,
   "the adapter consumes upstream centroid, weight, spread, and preferred-color features"
 );
-
-const componentSource = readFileSync(resolve("components/preview/PaletteBackground.tsx"), "utf8");
-const portraitSource = readFileSync(resolve("components/preview/LyricCard.tsx"), "utf8");
-const landscapeSource = readFileSync(resolve("components/preview/LandscapeLyricCard.tsx"), "utf8");
-assert.doesNotMatch(componentSource, /radial-gradient/i, "the color field does not fall back to radial blobs");
-assert.doesNotMatch(componentSource, /<path\b/i, "the color field does not stack fixed SVG bands");
-assert.match(componentSource, /feGaussianBlur/, "the sampled continuous field receives one bounded soft fusion pass");
-assert.match(portraitSource, /width=\{size\.width\}/, "portrait cards provide actual field geometry");
-assert.match(landscapeSource, /width=\{size\.width\}/, "landscape cards provide actual field geometry");
 
 // All cover types use the same tone and contrast rules. The nearest example
 // to the reported cover is a neutral field with a small lavender region.

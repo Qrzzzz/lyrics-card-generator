@@ -1,5 +1,4 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
@@ -341,19 +340,6 @@ async function testStaleCrashTemporaryCleanup(root) {
   assert.deepEqual(await listTemporaryFiles(directory), []);
 }
 
-function testMainProcessIntegrationContracts() {
-  const mainSource = readFileSync(path.resolve("electron/main.js"), "utf8");
-  const prepareSource = readFileSync(path.resolve("scripts/prepare-electron-dist.mjs"), "utf8");
-  const serviceSource = readFileSync(path.resolve("electron/ai-service.js"), "utf8");
-  assert.match(mainSource, /createAIService\(/);
-  assert.match(mainSource, /aiService\.register\(handle\)/);
-  assert.match(serviceSource, /new AISettingsStore\(\{/);
-  assert.match(mainSource, /await aiService\.flush\(\)/);
-  assert.match(serviceSource, /credentialAction: nextApiKey \? "set" : "preserve"/);
-  assert.match(serviceSource, /aiSettingsStore\.save\(null, \{ credentialAction: "clear" \}\)/);
-  assert.match(prepareSource, /electron[\\/]ai-settings-store\.js/);
-}
-
 async function main() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "lyrics-card-ai-settings-"));
   try {
@@ -369,7 +355,6 @@ async function main() {
     await testRecoveryReadCannotOverwriteLaterSave(root);
     await testWindowsReplaceRetriesAndBoundary(root);
     await testStaleCrashTemporaryCleanup(root);
-    testMainProcessIntegrationContracts();
     console.log(JSON.stringify({ ok: true, aiSettingsStoreTests: 13 }, null, 2));
   } finally {
     await fs.rm(root, { recursive: true, force: true });

@@ -47,18 +47,6 @@ const fontContracts = [
 await assertLicensedFontDirectory(path.join(projectRoot, "public", "fonts"), "repository");
 await assertApplicationLicenseAssets(projectRoot, "repository");
 
-const prepareDesktopSource = await readFile(path.join(projectRoot, "scripts", "prepare-electron-dist.mjs"), "utf8");
-assert.match(
-  prepareDesktopSource,
-  /await cp\(publicDir, path\.join\(serverOutputDir, "public"\), \{ recursive: true \}\)/,
-  "desktop staging must copy the complete licensed public tree"
-);
-assert.doesNotMatch(
-  prepareDesktopSource,
-  /!\*\*\/\*\.txt/,
-  "desktop final-resource filters must not remove font license text"
-);
-
 console.log("Bundled font licenses and repository and desktop distribution contracts passed");
 
 async function assertLicensedFontDirectory(fontDirectory, label) {
