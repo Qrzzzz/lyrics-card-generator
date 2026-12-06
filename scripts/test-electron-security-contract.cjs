@@ -356,8 +356,8 @@ async function testPreferencesAvoidHistoryQueueUnlessLimitShrinks() {
   await save({}, preferences(1, 10, "light"));
   assert.deepEqual(calls, { queue: 0, trim: 0, writes: 1 }, "ordinary theme changes bypass the history mutation queue");
 
-  await save({}, preferences(2, 20, "dark"));
-  assert.deepEqual(calls, { queue: 0, trim: 0, writes: 2 }, "increasing the history limit bypasses the trim transaction");
+  await save({}, preferences(2, "unlimited", "dark"));
+  assert.deepEqual(calls, { queue: 0, trim: 0, writes: 2 }, "increasing the history limit to unlimited bypasses the trim transaction");
 
   await save({}, preferences(3, 5, "light"));
   assert.deepEqual(calls, { queue: 1, trim: 1, writes: 3 }, "only a real history-limit reduction enters the trim transaction");
