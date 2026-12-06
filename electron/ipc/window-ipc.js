@@ -14,7 +14,7 @@ function registerWindowIpc({
   emitWindowState,
   getWindowState,
   requestRendererClose,
-  appPreferencesService,
+  getAppPreferencesService,
   aiService,
   flushImportHistoryOperations,
   setAllowWindowClose,
@@ -76,7 +76,7 @@ function registerWindowIpc({
   handle("lyrics-card:window-close-confirm", async () => {
     if (!getMainWindow() || getMainWindow().isDestroyed()) return false;
     // Drain all main-process persistence before allowing the native close event through.
-    await appPreferencesService.flush();
+    await getAppPreferencesService().flush();
     await aiService.flush();
     await flushImportHistoryOperations();
     setAllowWindowClose(true);
