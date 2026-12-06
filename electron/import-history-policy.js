@@ -1,6 +1,5 @@
 const crypto = require("node:crypto");
 const defaultPath = require("node:path");
-const defaultPath = require("node:path");
 const {
   DEFAULT_IMPORT_HISTORY_LIMIT,
   IMPORT_HISTORY_LIMITS,

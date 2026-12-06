@@ -1,5 +1,4 @@
 const defaultPath = require("node:path");
-const defaultPath = require("node:path");
 const { MAX_DRAFT_BYTES, normalizeEditorDraft } = require("./editor-draft");
 const {
   IMPORT_HISTORY_SCHEMA_VERSION,
