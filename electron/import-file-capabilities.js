@@ -60,6 +60,9 @@ function createImportFileCapabilityRegistry({
       return consume("relocation", senderId, token, (entry) => entry.recordId === recordId);
     },
     prune,
+    clear() {
+      entries.clear();
+    },
     get activeCount() {
       return entries.size;
     }

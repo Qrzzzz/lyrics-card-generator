@@ -95,7 +95,7 @@ function registerImportHistoryIpc({
   });
   handle("lyrics-card:remote-history-preview", async (_event, json) => {
     try {
-      await importHistoryMutationQueue;
+      await waitForImportHistoryMutationQueue();
       return { ok: true, data: await importHistoryStore.previewRemoteHistory(json, await readImportHistoryLimit()) };
     } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
   });

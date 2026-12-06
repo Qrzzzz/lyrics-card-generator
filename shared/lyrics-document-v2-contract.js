@@ -1,6 +1,9 @@
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
+function isPlainObject(value) {
+  return isRecord(value) && Object.getPrototypeOf(value) === Object.prototype;
+}
 function isLyricLine(value) {
   return typeof value === "string" && !/[\r\n]/u.test(value);
 }
@@ -63,7 +66,7 @@ function isLyricDocumentV2(value) {
   return true;
 }
 function exactKeys(value, expected) {
-  if (!isRecord(value)) return false;
+  if (!isPlainObject(value)) return false;
   const keys = Reflect.ownKeys(value);
   return keys.length === expected.length && keys.every((key, index) => key === expected[index]);
 }
@@ -79,7 +82,7 @@ function blankFormattingTextFits(value) {
   return typeof value === "string" && value.length <= 120_000 && !/\S/u.test(value) && !value.includes("\r");
 }
 function isCanonicalLyricDocumentV2(input) {
-  if (!isLyricDocumentV2(input)) return false;
+  if (!isPlainObject(input) || !isLyricDocumentV2(input)) return false;
   const documentKeys = Reflect.ownKeys(input);
   const hasFormatting = documentKeys.includes("formatting");
   const validDocumentKeys = hasFormatting
@@ -96,7 +99,7 @@ function isCanonicalLyricDocumentV2(input) {
   )) return false;
   const ids = new Set([input.id]);
   for (const block of input.blocks) {
-    if (!isRecord(block)) return false;
+    if (!isPlainObject(block)) return false;
     const keys = Reflect.ownKeys(block);
     const hasBlockFormatting = keys.includes("formatting");
     const expectedBlockKeys = hasBlockFormatting ? ["id", "formatting", "units"] : ["id", "units"];
@@ -118,7 +121,7 @@ function isCanonicalLyricDocumentV2(input) {
     ) return false;
     ids.add(block.id);
     for (const unit of block.units) {
-      if (!isRecord(unit)) return false;
+      if (!isPlainObject(unit)) return false;
       const unitKeys = Reflect.ownKeys(unit);
       const hasTranslation = unitKeys.includes("translation");
       const expectedUnitKeys = hasTranslation ? ["id", "source", "translation"] : ["id", "source"];

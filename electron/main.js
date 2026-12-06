@@ -370,8 +370,7 @@ function createWindow(targetUrl = localAppUrl) {
   });
   mainWindow.on("closed", () => {
     singleInstanceOwnership.markWindowClosed(createdWindow);
-    importFileRegistrations.clear();
-    importHistoryRelocations.clear();
+    importFileCapabilities.clear();
     void importHistoryFileStreams.releaseSender(createdRendererId);
     if (mainWindow === createdWindow) mainWindow = null;
   });

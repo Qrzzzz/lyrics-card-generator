@@ -3,6 +3,8 @@ const { readFileSync } = require("node:fs");
 const { assertTrustedIpcEvent, isTrustedIpcEvent } = require("../electron/ipc-security");
 const { normalizeLoopbackHttpUrl, resolveLocalAppUrl } = require("../electron/local-app-url");
 const { createManualSaveIpcHandlers } = require("../electron/manual-save-ipc");
+const { createImportFileCapabilityRegistry } = require("../electron/import-file-capabilities");
+const { registerPreferencesIpc } = require("../electron/ipc/preferences-ipc");
 const { isAllowedLocalNavigation, parseAllowedExternalUrl } = require("../electron/url-policy");
 
 const localUrl = "http://127.0.0.1:43123";
@@ -67,7 +69,8 @@ assert.equal(isTrustedIpcEvent({}, trustedFixture().mainWindow, "not a URL"), fa
 // High-level Electron security boundary invariants that behavioral unit tests
 // cannot observe directly without booting the packaged main process.
 const mainSource = readFileSync("electron/main.js", "utf8");
-assert.equal((mainSource.match(/ipcMain\.handle\(/g) || []).length, 1, "every privileged IPC handler uses the trusted wrapper");
+const ipcRegistrationSource = readFileSync("electron/ipc/register-desktop-ipc.js", "utf8");
+assert.equal((ipcRegistrationSource.match(/ipcMain\.handle\(/g) || []).length, 1, "all domain IPC modules use one trusted registration wrapper");
 assert.match(mainSource, /setPermissionRequestHandler[\s\S]*?callback\(false\)/);
 assert.match(mainSource, /setPermissionCheckHandler\(\(\) => false\)/);
 
@@ -283,7 +286,89 @@ async function testLocalAppUrlSelection() {
   assert.equal(localServerStarts, 2, "development without an override starts the embedded server");
 }
 
-Promise.all([testManualSaveIpcEarlyRejection(), testLocalAppUrlSelection()])
+
+async function testImportFileCapabilityRegistry() {
+  let now = 0;
+  let tokenNumber = 0;
+  const registry = createImportFileCapabilityRegistry({
+    ttlMs: 100,
+    now: () => now,
+    createToken: () => `capability-${++tokenNumber}`
+  });
+  const file = { path: "C:/audio.mp3", fileName: "audio.mp3", size: 128, mtimeMs: 10 };
+  const registration = registry.registerFile({ senderId: 7, kind: "local-audio", file });
+  assert.ok(registration?.token);
+  assert.equal(registry.takeFile(8, registration.token, "local-audio"), null, "file capabilities are sender-bound");
+  assert.equal(registry.takeFile(7, registration.token, "manual-cover"), null, "file capabilities are kind-bound");
+  assert.deepEqual(registry.takeFile(7, registration.token, "local-audio"), file);
+  assert.equal(registry.takeFile(7, registration.token, "local-audio"), null, "file capabilities are single-use");
+
+  const relocation = registry.registerRelocation({ senderId: 7, recordId: "record-1", file });
+  assert.ok(relocation);
+  assert.equal(registry.takeRelocation(7, "record-2", relocation), null, "relocations are record-bound");
+  assert.deepEqual(registry.takeRelocation(7, "record-1", relocation), file);
+  assert.equal(registry.takeRelocation(7, "record-1", relocation), null, "relocation capabilities are single-use");
+
+  const expiring = registry.registerFile({ senderId: 7, kind: "local-audio", file });
+  now = 101;
+  assert.equal(registry.takeFile(7, expiring.token, "local-audio"), null, "expired capabilities are rejected");
+  assert.equal(registry.activeCount, 0);
+  registry.registerFile({ senderId: 7, kind: "local-audio", file });
+  registry.clear();
+  assert.equal(registry.activeCount, 0, "window teardown clears the unified capability registry");
+}
+
+async function testPreferencesAvoidHistoryQueueUnlessLimitShrinks() {
+  const handlers = new Map();
+  let current = { revision: 0, updatedAt: 0, userSettings: { importHistoryLimit: 10 } };
+  const calls = { queue: 0, trim: 0, writes: 0 };
+  const preferences = (revision, importHistoryLimit, theme = "dark") => ({
+    revision,
+    updatedAt: revision,
+    userSettings: { importHistoryLimit, theme }
+  });
+  registerPreferencesIpc({
+    handle: (channel, handler) => handlers.set(channel, handler),
+    app: { getPreferredSystemLanguages: () => ["en-US"] },
+    process: { platform: "linux" },
+    readAppPreferences: async () => current,
+    normalizeStoredPreferences: (value) => value,
+    normalizeImportHistoryLimit: (value) => value,
+    importHistoryStore: {
+      applyLimitTransaction: async (_limit, _confirmation, persist) => {
+        calls.trim += 1;
+        return persist();
+      }
+    },
+    trackImportHistoryMutation: async (operation) => {
+      calls.queue += 1;
+      return operation();
+    },
+    enqueueAppPreferencesWrite: async (value) => {
+      calls.writes += 1;
+      current = value;
+      return { revision: value.revision, updatedAt: value.updatedAt };
+    },
+    getSystemFontDirectoryService: () => ({ list: async () => [] })
+  });
+
+  const save = handlers.get("lyrics-card:app-preferences-save");
+  await save({}, preferences(1, 10, "light"));
+  assert.deepEqual(calls, { queue: 0, trim: 0, writes: 1 }, "ordinary theme changes bypass the history mutation queue");
+
+  await save({}, preferences(2, 20, "dark"));
+  assert.deepEqual(calls, { queue: 0, trim: 0, writes: 2 }, "increasing the history limit bypasses the trim transaction");
+
+  await save({}, preferences(3, 5, "light"));
+  assert.deepEqual(calls, { queue: 1, trim: 1, writes: 3 }, "only a real history-limit reduction enters the trim transaction");
+}
+
+Promise.all([
+  testManualSaveIpcEarlyRejection(),
+  testLocalAppUrlSelection(),
+  testImportFileCapabilityRegistry(),
+  testPreferencesAvoidHistoryQueueUnlessLimitShrinks()
+])
   .then(() => console.log("Electron security contract tests passed"))
   .catch((error) => {
     console.error(error);
