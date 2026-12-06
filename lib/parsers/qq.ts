@@ -8,6 +8,8 @@ import {
   splitTitleAndArtist
 } from "@/lib/parsers/shared";
 import { safeFetch } from "@/lib/safe-fetch";
+import { extractQQSongId } from "@/shared/song-url-identity";
+export { extractQQSongId };
 
 type QQEmbeddedSong = {
   songname?: string;
@@ -153,42 +155,6 @@ function parseQQJsonp(text: string): QQApiResponse {
   return JSON.parse(json) as QQApiResponse;
 }
 
-export function extractQQSongId(inputUrl: string) {
-  try {
-    const url = new URL(inputUrl);
-    const songId = url.searchParams.get("songid") || url.hash.match(/[?&]songid=([^&#]+)/i)?.[1];
-    if (songId) {
-      return { type: "songid", value: songId };
-    }
-
-    const songMid = url.searchParams.get("songmid") || url.hash.match(/[?&]songmid=([^&#]+)/i)?.[1];
-    if (songMid) {
-      return { type: "songmid", value: songMid };
-    }
-
-    const pathValue = url.pathname.match(/\/songDetail\/([^/?#]+)/i)?.[1];
-    if (pathValue) {
-      return { type: /^\d+$/.test(pathValue) ? "songid" : "songmid", value: pathValue };
-    }
-  } catch {
-    // Fall through to regex parsing.
-  }
-
-  const regexSongId = inputUrl.match(/[?&]songid=([^&#]+)/i)?.[1];
-  if (regexSongId) {
-    return { type: "songid", value: regexSongId };
-  }
-
-  const regexSongMid = inputUrl.match(/[?&]songmid=([^&#]+)/i)?.[1];
-  if (regexSongMid) {
-    return { type: "songmid", value: regexSongMid };
-  }
-
-  const pathValue = inputUrl.match(/\/songDetail\/([^/?#]+)/i)?.[1];
-  return pathValue
-    ? { type: /^\d+$/.test(pathValue) ? "songid" : "songmid", value: pathValue }
-    : null;
-}
 
 function extractEmbeddedSong(html: string): QQEmbeddedSong | null {
   const nextData = html.match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i)?.[1];

@@ -1,4 +1,6 @@
 import * as cheerio from "cheerio";
+import { extractSpotifyTrackId } from "@/shared/song-url-identity";
+export { extractSpotifyTrackId };
 import {
   buildSongInfo,
   extractMeta,
@@ -154,28 +156,12 @@ function extractSpotifyArtistFromDescription(description: string) {
   return "";
 }
 
-export function extractSpotifyTrackId(inputUrl: string) {
-  try {
-    const url = new URL(inputUrl);
-    const parts = url.pathname.split("/").filter(Boolean);
-    const trackIndex = parts.findIndex((part) => part.toLowerCase() === "track");
-    const id = trackIndex >= 0 ? parts[trackIndex + 1] : "";
-
-    return isSpotifyTrackId(id) ? id : "";
-  } catch {
-    const id = inputUrl.match(/\/track\/([A-Za-z0-9]{22})(?:[/?#]|$)/)?.[1] || "";
-    return isSpotifyTrackId(id) ? id : "";
-  }
-}
 
 function toSpotifyTrackUrl(inputUrl: string) {
   const id = extractSpotifyTrackId(inputUrl);
   return id ? `https://open.spotify.com/track/${id}` : "";
 }
 
-function isSpotifyTrackId(value: string) {
-  return /^[A-Za-z0-9]{22}$/.test(value);
-}
 
 export function resolveSpotifyMetadata(rawTitle: string, html = "") {
   // Structured HTML evidence outranks title-derived artist text. A suffix is

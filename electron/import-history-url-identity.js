@@ -1,3 +1,4 @@
+const { extractAppleTrackId, extractNeteaseSongId, extractQQSongId, extractSpotifyTrackSegment } = require("../shared/song-url-identity");
 const {
   APPLE_MANUAL_IDENTITY_HOSTS,
   MANUAL_SAVE_STRING_LIMITS,
@@ -102,9 +103,10 @@ function manualUrlIdentity(value, normalizedUrl) {
     if (
       identityParameters.length === 1 &&
       identityParameters[0].canonical &&
-      /^\d{1,32}$/.test(identityParameters[0].value)
+      /^\d{1,32}$/.test(identityParameters[0].value) &&
+      extractNeteaseSongId(value) === identityParameters[0].value
     ) {
-      const id = identityParameters[0].value;
+      const id = extractNeteaseSongId(value);
       return {
         state: "unique",
         key: `netease:${id}`,
@@ -120,21 +122,25 @@ function manualUrlIdentity(value, normalizedUrl) {
     const albumMatch = originalPath.match(/^\/[a-z]{2}\/album\/[^/]+\/\d+\/?$/iu);
     if (albumMatch) {
       if (trackParameters.length > 1) return ambiguousIdentity;
+      const parsedTrack = extractAppleTrackId(value);
       if (
         trackParameters.length === 1 &&
         trackParameters[0].canonical &&
-        /^\d{1,32}$/.test(trackParameters[0].value)
+        /^\d{1,32}$/.test(trackParameters[0].value) &&
+        parsedTrack?.id === trackParameters[0].value
       ) {
-        const id = trackParameters[0].value;
+        const id = parsedTrack.id;
         return { state: "unique", key: `apple:${id}`, parameters: [["i", id]], pathname: "" };
       }
       return absentIdentity;
     }
     const songMatch = originalPath.match(/^\/[a-z]{2}\/song\/[^/]+\/(\d{1,32})\/?$/iu);
     if (songMatch) {
-      return trackParameters.length === 0
-        ? { state: "unique", key: `apple:${songMatch[1]}`, parameters: [], pathname: "" }
-        : ambiguousIdentity;
+      if (trackParameters.length !== 0) return ambiguousIdentity;
+      const parsedTrack = extractAppleTrackId(value);
+      return parsedTrack?.id === songMatch[1]
+        ? { state: "unique", key: `apple:${parsedTrack.id}`, parameters: [], pathname: "" }
+        : absentIdentity;
     }
   }
 
@@ -142,10 +148,12 @@ function manualUrlIdentity(value, normalizedUrl) {
     const identityParameters = parameters(["songid", "songmid"]);
     const pathCandidate = hashPath || originalPath;
     const pathMatch = pathCandidate.match(/^\/(?:n\/ryqq\/)?songDetail\/([A-Za-z0-9]{1,64})\/?$/iu);
+    const parsedSong = extractQQSongId(value);
     if (pathMatch) {
       if (identityParameters.length !== 0) return ambiguousIdentity;
-      const id = pathMatch[1];
-      const kind = /^\d+$/u.test(id) ? "songid" : "songmid";
+      if (!parsedSong || parsedSong.value !== pathMatch[1]) return absentIdentity;
+      const id = parsedSong.value;
+      const kind = parsedSong.type;
       return {
         state: "unique",
         key: `qq:${kind}:${id}`,
@@ -160,7 +168,8 @@ function manualUrlIdentity(value, normalizedUrl) {
     if (permitsQueryIdentity && identityParameters.length === 1 && identityParameters[0].canonical) {
       const { name, value: id } = identityParameters[0];
       const valid = name === "songid" ? /^\d{1,32}$/u.test(id) : /^[A-Za-z0-9]{1,64}$/u.test(id);
-      if (valid) {
+      const expectedType = name === "songid" ? "songid" : "songmid";
+      if (valid && parsedSong?.type === expectedType && parsedSong.value === id) {
         return {
           state: "unique",
           key: `qq:${name}:${id}`,
@@ -173,8 +182,11 @@ function manualUrlIdentity(value, normalizedUrl) {
   }
 
   if (SPOTIFY_MANUAL_IDENTITY_HOSTS.has(host)) {
-    const track = originalPath.match(/^\/track\/([A-Za-z0-9]{1,64})\/?$/u)?.[1];
-    if (track) return { state: "unique", key: `spotify:${track}`, parameters: [], pathname: "" };
+    const trackMatch = originalPath.match(/^\/track\/([A-Za-z0-9]{1,64})\/?$/u);
+    const track = extractSpotifyTrackSegment(value);
+    if (trackMatch && track === trackMatch[1]) {
+      return { state: "unique", key: `spotify:${track}`, parameters: [], pathname: "" };
+    }
   }
 
   return absentIdentity;

@@ -1,3 +1,5 @@
+import { extractNeteaseSongId } from "@/shared/song-url-identity";
+export { extractNeteaseSongId };
 import {
   buildSongInfo,
   extractMeta,
@@ -41,28 +43,6 @@ export async function parseNetease(finalUrl: string, originalUrl: string, signal
   return parseNeteaseOg(finalUrl, originalUrl, signal);
 }
 
-export function extractNeteaseSongId(inputUrl: string) {
-  const normalized = inputUrl.replace(/\/#\/song\?/i, "/song?");
-
-  try {
-    const url = new URL(normalized);
-    const directId = url.searchParams.get("id");
-    if (directId && /^\d+$/.test(directId)) {
-      return directId;
-    }
-
-    if (url.hash) {
-      const hashId = url.hash.match(/[?&]id=(\d+)/);
-      if (hashId?.[1]) {
-        return hashId[1];
-      }
-    }
-  } catch {
-    // Fall through to regex parsing.
-  }
-
-  return normalized.match(/[?&]id=(\d+)/)?.[1] || "";
-}
 
 async function parseNeteaseApi(songId: string, finalUrl: string, originalUrl: string, signal?: AbortSignal) {
   const data = await fetchJson<NeteaseApiResponse>(
