@@ -1,12 +1,13 @@
 import * as cheerio from "cheerio";
 import { extractSpotifyTrackId } from "@/shared/song-url-identity";
-export { extractSpotifyTrackId };
 import {
   buildSongInfo,
   extractMeta,
   fetchHtml,
   fetchJson
 } from "@/lib/parsers/shared";
+
+export { extractSpotifyTrackId };
 
 type SpotifyOEmbedResponse = {
   title?: string;

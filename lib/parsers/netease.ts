@@ -1,5 +1,4 @@
 import { extractNeteaseSongId } from "@/shared/song-url-identity";
-export { extractNeteaseSongId };
 import {
   buildSongInfo,
   extractMeta,
@@ -8,6 +7,8 @@ import {
   songInfoFromMeta,
   splitTitleAndArtist
 } from "@/lib/parsers/shared";
+
+export { extractNeteaseSongId };
 
 type NeteaseApiSong = {
   name?: string;
