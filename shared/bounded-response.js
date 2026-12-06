@@ -1,6 +1,6 @@
 class ResponseBodyLimitExceededError extends Error {
   constructor(limitBytes) {
-    super(\`Response body exceeded the \${limitBytes}-byte limit.\`);
+    super("Response body exceeded the " + limitBytes + "-byte limit.");
     this.name = "ResponseBodyLimitExceededError";
     this.limitBytes = limitBytes;
     this.code = "response_too_large";

@@ -38,11 +38,11 @@ function getProviderErrorMessage(body, status, apiKey = "") {
             : typeof data.message === "string"
               ? data.message
               : "";
-      if (message.trim()) return sanitizeProviderDiagnostic(\`AI 接口请求失败：\${message.trim()}\`, apiKey);
+      if (message.trim()) return sanitizeProviderDiagnostic("AI 接口请求失败：" + message.trim(), apiKey);
     }
   }
-  if (body.kind === "text") return sanitizeProviderDiagnostic(\`AI 接口请求失败：\${body.text}\`, apiKey);
-  return \`AI 接口请求失败（HTTP \${status}）。\`;
+  if (body.kind === "text") return sanitizeProviderDiagnostic("AI 接口请求失败：" + body.text, apiKey);
+  return "AI 接口请求失败（HTTP " + status + "）。";
 }
 
 async function readProviderError(response, signal, apiKey = "") {
@@ -82,7 +82,7 @@ async function testProviderConnection({
       method: "POST",
       redirect: "error",
       headers: {
-        authorization: \`Bearer \${String(apiKey).trim()}\`,
+        authorization: "Bearer " + String(apiKey).trim(),
         "content-type": "application/json"
       },
       body: JSON.stringify(buildConnectionTestRequestBody(model)),

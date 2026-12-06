@@ -15,7 +15,7 @@ function getChatCompletionsUrl(baseUrl) {
   const normalizedPathname = parsed.pathname.replace(/\/+$/, "");
   parsed.pathname = normalizedPathname.endsWith("/chat/completions")
     ? normalizedPathname
-    : \`\${normalizedPathname}/chat/completions\`;
+    : normalizedPathname + "/chat/completions";
   return parsed.toString();
 }
 
