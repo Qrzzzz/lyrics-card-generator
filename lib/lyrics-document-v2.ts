@@ -1,4 +1,5 @@
 import { isSeparatorLine, isSeparatorUnit } from "@/lib/lyric-separator";
+import { isLyricDocumentV2 as validateSharedLyricDocumentV2, serializeLyricDocumentTrack as serializeSharedLyricDocumentTrack } from "@/shared/lyrics-document-v2-contract";
 
 export interface LyricDocumentV2 {
   schemaVersion: 2;
@@ -165,28 +166,7 @@ export function reconcileLyricDocumentV2(
 }
 
 export function isLyricDocumentV2(value: unknown): value is LyricDocumentV2 {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<LyricDocumentV2>;
-  if (!(candidate.schemaVersion === 2 &&
-    typeof candidate.id === "string" &&
-    candidate.id.length > 0 &&
-    Number.isSafeInteger(candidate.revision) &&
-    (candidate.revision ?? -1) >= 0 &&
-    Array.isArray(candidate.blocks) &&
-    candidate.blocks.every(isLyricBlock) &&
-    (candidate.formatting === undefined || isDocumentFormatting(candidate.formatting)))) {
-    return false;
-  }
-  const ids = new Set<string>([candidate.id]);
-  for (const block of candidate.blocks) {
-    if (ids.has(block.id)) return false;
-    ids.add(block.id);
-    for (const unit of block.units) {
-      if (ids.has(unit.id)) return false;
-      ids.add(unit.id);
-    }
-  }
-  return true;
+  return validateSharedLyricDocumentV2(value);
 }
 
 export function migrateLyricDocumentV2(
@@ -530,23 +510,7 @@ function tokenizeLines(text: string) {
 }
 
 function serializeTrack(document: LyricDocumentV2, track: "source" | "translation") {
-  const prefix = track === "source"
-    ? document.formatting?.sourcePrefix ?? ""
-    : document.formatting?.translationPrefix ?? "";
-  let value = prefix;
-  for (const block of document.blocks) {
-    const formatting = canonicalBlockFormatting(block);
-    const present = track === "source" ? formatting.sourcePresent : formatting.translationPresent;
-    if (!present) continue;
-    const lines = track === "source"
-      ? block.units.flatMap((unit) => unit.source)
-      : block.units.flatMap((unit) => unit.translation ?? []);
-    value += lines.join("\n");
-    value += track === "source"
-      ? formatting.sourceSeparatorAfter
-      : formatting.translationSeparatorAfter;
-  }
-  return value;
+  return serializeSharedLyricDocumentTrack(document, track);
 }
 
 function trackGapBeforeLines(document: LyricDocumentV2, track: "source" | "translation") {
@@ -689,53 +653,6 @@ function bump(document: LyricDocumentV2, blocks: LyricBlock[]): LyricDocumentV2 
         };
       })
   };
-}
-
-function isLyricBlock(value: unknown): value is LyricBlock {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<LyricBlock>;
-  return typeof candidate.id === "string" &&
-    candidate.id.length > 0 &&
-    Array.isArray(candidate.units) &&
-    candidate.units.length > 0 &&
-    candidate.units.every(isLyricUnit) &&
-    (candidate.formatting === undefined || isBlockFormatting(candidate.formatting));
-}
-
-function isLyricUnit(value: unknown): value is LyricUnit {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<LyricUnit>;
-  return typeof candidate.id === "string" &&
-    candidate.id.length > 0 &&
-    Array.isArray(candidate.source) &&
-    candidate.source.every(isLyricLine) &&
-    (candidate.translation === undefined || (
-      Array.isArray(candidate.translation) && candidate.translation.every(isLyricLine)
-    ));
-}
-
-function isDocumentFormatting(value: unknown): value is LyricDocumentFormatting {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<LyricDocumentFormatting>;
-  return isBlankFormattingText(candidate.sourcePrefix) && isBlankFormattingText(candidate.translationPrefix);
-}
-
-function isBlockFormatting(value: unknown): value is LyricBlockFormatting {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Partial<LyricBlockFormatting>;
-  return typeof candidate.sourcePresent === "boolean" &&
-    typeof candidate.translationPresent === "boolean" &&
-    isBlankFormattingText(candidate.sourceSeparatorAfter) &&
-    isBlankFormattingText(candidate.translationSeparatorAfter);
-}
-
-function isLyricLine(value: unknown): value is string {
-  return typeof value === "string" && !/[\r\n]/u.test(value);
-}
-
-function isBlankFormattingText(value: unknown): value is string {
-  // Match isBlank's Unicode whitespace semantics after newline normalization.
-  return typeof value === "string" && !/\S/u.test(value) && !value.includes("\r");
 }
 
 function createLyricId(prefix: string) {
