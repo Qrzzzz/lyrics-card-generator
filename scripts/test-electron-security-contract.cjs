@@ -335,7 +335,14 @@ async function testHistoryRecoveryCopy() {
     assert.deepEqual(JSON.parse(await nodeFsPromises.readFile(target, "utf8")), document);
     assert.deepEqual(events.map(({ event }) => event), ["backup-serialize", "backup-write"]);
     assert.equal(events[0].bytes, Buffer.byteLength(JSON.stringify(document), "utf8"));
-    assert.deepEqual(await nodeFsPromises.readdir(directory), ["history.json"], "temporary recovery files are removed");
+    const defaultObserverTarget = nodePath.join(directory, "history-default-observer.json");
+    await writeHistoryRecoveryCopy(nodeFsPromises, defaultObserverTarget, document);
+    assert.deepEqual(JSON.parse(await nodeFsPromises.readFile(defaultObserverTarget, "utf8")), document);
+    assert.deepEqual(
+      (await nodeFsPromises.readdir(directory)).sort(),
+      ["history-default-observer.json", "history.json"],
+      "temporary recovery files are removed"
+    );
   } finally {
     await nodeFsPromises.rm(directory, { recursive: true, force: true });
   }
