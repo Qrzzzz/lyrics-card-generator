@@ -6,7 +6,6 @@ const {
   IMPORT_HISTORY_LIMITS,
   IMPORT_HISTORY_SCHEMA_VERSION,
   SONG_SOURCES,
-  boundedString,
   hostnameForUrl,
   isRemoteHistoryRecord,
   normalizeAbsolutePath,
