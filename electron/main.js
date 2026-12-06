@@ -8,7 +8,6 @@ const { createAppUpdater } = require("./app-updater");
 const { resolveUpdateReleaseUrl } = require("./update-release-url");
 const updateCopy = require("./update-copy.json");
 const { spawn } = require("node:child_process");
-const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const http = require("node:http");
 const path = require("node:path");
