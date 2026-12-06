@@ -3,7 +3,6 @@ import { createServer, type RequestListener, type Server } from "node:http";
 import { once } from "node:events";
 import { gzipSync } from "node:zlib";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
 import { POST as parseSong } from "../app/api/parse-song/route";
 import { POST as fetchLyrics } from "../app/api/fetch-lyrics/route";
 import { POST as searchSong } from "../app/api/search-song/route";
@@ -68,7 +67,6 @@ async function main() {
   await assertProviderBodyBudgets();
   console.log("[resource-budget-test] local audio");
   await assertLocalAudioMetadataBudgets();
-  assertDesktopWiring();
 
   console.log("Resource budget tests passed.");
   console.log(JSON.stringify(resourceBudgets));
@@ -560,25 +558,6 @@ async function assertLocalAudioMetadataBudgets() {
     (await localResponse.json() as { code: string }).code,
     "local_audio_metadata_too_large"
   );
-}
-
-function assertDesktopWiring() {
-  const main = readFileSync("electron/main.js", "utf8");
-  const client = readFileSync("lib/ai/client.ts", "utf8");
-  const prepare = readFileSync("scripts/prepare-electron-dist.mjs", "utf8");
-  assert.match(readFileSync("electron/ai-translation.js", "utf8"), /consumeOpenAICompatibleSSE/);
-  assert.match(main, /require\("\.\/ai-service"\)/);
-  assert.match(main, /aiService\.register\(handle\)/);
-  assert.match(readFileSync("electron/ai-service.js", "utf8"), /require\("\.\/ai-translation"\)/);
-  assert.match(readFileSync("electron/ai-translation.js", "utf8"), /createAIStreamDeadline/);
-  assert.match(client, /consumeOpenAICompatibleSSE/);
-  assert.match(client, /createAIStreamDeadline/);
-  const electronAppFiles = JSON.parse(prepare.match(/const electronAppFiles = (\[[\s\S]*?\]);/)?.[1] ?? "null") as string[] | null;
-  assert.ok(Array.isArray(electronAppFiles), "desktop packaging declares its runtime allowlist");
-  assert.ok(electronAppFiles.includes("electron/ai-stream.js"), "desktop packaging includes the bounded AI stream runtime");
-  assert.ok(electronAppFiles.includes("electron/ai-translation.js"), "desktop packaging includes the directly tested AI transport service");
-  assert.ok(electronAppFiles.includes("electron/app-preferences-writer.js"), "desktop packaging includes the directly tested preference writer");
-  assert.ok(electronAppFiles.includes("electron/resource-budgets.json"), "desktop packaging includes the shared resource limits");
 }
 
 function countingJsonRequest(

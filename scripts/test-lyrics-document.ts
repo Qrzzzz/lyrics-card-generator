@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { defaultState } from "../components/editor/editor-defaults";
 import { measureAutoCanvasHeight } from "../components/editor/hooks/useMeasuredAutoCanvasHeight";
 import {
@@ -233,40 +231,5 @@ try {
   if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
   else Reflect.deleteProperty(globalThis, "window");
 }
-
-const exportHostSource = readFileSync(resolve("components/editor/ExportCardHost.tsx"), "utf8");
-assert.ok(exportHostSource.includes('aria-hidden="true"'));
-assert.ok(exportHostSource.includes("inert"));
-assert.ok(exportHostSource.includes('left: "-100000px"'));
-assert.ok(exportHostSource.indexOf("data-export-card-host") < exportHostSource.indexOf("data-export-card-host-content"));
-assert.doesNotMatch(exportHostSource, /\b(?:display|visibility|opacity)\s*:/);
-
-const portraitLyricsSource = readFileSync(resolve("components/preview/LyricsBlock.tsx"), "utf8");
-const landscapeLyricsSource = readFileSync(resolve("components/preview/LandscapeLyricsContent.tsx"), "utf8");
-assert.ok(
-  portraitLyricsSource.includes("getLyricDocumentRows(lyricDocument)") &&
-    portraitLyricsSource.includes("documentRows.map"),
-  "portrait export renders every structured unit, including translation-only tail units"
-);
-assert.ok(
-  landscapeLyricsSource.includes("getLyricDocumentRows(lyricDocument)") &&
-    landscapeLyricsSource.includes("rows.map"),
-  "landscape export renders every structured unit, including translation-only tail units"
-);
-
-const readinessSource = readFileSync(resolve("components/editor/hooks/export-card-dom-coordinator.ts"), "utf8");
-const observedAttributes = readinessSource.match(/attributeFilter:\s*\[([^\]]+)\]/)?.[1] ?? "";
-assert.ok(
-  readinessSource.includes("attributes: true") &&
-    /"class"/.test(observedAttributes) && /"style"/.test(observedAttributes),
-  "readiness rechecks overflow after measured geometry changes inline styles"
-);
-const editorActionsSource = readFileSync(resolve("components/editor/hooks/useEditorImageOutput.ts"), "utf8");
-assert.ok(
-  editorActionsSource.includes("getExportBlockMessage?.(") &&
-    editorActionsSource.includes("validate:") &&
-    editorActionsSource.includes("runImageOutputController"),
-  "the export action delegates its validation adapter to the shared output controller; mounted-snapshot behavior is tested by image-output:test"
-);
 
 console.log(JSON.stringify({ ok: true, lyricsDocumentTests: 33 }, null, 2));

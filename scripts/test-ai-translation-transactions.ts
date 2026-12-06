@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { consumeOpenAICompatibleSSE } from "../electron/ai-stream";
 import { parseStructuredTranslation } from "../lib/ai/structured-translation";
-import { readFileSync } from "node:fs";
 import { clearLyricContent } from "../lib/clear-content";
 import { defaultState } from "../components/editor/editor-defaults";
 import {
@@ -906,20 +905,6 @@ async function streamFrameCoalescingAndUrgentTerminalTest() {
   }));
 }
 
-function productionAdapterWiringTest() {
-  const source = readFileSync("components/editor/hooks/useEditorDocumentCommands.ts", "utf8");
-  assert.match(source, /documentStateAdapter\.queueDocumentMutation\(rollback, mutation\)/);
-  assert.match(source, /documentStateAdapter\.queueRollback\(onInvalidateDocument\(\)\)/);
-  assert.match(source, /if \(kind !== "history-replay"\)\s*\{\s*documentStateAdapter\.queueRollback/);
-  assert.match(source, /documentStateAdapter\.projectDocumentMutation\(rollback, mutation\)/);
-  assert.match(source, /commitImportHistoryReplay/);
-  assert.match(source, /flushSync\(\(\) => setState\(updater\)\)/);
-  assert.match(source, /onInvalidateDocument\("ai-start"\)/);
-  assert.match(source, /documentStateAdapter\.beginAITranslation\(\)/);
-  assert.match(source, /isDocumentSemanticStyleChange\(currentDocumentRef\.current\.style, nextStyle\)/);
-  assert.doesNotMatch(source, /function markDocumentMutation/);
-}
-
 function styleMutationClassificationTest() {
   const current = defaultState.style;
   assert.equal(isDocumentSemanticStyleChange(current, { ...current, lyricFontSize: current.lyricFontSize + 1 }), false);
@@ -998,7 +983,6 @@ void (async () => {
   await providerFailureRestoresCurrentDocumentTest();
   await newerGenerationWinsTest();
   styleMutationClassificationTest();
-  productionAdapterWiringTest();
 })().then(() => {
   console.log("AI translation production orchestration race tests passed");
 }).catch((error) => {

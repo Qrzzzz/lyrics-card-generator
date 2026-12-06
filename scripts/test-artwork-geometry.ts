@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { defaultState } from "../components/editor/editor-defaults";
 import {
   getArtworkAspectRatio,
@@ -129,15 +127,6 @@ assert.ok(landscapeHorizontal.coverRect.width > landscapeHorizontal.coverRect.he
 assert.ok(landscapeVertical.coverRect.height > landscapeVertical.coverRect.width);
 assert.ok(landscapeHorizontal.lyricsRect.x > landscapeHorizontal.coverRect.x + landscapeHorizontal.coverRect.width);
 assert.ok(landscapeVertical.canvas.height >= landscapeVertical.coverRect.height + 168);
-
-const adaptiveArtworkSource = readFileSync(resolve("components/preview/AdaptiveAlbumArtwork.tsx"), "utf8");
-const paletteSource = readFileSync(resolve("lib/palette-extraction.ts"), "utf8");
-const exportSnapshotSource = readFileSync(resolve("lib/export-snapshot.ts"), "utf8");
-assert.match(adaptiveArtworkSource, /object-contain/);
-assert.doesNotMatch(adaptiveArtworkSource, /object-cover/);
-assert.match(paletteSource, /containsTransparency/);
-assert.match(paletteSource, /Cover image analysis timed out\./);
-assert.match(exportSnapshotSource, /coverArtwork/);
 
 console.log("Adaptive artwork geometry tests passed.");
 

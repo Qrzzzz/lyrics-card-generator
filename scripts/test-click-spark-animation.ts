@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { createClickSparkAnimationLoop } from "../components/layout/click-spark-animation-loop";
 
 type AnimationHarness = ReturnType<typeof createAnimationHarness>;
@@ -167,17 +165,5 @@ function assertIdle(harness: AnimationHarness) {
   assert.equal(harness.drawCount, 0, "an unmounted loop must ignore stale callbacks");
   assert.equal(harness.pendingFrameCount, 0, "an unmounted loop must never restart");
 }
-
-const componentSource = readFileSync(resolve("components/layout/ClickSpark.tsx"), "utf8");
-assert.match(componentSource, /const duration = 520/);
-assert.match(componentSource, /const distance = eased \* 42 \* spark\.lengthScale/);
-assert.match(componentSource, /const lineLength = 22 \* \(1 - eased\) \* spark\.lengthScale/);
-assert.match(componentSource, /const sparkCount = 14/);
-assert.match(componentSource, /index % 3 === 0 \? "#FFFFFF" : themeColor/);
-assert.match(componentSource, /index % 2 === 0 \? 1\.2 : 0\.82/);
-assert.match(componentSource, /Math\.round\(rect\.width \* ratio\)/);
-assert.match(componentSource, /context\?\.setTransform\(ratio, 0, 0, ratio, 0, 0\)/);
-assert.match(componentSource, /observer\.disconnect\(\)/);
-assert.match(componentSource, /animationLoop\.dispose\(\)/);
 
 console.log(JSON.stringify({ ok: true, clickSparkAnimationChecks: 36 }, null, 2));

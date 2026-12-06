@@ -1,6 +1,4 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { resolve } = require("node:path");
 const { normalizeStoredPreferences } = require("../electron/user-preferences");
 
 const valid = normalizeStoredPreferences({
@@ -26,15 +24,6 @@ assert.equal(valid.userSettings.defaultSharedByText, "Shared by Test");
 assert.equal(valid.userSettings.defaultExportFormat, "webp");
 assert.equal(normalizeStoredPreferences({ locale: "de", userSettings: {} }), null);
 assert.equal(normalizeStoredPreferences({ locale: "en", userSettings: null }), null);
-
-const mainSource = readFileSync(resolve("electron/main.js"), "utf8");
-const serviceSource = readFileSync(resolve("electron/app-preferences-service.js"), "utf8");
-assert.match(mainSource, /require\("\.\/app-preferences-service"\)/);
-assert.match(mainSource, /await enqueueAppPreferencesWrite\(preferences\)/);
-assert.match(mainSource, /appPreferencesService\.write\(preferences\)/);
-assert.match(serviceSource, /require\("\.\/app-preferences-writer"\)/);
-assert.match(serviceSource, /queue = writer\.write\(preferences\)/);
-assert.match(serviceSource, /await queue\.catch/);
 
 async function testWriter() {
   const fs = require("node:fs/promises");

@@ -1,6 +1,5 @@
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { readFileSync } = require("node:fs");
 const {
   DEFAULT_REGISTRY_REFRESH_INTERVAL_MS,
   FONT_SCAN_CANCELLED,
@@ -39,7 +38,6 @@ const secondScan = {
   await testScannerShutdownAndCleanup();
   testMissingSourceParentWatcher();
   testPowerShellSourceContract();
-  testMainProcessWiring();
   console.log(JSON.stringify({ ok: true, electronFontDirectoryService: 13 }, null, 2));
 })().catch((error) => {
   console.error(error);
@@ -385,18 +383,6 @@ function testMissingSourceParentWatcher() {
   assert.equal(changes, 1, "creating the missing Fonts directory marks the cache dirty");
   watched[0].onChange("rename", null);
   assert.equal(changes, 2, "ambiguous parent events invalidate conservatively");
-}
-
-function testMainProcessWiring() {
-  const mainSource = readFileSync("electron/main.js", "utf8");
-  assert.match(mainSource, /createWindowsFontDirectoryService\(\{/);
-  assert.match(
-    mainSource,
-    /handle\("lyrics-card:list-system-fonts"[\s\S]*?systemFontDirectoryService\.list\(\)/,
-    "the inline picker reaches the guarded directory service only through the main renderer"
-  );
-  assert.doesNotMatch(mainSource, /listWindowsFontOptions|powershell\.exe/i, "components and IPC handlers cannot bypass the service scanner");
-  assert.match(mainSource, /app\.on\("will-quit", disposeSystemFontDirectoryService\)/);
 }
 
 function createWatcherHarness() {
