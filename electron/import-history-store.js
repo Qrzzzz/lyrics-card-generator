@@ -10,11 +10,11 @@ const {
   emptyHistoryDocument,
   normalizeFileSource,
   normalizeImportHistoryDocument,
-  normalizeImportHistoryRecord
+  normalizeImportHistoryRecord,
+  normalizeManualSaveWriteRecord
 } = require("./import-history-normalization");
 const {
   normalizeManualSnapshot,
-  normalizeManualSaveWriteRecord,
   normalizeManualSaveDisplay,
   parseManualSaveEnvelope,
   jsonLikeTreeFitsWithinByteLimit,

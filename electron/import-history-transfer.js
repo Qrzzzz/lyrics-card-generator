@@ -4,6 +4,7 @@ const {
   MAX_HISTORY_TRANSFER_RECORDS,
   MAX_MANUAL_SAVE_JSON_DEPTH,
   historyError,
+  isObject,
   isRemoteHistoryRecord
 } = require("./import-history-primitives");
 const { jsonLikeTreeFitsWithinByteLimit } = require("./import-history-manual-save");

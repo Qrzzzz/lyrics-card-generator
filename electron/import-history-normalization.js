@@ -1,3 +1,4 @@
+const defaultPath = require("node:path");
 const { MAX_DRAFT_BYTES, normalizeEditorDraft } = require("./editor-draft");
 const {
   IMPORT_HISTORY_SCHEMA_VERSION,
@@ -6,11 +7,14 @@ const {
   MAX_RECORD_BYTES,
   HISTORY_KINDS,
   boundedString,
+  extractHttpUrl,
   isObject,
   isRemoteHistoryRecord,
+  normalizeAbsolutePath,
   normalizeDisplay,
   normalizeHttpUrl,
-  normalizeId
+  normalizeId,
+  normalizeTimestamp
 } = require("./import-history-primitives");
 const {
   normalizeManualSnapshot,
