@@ -16,6 +16,8 @@ const { createWindowsFontDirectoryService } = require("./font-directory-service"
 const { normalizeStoredPreferences } = require("./user-preferences");
 const { createAppPreferencesService } = require("./app-preferences-service");
 const { assertTrustedIpcEvent } = require("./ipc-security");
+const { createImportFileCapabilityRegistry } = require("./import-file-capabilities");
+const { registerDesktopIpc: registerDesktopIpcHandlers } = require("./ipc/register-desktop-ipc");
 const {
   ImportHistoryFileStreamRegistry,
   ImportHistoryStore,
@@ -52,7 +54,6 @@ const APP_TRUST_PROXY_ENV = "LYRICS_CARD_TRUST_PROXY";
 const APP_ID = "com.lyriccard.generator";
 const START_TIMEOUT_MS = 45000;
 const WINDOW_BACKGROUND_COLOR = "#20242D";
-const IMPORT_FILE_REGISTRATION_TTL_MS = 30 * 60 * 1000;
 const startupTrace = createStartupTrace();
 startupTrace.mark("module-loaded");
 
@@ -75,8 +76,7 @@ let importHistoryMutationQueue = Promise.resolve();
 let allowWindowClose = false;
 let desktopUpdater = null;
 // Renderer-supplied paths become sender-bound, expiring, one-use capabilities before later mutations.
-const importFileRegistrations = new Map();
-const importHistoryRelocations = new Map();
+const importFileCapabilities = createImportFileCapabilityRegistry({ ttlMs: 30 * 60 * 1000 });
 const importHistoryOperations = new Set();
 let importHistoryFileStreams = null;
 let importHistoryStore = null;
@@ -712,383 +712,59 @@ if (singleInstanceOwnership.hasLock) {
 }
 
 function registerDesktopIpc() {
-  const registerHandle = (channel, assertEvent, handler) => ipcMain.handle(channel, (event, ...args) => {
-    assertEvent(event);
-    return handler(event, ...args);
+  registerDesktopIpcHandlers({
+    ipcMain,
+    assertTrustedIpcEvent,
+    getMainWindow: () => mainWindow,
+    getLocalAppUrl: () => localAppUrl,
+    desktopUpdater,
+    applyWindowMaterial,
+    getWindowMaximized: () => windowMaximized,
+    setWindowMaximized: (value) => { windowMaximized = value; },
+    getNormalWindowBounds: () => normalWindowBounds,
+    setNormalWindowBounds: (value) => { normalWindowBounds = value; },
+    setWindowRestoring: (value) => { windowRestoring = value; },
+    screen,
+    windowMinimumSize,
+    fitWindowBounds,
+    emitWindowState,
+    getWindowState,
+    requestRendererClose,
+    appPreferencesService,
+    aiService,
+    flushImportHistoryOperations,
+    setAllowWindowClose: (value) => { allowWindowClose = value; },
+    dialog,
+    normalizeNativeDialogInput,
+    app,
+    process,
+    readAppPreferences,
+    normalizeStoredPreferences,
+    normalizeImportHistoryLimit,
+    importHistoryStore,
+    trackImportHistoryMutation,
+    enqueueAppPreferencesWrite,
+    getSystemFontDirectoryService: () => systemFontDirectoryService,
+    shell,
+    parseAllowedExternalUrl,
+    createClipboardImageWriter,
+    nativeImage,
+    clipboard,
+    getImageDownloadMonitor: () => imageDownloadMonitor,
+    createSupportAddressCopier,
+    fs,
+    path,
+    importFileCapabilities,
+    validateImportFileDescriptor,
+    readValidatedImportFile,
+    getImportHistoryFileStreams: () => importHistoryFileStreams,
+    getEditorDraftAssets: () => editorDraftAssets,
+    createImportHistoryReplayPayload,
+    waitForImportHistoryMutationQueue: () => importHistoryMutationQueue,
+    readImportHistoryLimit,
+    importHistoryErrorCode,
+    createManualSaveIpcHandlers
   });
-  // Main-window channels share one top-frame, current-window, same-origin trust boundary.
-  const handle = (channel, handler) => registerHandle(
-    channel,
-    (event) => assertTrustedIpcEvent(event, mainWindow, localAppUrl),
-    handler
-  );
-  handle("lyrics-card:update-state", () => desktopUpdater.getState());
-  handle("lyrics-card:update-check", () => desktopUpdater.check());
-  handle("lyrics-card:update-download", () => desktopUpdater.download());
-  handle("lyrics-card:update-cancel", () => desktopUpdater.cancel());
-  handle("lyrics-card:update-install", () => desktopUpdater.requestInstall());
-  handle("lyrics-card:window-close-failed", () => desktopUpdater.closeFailed());
-  handle("lyrics-card:set-window-material", (_event, theme) => applyWindowMaterial(theme));
-  handle("lyrics-card:window-minimize", () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return false;
-    mainWindow.minimize();
-    return true;
-  });
-  handle("lyrics-card:window-toggle-maximize", () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return { maximized: false };
-    const isCurrentlyMaximized = windowMaximized || mainWindow.isMaximized();
-
-    if (isCurrentlyMaximized) {
-      const restoreBounds = normalWindowBounds;
-      windowRestoring = true;
-      windowMaximized = false;
-      mainWindow.restore();
-      mainWindow.unmaximize();
-      if (restoreBounds) {
-        const workArea = screen.getDisplayMatching(restoreBounds).workArea;
-        const minimum = windowMinimumSize(workArea);
-        mainWindow.setMinimumSize(minimum.minWidth, minimum.minHeight);
-        mainWindow.setBounds(fitWindowBounds(restoreBounds, workArea), true);
-      }
-      mainWindow.focus();
-      setTimeout(() => {
-        windowRestoring = false;
-        if (!mainWindow || mainWindow.isDestroyed()) return;
-        if (!mainWindow.isMaximized() && !mainWindow.isMinimized() && !mainWindow.isFullScreen()) {
-          normalWindowBounds = mainWindow.getBounds();
-        }
-        emitWindowState();
-      }, 0);
-      emitWindowState();
-      return getWindowState();
-    } else {
-      normalWindowBounds = mainWindow.getBounds();
-      windowMaximized = true;
-      mainWindow.maximize();
-      emitWindowState();
-      return getWindowState();
-    }
-  });
-  handle("lyrics-card:window-close", () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return false;
-    requestRendererClose();
-    return true;
-  });
-  handle("lyrics-card:window-close-confirm", async () => {
-    if (!mainWindow || mainWindow.isDestroyed()) return false;
-    // Drain all main-process persistence before allowing the native close event through.
-    await appPreferencesService.flush();
-    await aiService.flush();
-    await flushImportHistoryOperations();
-    allowWindowClose = true;
-    try {
-      if (desktopUpdater.installAfterFlush()) return true;
-    } catch {
-      allowWindowClose = false;
-      return false;
-    }
-    mainWindow.close();
-    return true;
-  });
-  handle("lyrics-card:window-state", () => {
-    return getWindowState();
-  });
-
-  handle("lyrics-card:native-confirm", async (
-    _event,
-    type,
-    title,
-    message,
-    detail,
-    confirmLabel,
-    cancelLabel
-  ) => {
-    const input = normalizeNativeDialogInput({
-      type,
-      title,
-      message,
-      detail,
-      primaryLabel: confirmLabel,
-      cancelLabel
-    });
-    if (!input || !mainWindow || mainWindow.isDestroyed()) return false;
-    const result = await dialog.showMessageBox(mainWindow, {
-      type: input.type,
-      title: input.title,
-      message: input.message,
-      detail: input.detail,
-      buttons: [input.primaryLabel, input.cancelLabel],
-      defaultId: 1,
-      cancelId: 1,
-      noLink: true
-    });
-    return result.response === 0;
-  });
-  handle("lyrics-card:native-alert", async (_event, type, title, message, detail, closeLabel) => {
-    const input = normalizeNativeDialogInput({
-      type,
-      title,
-      message,
-      detail,
-      primaryLabel: closeLabel
-    });
-    if (!input || !mainWindow || mainWindow.isDestroyed()) return false;
-    await dialog.showMessageBox(mainWindow, {
-      type: input.type,
-      title: input.title,
-      message: input.message,
-      detail: input.detail,
-      buttons: [input.primaryLabel],
-      defaultId: 0,
-      cancelId: 0,
-      noLink: true
-    });
-    return true;
-  });
-
-  handle("lyrics-card:preferred-system-languages", () => app.getPreferredSystemLanguages());
-  handle("lyrics-card:app-preferences-load", () => readAppPreferences());
-  handle("lyrics-card:app-preferences-save", (_event, input, options) => trackImportHistoryMutation(async () => {
-    const preferences = normalizeStoredPreferences(input);
-    if (!preferences) return false;
-    const limit = normalizeImportHistoryLimit(preferences.userSettings?.importHistoryLimit);
-    // Limit trimming and preference persistence share the history queue and rollback contract.
-    await importHistoryStore.applyLimitTransaction(
-      limit,
-      options?.importHistoryTrimConfirmation,
-      async () => {
-        const persisted = await enqueueAppPreferencesWrite(preferences);
-        if (
-          persisted?.revision !== preferences.revision ||
-          persisted?.updatedAt !== preferences.updatedAt
-        ) {
-          /** @type {NodeJS.ErrnoException} */
-          const error = new Error("stale_app_preferences");
-          error.code = "stale_app_preferences";
-          throw error;
-        }
-        return persisted;
-      }
-    );
-    return true;
-  }));
-
-  handle("lyrics-card:list-system-fonts", async () => {
-    if (process.platform !== "win32") {
-      return [];
-    }
-
-    return systemFontDirectoryService.list();
-  });
-
-  handle("lyrics-card:open-external", async (_event, targetUrl) => {
-    const parsed = parseAllowedExternalUrl(targetUrl);
-    if (!parsed) return false;
-    await shell.openExternal(parsed.toString());
-    return true;
-  });
-
-  handle("lyrics-card:clipboard-write-image", createClipboardImageWriter(nativeImage, clipboard));
-  handle("lyrics-card:image-download-prepare", (_event, id, fileName, url) => imageDownloadMonitor?.prepare(id, fileName, url) ?? false);
-  handle("lyrics-card:copy-support-address", createSupportAddressCopier(clipboard));
-
-  handle("lyrics-card:import-file-register", async (event, input) => {
-    const kind = input?.kind === "local-audio" || input?.kind === "manual-cover" ? input.kind : "";
-    const filePath = typeof input?.path === "string" ? input.path : "";
-    if (!kind || !filePath || !path.isAbsolute(filePath)) return null;
-    try {
-      // Renderer metadata is only a consistency hint; main re-stats and validates the native file itself.
-      const stat = await fs.stat(filePath);
-      const validated = validateImportFileDescriptor(kind, filePath, stat);
-      if (!validated.ok) return null;
-      const rendererSize = Number(input?.size);
-      if (Number.isSafeInteger(rendererSize) && rendererSize >= 0 && rendererSize !== validated.size) return null;
-      pruneImportFileRegistrations();
-      const token = crypto.randomUUID();
-      // Bind the capability to its sender so another renderer cannot claim the registered path.
-      importFileRegistrations.set(token, {
-        kind,
-        senderId: event.sender.id,
-        expiresAt: Date.now() + IMPORT_FILE_REGISTRATION_TTL_MS,
-        path: validated.path,
-        fileName: path.basename(validated.path),
-        size: validated.size,
-        mtimeMs: validated.mtimeMs
-      });
-      return { token };
-    } catch {
-      return null;
-    }
-  });
-
-  handle("lyrics-card:import-history-list", async (_event, input) => {
-    return importHistoryStore.list({
-      offset: input?.offset,
-      limit: input?.limit,
-      query: input?.query,
-      source: input?.source
-    });
-  });
-
-  handle("lyrics-card:import-history-stats", () => importHistoryStore.stats());
-
-  handle("lyrics-card:draft-begin", (_event, recordId) => trackImportHistoryMutation(async () => {
-    try {
-      if (await readImportHistoryLimit() === "none") return { ok: false, code: "autosave_disabled" };
-      return { ok: true, data: await importHistoryStore.beginEditorDraft(recordId) };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
-  handle("lyrics-card:draft-write", (_event, recordId, token, revision, envelope) => trackImportHistoryMutation(async () => {
-    try {
-      if (await readImportHistoryLimit() === "none") return { ok: false, code: "autosave_disabled" };
-      return { ok: true, record: await importHistoryStore.saveEditorDraft(recordId, token, revision, envelope) };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
-  handle("lyrics-card:draft-load-active", async () => {
-    try {
-      const record = await importHistoryStore.getActiveEditorDraft();
-      return { ok: true, data: record ? await editorDraftAssets.hydrate(record.id, record.editorDraft) : null };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  });
-  handle("lyrics-card:draft-activate", (_event, recordId) => trackImportHistoryMutation(
-    () => importHistoryStore.activateEditorDraft(recordId)
-  ));
-  handle("lyrics-card:draft-cover", (_event, dataUrl) => trackImportHistoryMutation(async () => {
-    try { return { ok: true, data: await importHistoryStore.saveEditorDraftCover(dataUrl) }; }
-    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
-
-  handle("lyrics-card:remote-history-lyrics", (_event, recordId, snapshot) => trackImportHistoryMutation(async () => {
-    try { return { ok: true, record: await importHistoryStore.updateRemoteLyrics(recordId, snapshot) }; }
-    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
-  handle("lyrics-card:remote-history-copy", async (_event, recordId) => {
-    try {
-      await importHistoryMutationQueue;
-      const { json, count, skipped } = await importHistoryStore.exportRemoteHistory(recordId);
-      clipboard.writeText(json);
-      return { ok: true, data: { count, skipped } };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  });
-  handle("lyrics-card:remote-history-preview", async (_event, json) => {
-    try {
-      await importHistoryMutationQueue;
-      return { ok: true, data: await importHistoryStore.previewRemoteHistory(json, await readImportHistoryLimit()) };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  });
-  handle("lyrics-card:remote-history-import", (_event, json, expectedVersion) => trackImportHistoryMutation(async () => {
-    try { return { ok: true, data: await importHistoryStore.importRemoteHistory(json, expectedVersion, await readImportHistoryLimit()) }; }
-    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
-
-  handle("lyrics-card:import-history-record", (event, input) => trackImportHistoryMutation(async () => {
-    try {
-      let candidate = input;
-      if (input?.kind === "local-audio" || input?.kind === "manual-cover") {
-        // Consuming the capability once prevents replaying a previously approved native path.
-        const file = takeImportFileRegistration(event.sender.id, input?.fileToken, input.kind);
-        if (!file) return { ok: false, code: "file_reference_expired" };
-        candidate = { ...input, file };
-      }
-      const limit = await readImportHistoryLimit();
-      const record = await importHistoryStore.upsert(candidate, limit);
-      return { ok: true, record };
-    } catch (error) {
-      console.error("[import-history] unable to save record", error instanceof Error ? error.message : "unknown error");
-      return { ok: false, code: importHistoryErrorCode(error) };
-    }
-  }));
-
-  const manualSaveHandlers = createManualSaveIpcHandlers({
-    trackMutation: trackImportHistoryMutation,
-    readLimit: readImportHistoryLimit,
-    store: importHistoryStore,
-    errorCode: importHistoryErrorCode
-  });
-  handle("lyrics-card:manual-save-create", manualSaveHandlers.create);
-  handle("lyrics-card:manual-save-update", manualSaveHandlers.update);
-
-  handle("lyrics-card:import-history-remove", (_event, recordId) => trackImportHistoryMutation(
-    () => importHistoryStore.remove(recordId)
-  ));
-
-  handle("lyrics-card:import-history-clear", () => trackImportHistoryMutation(
-    () => importHistoryStore.clear()
-  ));
-
-  handle("lyrics-card:import-history-replay", async (event, recordId) => {
-    const record = await importHistoryStore.get(recordId);
-    if (!record) return { ok: false, code: "not_found" };
-    return createImportHistoryReplayPayload(record, undefined, event.sender.id);
-  });
-
-  handle("lyrics-card:import-history-file-read", (event, streamToken) => (
-    importHistoryFileStreams.read(event.sender.id, streamToken)
-  ));
-
-  handle("lyrics-card:import-history-file-release", (event, streamToken) => (
-    importHistoryFileStreams.release(event.sender.id, streamToken)
-  ));
-
-  handle("lyrics-card:import-history-relocate", async (event, recordId) => {
-    const record = await importHistoryStore.get(recordId);
-    if (!record || (record.kind !== "local-audio" && record.kind !== "manual-cover")) {
-      return { ok: false, code: "not_found" };
-    }
-    const result = await dialog.showOpenDialog(mainWindow, {
-      properties: ["openFile"],
-      filters: record.kind === "local-audio"
-        ? [{ name: "Audio", extensions: ["mp3", "flac", "m4a"] }]
-        : [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp", "gif"] }]
-    });
-    if (result.canceled || !result.filePaths[0]) return { ok: false, code: "cancelled" };
-    const filePath = result.filePaths[0];
-    const prepared = record.kind === "local-audio"
-      ? { path: filePath }
-      : await readValidatedImportFile(record.kind, filePath);
-    if (prepared.ok === false) return { ...prepared, canRelocate: true };
-
-    const replay = await createImportHistoryReplayPayload(record, prepared, event.sender.id);
-    if (!replay.ok) return replay;
-
-    pruneImportHistoryRelocations();
-    const relocationToken = crypto.randomUUID();
-    // Keep relocation provisional until the renderer successfully parses and commits the document.
-    importHistoryRelocations.set(relocationToken, {
-      senderId: event.sender.id,
-      recordId: record.id,
-      expiresAt: Date.now() + IMPORT_FILE_REGISTRATION_TTL_MS,
-      file: {
-        path: path.resolve(filePath),
-        fileName: path.basename(filePath),
-        size: replay.file.size,
-        mtimeMs: replay.file.mtimeMs
-      }
-    });
-    return { ...replay, relocationToken };
-  });
-
-  handle("lyrics-card:import-history-replay-commit", (event, recordId, relocationToken) => trackImportHistoryMutation(async () => {
-    try {
-      // Only this post-renderer-commit step may persist a replacement path and refresh recency.
-      const file = relocationToken === undefined
-        ? undefined
-        : takeImportHistoryRelocation(event.sender.id, recordId, relocationToken);
-      if (relocationToken !== undefined && !file) {
-        return { ok: false, code: "file_reference_expired" };
-      }
-      const committed = await importHistoryStore.commitReplay(recordId, {
-          limit: await readImportHistoryLimit(),
-          file
-        });
-      return committed ? { ok: true } : { ok: false, code: "not_found" };
-    } catch (error) {
-      console.error("[import-history] unable to commit replay", error instanceof Error ? error.message : "unknown error");
-      return { ok: false, code: importHistoryErrorCode(error) };
-    }
-  }));
-
-  aiService.register(handle);
 }
 
 function trackImportHistoryMutation(operation) {
@@ -1132,45 +808,6 @@ function importHistoryErrorCode(error) {
   return IMPORT_HISTORY_DOMAIN_ERROR_CODES.has(error?.code)
     ? error.code
     : "history_write_failed";
-}
-
-function pruneImportFileRegistrations() {
-  const now = Date.now();
-  for (const [token, registration] of importFileRegistrations) {
-    if (registration.expiresAt <= now) importFileRegistrations.delete(token);
-  }
-}
-
-function pruneImportHistoryRelocations() {
-  const now = Date.now();
-  for (const [token, relocation] of importHistoryRelocations) {
-    if (relocation.expiresAt <= now) importHistoryRelocations.delete(token);
-  }
-}
-
-function takeImportFileRegistration(senderId, token, kind) {
-  pruneImportFileRegistrations();
-  if (typeof token !== "string") return null;
-  const registration = importFileRegistrations.get(token);
-  if (!registration || registration.senderId !== senderId || registration.kind !== kind) return null;
-  // Delete before returning so even a later mutation failure cannot reuse the capability.
-  importFileRegistrations.delete(token);
-  return {
-    path: registration.path,
-    fileName: registration.fileName,
-    size: registration.size,
-    mtimeMs: registration.mtimeMs
-  };
-}
-
-function takeImportHistoryRelocation(senderId, recordId, token) {
-  pruneImportHistoryRelocations();
-  if (typeof token !== "string" || typeof recordId !== "string") return null;
-  const relocation = importHistoryRelocations.get(token);
-  if (!relocation || relocation.senderId !== senderId || relocation.recordId !== recordId) return null;
-  // Relocation tokens are bound to both sender and record and are consumed exactly once.
-  importHistoryRelocations.delete(token);
-  return relocation.file;
 }
 
 async function readImportHistoryLimit() {
