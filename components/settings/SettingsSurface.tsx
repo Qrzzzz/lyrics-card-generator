@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, type Transition } from "framer-motion";
-import { Loader2, RotateCcw, Settings } from "lucide-react";
+import { Loader2, RotateCcw, Search, Settings } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import type { ToastNotifier } from "@/components/feedback/AppToast";
@@ -215,8 +215,18 @@ export function SettingsSurface({
               {saveStatus.label}
             </span>
           ) : null}
-          <button type="button" className="app-button control-focus rounded px-3 py-2 text-sm" aria-label={`${productivityCopy[locale].commands} Ctrl+K`}
-            onClick={() => window.dispatchEvent(new Event("lyrics-card:open-commands"))}>Ctrl+K</button>
+          <button
+            type="button"
+            data-testid="settings-command-button"
+            className="app-button control-focus inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold"
+            aria-label={productivityCopy[locale].commands}
+            aria-keyshortcuts="Control+K Meta+K"
+            title={`${productivityCopy[locale].commands} · Ctrl+K`}
+            onClick={() => window.dispatchEvent(new Event("lyrics-card:open-commands"))}
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <span>{productivityCopy[locale].search}</span>
+          </button>
           <SurfaceCloseButton
             buttonRef={closeButtonRef}
             onClick={workspace.closeWorkspace}

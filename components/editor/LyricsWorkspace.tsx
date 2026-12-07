@@ -498,8 +498,6 @@ export function LyricsWorkspace({
           themeColor={themeColor}
           t={t}
           open={sideBySide ? !sidebarCollapsed : mobileSidebarOpen}
-          onSearch={() => { viewport.captureAnchor(); setPaletteOpen(true); }}
-          searchLabel={nav.search}
           reviewCount={analysis.issues.length + (analysis.lineDifference ? 1 : 0) + (lineStatus.isOverLimit ? 1 : 0)}
           reviewPanel={<LyricsReviewPanel copy={copy} lineStatus={lineStatus} analysis={analysis} translationEnabled={showTranslation} onLocate={locateIssue} />}
           mobileDrawer={!sideBySide}
