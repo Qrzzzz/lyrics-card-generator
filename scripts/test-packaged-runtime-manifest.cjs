@@ -26,7 +26,7 @@ for (const relativePath of stagedElectronFiles) {
   assert.ok(asarPaths.has(asarPath), `ASAR is missing ${asarPath}`);
   const stagedBytes = fs.readFileSync(path.join(stagedElectronRoot, relativePath));
   const sourceBytes = fs.readFileSync(path.join(projectRoot, "electron", relativePath));
-  const packagedBytes = asar.extractFile(packagedAsarPath, asarPath);
+  const packagedBytes = asar.extractFile(packagedAsarPath, toAsarEntryPath(asarPath));
   assert.deepEqual(stagedBytes, sourceBytes, `${relativePath} changed while preparing the desktop app`);
   assert.deepEqual(packagedBytes, sourceBytes, `${relativePath} differs inside app.asar`);
 }
@@ -43,7 +43,7 @@ while (pendingAsarModules.length > 0) {
   if (modulePath.endsWith(".json")) {
     continue;
   }
-  const sourceText = asar.extractFile(packagedAsarPath, modulePath).toString("utf8");
+  const sourceText = asar.extractFile(packagedAsarPath, toAsarEntryPath(modulePath)).toString("utf8");
   for (const match of sourceText.matchAll(/require\(\s*["'](\.[^"']+)["']\s*\)/g)) {
     const resolved = resolveAsarRelativeModule(modulePath, match[1], asarPaths);
     assert.ok(resolved, `ASAR is missing module "${match[1]}" required by ${modulePath}`);
@@ -53,7 +53,7 @@ while (pendingAsarModules.length > 0) {
   }
 }
 
-const packagedPreloadSource = asar.extractFile(packagedAsarPath, "electron/preload.js").toString("utf8");
+const packagedPreloadSource = asar.extractFile(packagedAsarPath, toAsarEntryPath("electron/preload.js")).toString("utf8");
 assert.doesNotMatch(
   packagedPreloadSource,
   /require\(["']\.\//,
@@ -166,4 +166,8 @@ function resolveAsarRelativeModule(fromAsarPath, specifier, knownAsarPaths) {
     }
   }
   return null;
+}
+
+function toAsarEntryPath(posixPath) {
+  return posixPath.split("/").join(path.sep);
 }
