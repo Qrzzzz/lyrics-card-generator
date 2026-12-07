@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.10.6.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.10.7.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.6.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.7.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.10.6 · Notes de version
+### v6.10.7 · Notes de version
 
-**2026-12-05**
+**2026-12-07**
 
-Unification du nettoyage des horodatages LRC pour LRCLIB, NetEase et l’audio local, en préservant les marqueurs entre crochets tels que `[Chorus]` et `[Verse 1]` ainsi que les horodatages en ligne du format LRC étendu. Correction des conflits d’identifiants de filtre SVG entre l’aperçu en direct et l’hôte d’exportation hors écran. Chargement à la demande des catalogues multilingues, réduisant le bundle initial de la page d’accueil d’environ 152 Ko (-49 Ko en First Load JS), avec mise à jour des dépendances et de l’infrastructure de tests.
+Correction de la compatibilité des requêtes et réponses des passerelles IA grâce au partage de la couche de transport et au ciblage des champs DeepSeek. Extraction des contrats partagés de documents et d’identification d’URL, consolidation des gestionnaires IPC Electron, de la persistance de l’historique et des capacités de fichiers, avec vérification complète de la fermeture ASAR.
 
-[简体中文](../releases/v6.10.6.zh-CN.md) · [繁體中文](../releases/v6.10.6.zh-TW.md) · [English](../releases/v6.10.6.en.md) · [Français](../releases/v6.10.6.fr.md) · [日本語](../releases/v6.10.6.ja.md) · [Español](../releases/v6.10.6.es.md)
+[简体中文](../releases/v6.10.7.zh-CN.md) · [繁體中文](../releases/v6.10.7.zh-TW.md) · [English](../releases/v6.10.7.en.md) · [Français](../releases/v6.10.7.fr.md) · [日本語](../releases/v6.10.7.ja.md) · [Español](../releases/v6.10.7.es.md)
 
 <a id="fonctionnalités-principales"></a>
 

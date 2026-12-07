@@ -19,7 +19,7 @@
 <p>
   <strong>导航</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下载最新版</a> ·
-  <a href="./docs/releases/v6.10.6.zh-CN.md">发布说明</a> ·
+  <a href="./docs/releases/v6.10.7.zh-CN.md">发布说明</a> ·
   <a href="./docs/desktop.md">桌面维护文档</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="./docs/development.zh-CN.md">本地开发</a> ·
@@ -73,19 +73,19 @@
 
 
 
-* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.6.exe`
+* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.7.exe`
 
 从 v6.2.2 起只提供 Windows x64 Setup 安装包。
 
 > 当前版本未进行代码签名。Windows 可能显示 SmartScreen 提示，这是未签名个人应用常见现象。
 
-### v6.10.6 · 发布说明
+### v6.10.7 · 发布说明
 
-**2026-12-05**
+**2026-12-07**
 
-统一 LRC 歌词时间戳清洗逻辑，完整保留 `[Chorus]`、`[Verse 1]`、`[合]` 等方括号歌词标记并兼容增强 LRC 行内时间戳。修复色场背景 SVG 滤镜 ID 在预览与离屏导出并存时的冲突。六语言文案改为按需动态加载，首页首屏脚本体积减少约 152 KB（First Load JS 降低 49 kB），并同步更新依赖与桌面测试架构。
+修复 AI 网关请求与响应兼容性，统一共享请求/响应传输层并限定 DeepSeek 字段作用域。抽取共享歌词文档契约与跨平台歌曲链接识别逻辑，并拆分整合 Electron IPC 处理器、导入历史持久化与文件能力模块，同步完善桌面端 ASAR 打包清单与依赖闭包校验。
 
-[简体中文](./docs/releases/v6.10.6.zh-CN.md) · [繁體中文](./docs/releases/v6.10.6.zh-TW.md) · [English](./docs/releases/v6.10.6.en.md) · [Français](./docs/releases/v6.10.6.fr.md) · [日本語](./docs/releases/v6.10.6.ja.md) · [Español](./docs/releases/v6.10.6.es.md)
+[简体中文](./docs/releases/v6.10.7.zh-CN.md) · [繁體中文](./docs/releases/v6.10.7.zh-TW.md) · [English](./docs/releases/v6.10.7.en.md) · [Français](./docs/releases/v6.10.7.fr.md) · [日本語](./docs/releases/v6.10.7.ja.md) · [Español](./docs/releases/v6.10.7.es.md)
 
 <a id="主要功能"></a>
 
