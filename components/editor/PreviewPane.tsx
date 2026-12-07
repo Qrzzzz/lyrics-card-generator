@@ -14,6 +14,24 @@ import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
 import { motionDurations, motionEasings, reducedMotionTransition } from "@/lib/motion/tokens";
 import type { CardStyle, CoverArtworkAnalysis, FontScheme, Locale, SongInfo } from "@/lib/types";
 
+export const DESKTOP_PREVIEW_MEDIA_QUERY = "(min-width: 1024px)";
+
+export function useDesktopPreviewViewport() {
+  const [isDesktopPreview, setIsDesktopPreview] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(DESKTOP_PREVIEW_MEDIA_QUERY);
+    const updateDesktopPreview = () => setIsDesktopPreview(mediaQuery.matches);
+
+    updateDesktopPreview();
+    mediaQuery.addEventListener("change", updateDesktopPreview);
+
+    return () => mediaQuery.removeEventListener("change", updateDesktopPreview);
+  }, []);
+
+  return isDesktopPreview;
+}
+
 type PreviewPaneProps = {
   isPreviewVisible: boolean;
   onPreviewVisibleChange: (updater: (visible: boolean) => boolean) => void;
@@ -46,23 +64,13 @@ export function PreviewPane({
   t
 }: PreviewPaneProps) {
   const reduceMotion = useAppReducedMotion();
-  const [isDesktopPreview, setIsDesktopPreview] = useState(false);
+  const isDesktopPreview = useDesktopPreviewViewport();
   // Desktop forces the preview open without overwriting the user's mobile collapse preference.
   const previewExpanded = isPreviewVisible || isDesktopPreview;
   const customFontPreview = fontSchemePreview?.mode === "custom" ? fontSchemePreview : null;
   const previewPageTransition = reduceMotion
     ? reducedMotionTransition
     : { duration: motionDurations.slow, ease: motionEasings.emphasized };
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 1024px)");
-    const updateDesktopPreview = () => setIsDesktopPreview(mediaQuery.matches);
-
-    updateDesktopPreview();
-    mediaQuery.addEventListener("change", updateDesktopPreview);
-
-    return () => mediaQuery.removeEventListener("change", updateDesktopPreview);
-  }, []);
 
   return (
     <MotionPanel

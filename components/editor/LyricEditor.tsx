@@ -36,7 +36,7 @@ import { useEditorPreferences } from "@/components/editor/hooks/useEditorPrefere
 import { useEditorAutosave } from "@/components/editor/hooks/useEditorAutosave";
 import { AppMotionProvider } from "@/components/motion/AppMotionProvider";
 import { MotionPanel } from "@/components/motion/MotionPanel";
-import { PreviewPane } from "@/components/editor/PreviewPane";
+import { PreviewPane, useDesktopPreviewViewport } from "@/components/editor/PreviewPane";
 import { ExportCardHost } from "@/components/editor/ExportCardHost";
 import { AutoWidthMeasurementHost } from "@/components/editor/AutoWidthMeasurementHost";
 import { LandscapeLayoutMeasurementHost } from "@/components/editor/LandscapeLayoutMeasurementHost";
@@ -607,6 +607,8 @@ export function LyricEditor() {
   const activePresentation = activeSettingsStep?.presentation ?? "preview-workbench";
   const isLyricsWorkspace = activePresentation === "lyrics-workspace";
   const showVisiblePreview = activePresentation === "preview-workbench";
+  const isDesktopPreview = useDesktopPreviewViewport();
+  const isPreviewCommandAvailable = showVisiblePreview && isEditorSurfaceActive;
 
   const { resolvedThemeTokens, customThemeTokens } = resolveEditorThemeTokens({
     userSettings,
@@ -657,9 +659,10 @@ export function LyricEditor() {
         onHistory={isDesktopShell ? () => { if (prepareAppCommand()) openHistory(); } : undefined}
         onExport={() => { if (prepareAppCommand()) { setActiveSurface("editor"); changeEditorStep(5); void completeAndExport(); } }}
         onCopy={() => { if (prepareAppCommand()) { setActiveSurface("editor"); changeEditorStep(5); void copyImageToClipboard(); } }}
-        onTogglePreview={() => { if (prepareAppCommand()) setIsPreviewVisible(value => !value); }}
+        onTogglePreview={() => { if (isPreviewCommandAvailable && !isDesktopPreview && prepareAppCommand()) setIsPreviewVisible(value => !value); }}
         guarded={activeSettingsStep?.navigationGuard?.active ? productivityCopy[state.locale].guarded : undefined}
-        busy={isCompleteExporting} readinessStore={exportReadinessStore} lyricsAvailable={state.style.contentMode === "lyrics"} translationEnabled={state.style.translationEnabled} />
+        busy={isCompleteExporting} readinessStore={exportReadinessStore} lyricsAvailable={state.style.contentMode === "lyrics"} translationEnabled={state.style.translationEnabled}
+        previewAvailable={isPreviewCommandAvailable} previewAlwaysVisible={isDesktopPreview} previewVisible={isPreviewVisible} />
       <DesktopTitleBar locale={state.locale} titlebarStyle={userSettings.uiTitlebarStyle} autosaveStatus={autosave.status}
         onRetryAutosave={() => void autosave.retry().catch(() => undefined)} />
       <DynamicAppBackground palette={state.palette} settings={userSettings} systemDark={systemDark} />

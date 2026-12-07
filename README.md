@@ -19,7 +19,7 @@
 <p>
   <strong>导航</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下载最新版</a> ·
-  <a href="./docs/releases/v6.10.7.zh-CN.md">发布说明</a> ·
+  <a href="./docs/releases/v6.10.8.zh-CN.md">发布说明</a> ·
   <a href="./docs/desktop.md">桌面维护文档</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="./docs/development.zh-CN.md">本地开发</a> ·
@@ -73,19 +73,19 @@
 
 
 
-* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.7.exe`
+* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.8.exe`
 
 从 v6.2.2 起只提供 Windows x64 Setup 安装包。
 
 > 当前版本未进行代码签名。Windows 可能显示 SmartScreen 提示，这是未签名个人应用常见现象。
 
-### v6.10.7 · 发布说明
+### v6.10.8 · 发布说明
 
 **2026-12-07**
 
-修复 AI 网关请求与响应兼容性，统一共享请求/响应传输层并限定 DeepSeek 字段作用域。抽取共享歌词文档契约与跨平台歌曲链接识别逻辑，并拆分整合 Electron IPC 处理器、导入历史持久化与文件能力模块，同步完善桌面端 ASAR 打包清单与依赖闭包校验。
+修复步骤 2 歌词工作区“获取歌词”浮层被外层容器裁切的问题，改用基于触发按钮左对齐的视口自适应 Portal 定位，确保候选歌词与操作按钮完整可读可点。同步修复全局命令面板“切换预览”命令：在桌面宽屏下固定展示预览，并在宽屏、无预览步骤及设置/历史/示例浮层中禁用该命令并给出明确原因，窄屏可用时动态显示“隐藏预览 / 显示预览”，避免静默状态翻转。
 
-[简体中文](./docs/releases/v6.10.7.zh-CN.md) · [繁體中文](./docs/releases/v6.10.7.zh-TW.md) · [English](./docs/releases/v6.10.7.en.md) · [Français](./docs/releases/v6.10.7.fr.md) · [日本語](./docs/releases/v6.10.7.ja.md) · [Español](./docs/releases/v6.10.7.es.md)
+[简体中文](./docs/releases/v6.10.8.zh-CN.md) · [繁體中文](./docs/releases/v6.10.8.zh-TW.md) · [English](./docs/releases/v6.10.8.en.md) · [Français](./docs/releases/v6.10.8.fr.md) · [日本語](./docs/releases/v6.10.8.ja.md) · [Español](./docs/releases/v6.10.8.es.md)
 
 <a id="主要功能"></a>
 
