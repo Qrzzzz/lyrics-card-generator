@@ -20,7 +20,7 @@ function extractAppleTrackId(inputUrl) {
     const parts = url.pathname.split("/").filter(Boolean);
     const country = parts[0] && /^[a-z]{2}$/i.test(parts[0]) ? parts[0].toLowerCase() : "us";
     const iParam = url.searchParams.get("i");
-    const pathId = parts.findLast((part) => /^\d+$/.test(part));
+    const pathId = [...parts].reverse().find((part) => /^\d+$/.test(part));
     const id = iParam || pathId || "";
     return id ? { id, country } : null;
   } catch {
