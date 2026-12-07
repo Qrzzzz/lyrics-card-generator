@@ -11,6 +11,37 @@ import type { UiTextSize } from "@/lib/settings/types";
 import { resolveExportSafetyMessage } from "@/lib/export-safety";
 
 export type CommandDestination = { step: number; field?: string; toolId?: string };
+
+export function resolvePreviewCommandState({
+  guarded,
+  previewAvailable,
+  previewAlwaysVisible,
+  previewVisible,
+  locale
+}: {
+  guarded?: string;
+  previewAvailable: boolean;
+  previewAlwaysVisible: boolean;
+  previewVisible: boolean;
+  locale: Locale;
+}) {
+  const copy = productivityCopy[locale];
+  const t = createT(locale);
+  const disabledReason =
+    guarded ||
+    (!previewAvailable
+      ? copy.previewUnavailable
+      : previewAlwaysVisible
+        ? copy.previewAlwaysVisible
+        : undefined);
+  const label = disabledReason
+    ? copy.preview
+    : previewVisible
+      ? t("step.hidePreview")
+      : t("step.showPreview");
+  return { label, disabledReason };
+}
+
 const stepKeywords = [
   "search song songs artist import music 搜索歌曲 搜尋歌曲 找歌 导入歌曲 匯入歌曲 rechercher chanson rechercher artiste 曲を検索 buscar canción",
   "lyrics editor 编辑歌词 編輯歌詞 paroles 歌詞 editar letra",
@@ -21,10 +52,14 @@ const stepKeywords = [
 ];
 
 export function AppCommands({ locale, titles, onNavigate, onSettings, onHistory, onExport, onCopy, onTogglePreview,
-  guarded, busy, readinessStore, lyricsAvailable, translationEnabled, desktop = true, onTextSizeChange }: {
+  guarded, busy, readinessStore, lyricsAvailable, translationEnabled,
+  previewAvailable = false, previewAlwaysVisible = false, previewVisible = true,
+  desktop = true, onTextSizeChange }: {
   locale: Locale; titles: string[]; onNavigate: (destination: CommandDestination) => boolean;
   onSettings?: () => void; onHistory?: () => void; onExport: () => void; onCopy: () => void; onTogglePreview: () => void;
-  guarded?: string; busy: boolean; readinessStore: ExportCardReadinessStore; lyricsAvailable: boolean; translationEnabled: boolean; desktop?: boolean;
+  guarded?: string; busy: boolean; readinessStore: ExportCardReadinessStore; lyricsAvailable: boolean; translationEnabled: boolean;
+  previewAvailable?: boolean; previewAlwaysVisible?: boolean; previewVisible?: boolean;
+  desktop?: boolean;
   onTextSizeChange?: (value: UiTextSize) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -70,9 +105,22 @@ export function AppCommands({ locale, titles, onNavigate, onSettings, onHistory,
   const outputReason = guarded || (busy ? copy.busy : readiness?.isReady === false
     ? readiness.blockingReason ? resolveExportSafetyMessage(readiness.blockingReason, readiness.lineStatus.totalLineCount, t, readiness.lineStatus.maxLineCount) : copy.blocked
     : undefined);
+  const previewCommand = resolvePreviewCommandState({
+    guarded,
+    previewAvailable,
+    previewAlwaysVisible,
+    previewVisible,
+    locale
+  });
   commands.push({ id: "export", label: copy.export, keywords: "导出 匯出 export png webp jpg 保存 書き出し", disabledReason: outputReason, run: onExport },
     { id: "copy", label: copy.copy, keywords: "复制 複製 clipboard copy copier コピー copiar", disabledReason: outputReason, run: onCopy },
-    { id: "preview", label: copy.preview, keywords: "预览 預覽 preview aperçu プレビュー vista", disabledReason: guarded, run: onTogglePreview });
+    {
+      id: "preview",
+      label: previewCommand.label,
+      keywords: `${copy.preview} ${t("step.hidePreview")} ${t("step.showPreview")} 预览 預覽 隐藏 显示 隱藏 顯示 preview hide show aperçu masquer afficher プレビュー vista previa ocultar mostrar`,
+      disabledReason: previewCommand.disabledReason,
+      run: onTogglePreview
+    });
   return <LyricsToolPalette open={open} onClose={() => setOpen(false)} title={copy.commands} commands={commands}
     onActivate={(tool) => onNavigate({ step: 1, toolId: tool.id })} copy={getLyricsWorkspaceCopy(locale)} locale={locale}
     showAiTranslate={desktop && lyricsAvailable} hasFetch={desktop && lyricsAvailable} lyricsAvailable={lyricsAvailable} lyricsDisabledReason={guarded} />;
