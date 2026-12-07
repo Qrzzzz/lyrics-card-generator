@@ -260,12 +260,14 @@ export function SettingsStepper({
     : isWorkbenchPanelTransition
       ? workbenchTransition
       : { duration: 0 };
-  const stepMeasurementKey = steps.map((step) => step.title).join("\u0000");
+  const stepMeasurementKey = `${compactChrome ? "compact" : "normal"}\u0000${steps.map((step) => step.title).join("\u0000")}`;
   const stepLayout = useBalancedStepperLayout({
     containerRef: stepsGridRef,
     measureRef: stepsMeasureRef,
     stepCount: steps.length,
-    measurementKey: stepMeasurementKey
+    measurementKey: stepMeasurementKey,
+    comfortableMinItemWidth: compactChrome ? 84 : 96,
+    compactMinItemWidth: compactChrome ? 68 : 76
   });
   const useCompactStepLabel = compactChrome || stepLayout.compact;
   previousStepRef.current = currentStep;
@@ -360,7 +362,7 @@ export function SettingsStepper({
           className="grid gap-2"
           data-compact={stepLayout.compact ? "true" : "false"}
           style={{
-            gridTemplateColumns: `repeat(${compactChrome ? steps.length : stepLayout.columns}, minmax(0, 1fr))`
+            gridTemplateColumns: `repeat(${stepLayout.columns}, minmax(0, 1fr))`
           }}
         >
           {steps.map((step, index) => {
@@ -429,9 +431,17 @@ export function SettingsStepper({
               key={step.id}
               type="button"
               tabIndex={-1}
-              className="flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-2.5 py-2 text-left text-xs font-semibold"
+              className={cn(
+                "flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border text-left font-semibold",
+                compactChrome ? "px-2 py-1.5 text-[11px]" : "px-2.5 py-2 text-xs"
+              )}
             >
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-black">
+              <span
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-full border font-black",
+                  compactChrome ? "h-5 w-5 text-[10px]" : "h-6 w-6 text-[11px]"
+                )}
+              >
                 {index + 1}
               </span>
               <span>{step.title}</span>

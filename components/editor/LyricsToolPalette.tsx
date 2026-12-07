@@ -23,6 +23,7 @@ export function LyricsToolPalette({
   commands = [],
   lyricsAvailable = true,
   lyricsDisabledReason,
+  fetchDisabledReason,
   title
 }: {
   open: boolean;
@@ -35,6 +36,7 @@ export function LyricsToolPalette({
   commands?: AppCommand[];
   lyricsAvailable?: boolean;
   lyricsDisabledReason?: string;
+  fetchDisabledReason?: string;
   title?: string;
 }) {
   const nav = getLyricsToolsCopy(locale);
@@ -51,7 +53,7 @@ export function LyricsToolPalette({
   );
   const results = useMemo(() => rankPaletteItems<PaletteItem>(query, [...commands, ...available],
     item => isCommand(item) ? item : describeLyricsTool(item, copy)), [available, commands, copy, query]);
-  const disabledReason = (item: PaletteItem) => isCommand(item) ? item.disabledReason : lyricsDisabledReason;
+  const disabledReason = (item: PaletteItem) => isCommand(item) ? item.disabledReason : lyricsDisabledReason ?? (item.capability === "fetch" ? fetchDisabledReason : undefined);
   const selectable = results.filter(item => !disabledReason(item));
   const selected = selectable.find(item => item.id === selectedId) ?? selectable[0];
 
@@ -148,7 +150,7 @@ export function LyricsToolPalette({
             <span className="min-w-0 flex-1">
               <span className="app-text-primary block text-sm font-medium">{isCommand(tool) ? tool.label : copy[tool.label]}</span>
               <span className="app-text-subtle block text-xs">
-                {isCommand(tool) ? tool.disabledReason ?? nav.run : lyricsDisabledReason ?? (tool.mode === "preview"
+                {isCommand(tool) ? tool.disabledReason ?? nav.run : disabledReason(tool) ?? (tool.mode === "preview"
                   ? nav.preview
                   : tool.mode === "locate"
                     ? nav.locate

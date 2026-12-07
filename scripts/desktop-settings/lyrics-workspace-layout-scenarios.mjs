@@ -658,7 +658,7 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
       exitFocusTrap,
       {
         defaultPrevented: true,
-        activeTestId: "lyrics-sidebar-search",
+        activeTestId: "lyrics-sidebar-tab-translation",
         exitingPageInert: true
       },
       "the narrow focus trap ignores inert exit controls and wraps to the active Translation tab"

@@ -91,7 +91,6 @@ export function useLyricsWorkspaceDocumentController({
   getEditor,
   captureViewportAnchor,
   restoreViewportAnchor,
-  onTranslationEnabledChange,
   onLyricsDocumentChange
 }: UseLyricsWorkspaceDocumentControllerOptions) {
   const lyricsStats = useMemo(() => getTextStats(lyrics), [lyrics]);
@@ -189,13 +188,6 @@ export function useLyricsWorkspaceDocumentController({
     setFeedback((current) => current === null ? current : null);
   }, [documentSnapshot]);
 
-  function clearOperationHistory() {
-    if (historyRef.current.past.length === 0 && historyRef.current.future.length === 0 && !feedback) return;
-    historyRef.current = createLyricsOperationHistory();
-    setHistoryRevision((value) => value + 1);
-    setFeedback(null);
-  }
-
   function updateCursor(
     event: SyntheticEvent<HTMLTextAreaElement>,
     editor: LyricsWorkbenchEditor,
@@ -277,6 +269,7 @@ export function useLyricsWorkspaceDocumentController({
     next: Omit<LyricsDocumentSnapshot, "lyricDocument"> & { lyricDocument?: LyricDocumentV2 };
     afterSelection: LyricsSelectionSnapshot;
     message: string;
+    preserveFocus?: boolean;
   }) {
     const suppliedDocumentText = params.next.lyricDocument
       ? serializeLyricDocument(params.next.lyricDocument)
@@ -315,7 +308,7 @@ export function useLyricsWorkspaceDocumentController({
     };
     historyRef.current = recordLyricsOperation(historyRef.current, entry);
     expectedSnapshotRef.current = next;
-    pendingSelectionRef.current = params.afterSelection;
+    if (!params.preserveFocus) pendingSelectionRef.current = params.afterSelection;
     setHistoryRevision((value) => value + 1);
     setFeedback(params.message ? { message: params.message, canUndo: true } : null);
     onLyricsDocumentChange(next);
@@ -511,7 +504,9 @@ export function useLyricsWorkspaceDocumentController({
   }
 
   function handleTranslationEnabledChange(enabled: boolean) {
-    clearOperationHistory();
+    const nextEditor: LyricsWorkbenchEditor = !enabled && activeEditorRef.current === "translation"
+      ? "lyrics"
+      : activeEditorRef.current;
     if (!enabled && activeEditorRef.current === "translation") {
       captureViewportAnchor("translation");
       activeEditorRef.current = "lyrics";
@@ -520,7 +515,13 @@ export function useLyricsWorkspaceDocumentController({
     } else {
       captureViewportAnchor(enabled ? "translation" : activeEditorRef.current);
     }
-    onTranslationEnabledChange(enabled);
+    commitOperation({
+      label: copy.translationHeading,
+      next: { ...documentSnapshot, translationEnabled: enabled },
+      afterSelection: captureCurrentSelection(nextEditor),
+      message: "",
+      preserveFocus: true
+    });
   }
 
   function locateIssue(editor: LyricsWorkbenchEditor, line: number) {

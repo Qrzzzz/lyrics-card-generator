@@ -114,4 +114,31 @@ try {
   URL.revokeObjectURL = originalRevokeObjectUrl;
 }
 
+// Compact chrome still wraps to 3x2 or 2x3 when labels cannot fit cleanly in 6 columns.
+assert.deepEqual(
+  chooseStepperLayout({
+    containerWidth: 760,
+    itemWidths: [120, 92, 148, 152, 144, 88],
+    stepCount: 6,
+    gapPx: 8,
+    comfortableMinItemWidth: 84,
+    compactMinItemWidth: 68
+  }),
+  { columns: 3, compact: false },
+  "compact chrome with long labels on a 760px container should wrap to 3 + 3 instead of forcing 6 columns"
+);
+
+assert.deepEqual(
+  chooseStepperLayout({
+    containerWidth: 300,
+    itemWidths: [140, 120, 155, 160, 150, 110],
+    stepCount: 6,
+    gapPx: 8,
+    comfortableMinItemWidth: 84,
+    compactMinItemWidth: 68
+  }),
+  { columns: 2, compact: true },
+  "compact chrome on narrow containers should fall back to compact 2 + 2 + 2"
+);
+
 console.log("Stepper layout and object-URL lifecycle tests passed");

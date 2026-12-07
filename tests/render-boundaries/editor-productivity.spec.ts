@@ -47,7 +47,7 @@ test("global commands route across steps and settings, and cancellation restores
   await open(page);
   const globalSearch = page.getByTestId("app-command-button");
   const query = page.getByTestId("lyrics-tool-query");
-  await expect(globalSearch).toHaveText("Search");
+  await expect(globalSearch).toHaveText("Commands");
   await globalSearch.click();
   await expect(query).toBeFocused();
   await query.fill("scale translation");

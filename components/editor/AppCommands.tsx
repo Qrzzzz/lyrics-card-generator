@@ -10,7 +10,18 @@ import type { Locale } from "@/lib/types";
 import type { UiTextSize } from "@/lib/settings/types";
 import { resolveExportSafetyMessage } from "@/lib/export-safety";
 
-export type CommandDestination = { step: number; field?: string; toolId?: string };
+export type CommandDestination = { step: number; field?: string; toolId?: string; locateOnly?: boolean };
+
+export function shouldLocateLyricsToolOnly(
+  destination: CommandDestination,
+  currentStep: number,
+  isEditorSurfaceActive: boolean
+) {
+  return Boolean(
+    destination.locateOnly ||
+    (destination.toolId === "separator" && (currentStep !== 1 || !isEditorSurfaceActive))
+  );
+}
 
 export function resolvePreviewCommandState({
   guarded,
@@ -54,12 +65,12 @@ const stepKeywords = [
 export function AppCommands({ locale, titles, onNavigate, onSettings, onHistory, onExport, onCopy, onTogglePreview,
   guarded, busy, readinessStore, lyricsAvailable, translationEnabled,
   previewAvailable = false, previewAlwaysVisible = false, previewVisible = true,
-  desktop = true, onTextSizeChange }: {
+  canFetchLyrics = true, desktop = true, onTextSizeChange }: {
   locale: Locale; titles: string[]; onNavigate: (destination: CommandDestination) => boolean;
   onSettings?: () => void; onHistory?: () => void; onExport: () => void; onCopy: () => void; onTogglePreview: () => void;
   guarded?: string; busy: boolean; readinessStore: ExportCardReadinessStore; lyricsAvailable: boolean; translationEnabled: boolean;
   previewAvailable?: boolean; previewAlwaysVisible?: boolean; previewVisible?: boolean;
-  desktop?: boolean;
+  canFetchLyrics?: boolean; desktop?: boolean;
   onTextSizeChange?: (value: UiTextSize) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -123,7 +134,7 @@ export function AppCommands({ locale, titles, onNavigate, onSettings, onHistory,
     });
   return <LyricsToolPalette open={open} onClose={() => setOpen(false)} title={copy.commands} commands={commands}
     onActivate={(tool) => onNavigate({ step: 1, toolId: tool.id })} copy={getLyricsWorkspaceCopy(locale)} locale={locale}
-    showAiTranslate={desktop && lyricsAvailable} hasFetch={desktop && lyricsAvailable} lyricsAvailable={lyricsAvailable} lyricsDisabledReason={guarded} />;
+    showAiTranslate={desktop && lyricsAvailable} hasFetch={desktop && lyricsAvailable} lyricsAvailable={lyricsAvailable} lyricsDisabledReason={guarded} fetchDisabledReason={!canFetchLyrics ? copy.fetchRequiresSongLink : undefined} />;
 }
 
 /** Wait for the existing page to mount before routing a command through its UI. */
@@ -142,7 +153,7 @@ export function focusCommandDestination(destination: CommandDestination) {
       : scope.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled])');
     if (destination.toolId) {
       const workspace = document.querySelector<HTMLElement>('[data-testid="lyrics-editor-original"]');
-      if (workspace && !workspace.closest("[inert], [aria-hidden=true]")) { window.dispatchEvent(new CustomEvent("lyrics-card:activate-tool", { detail: destination.toolId })); return; }
+      if (workspace && !workspace.closest("[inert], [aria-hidden=true]")) { window.dispatchEvent(new CustomEvent("lyrics-card:activate-tool", { detail: { toolId: destination.toolId, locateOnly: destination.locateOnly } })); return; }
     } else if (target && !target.closest("[inert], [aria-hidden=true]")) {
       target.scrollIntoView({ block: "nearest" }); target.focus({ preventScroll: true }); return;
     }

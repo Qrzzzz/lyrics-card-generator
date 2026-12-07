@@ -202,10 +202,10 @@ test("AI setup survives switching among three workspaces and palette cancellatio
   await expect(page.getByTestId("lyrics-ai-page-back")).toBeFocused();
   await page.evaluate(() => { (window as typeof window & { __aiNode?: Element }).__aiNode = document.querySelector('[data-testid="ai-translate-panel"]')!; });
   await page.getByTestId("lyrics-sidebar-tab-review").click();
-  await page.getByTestId("lyrics-sidebar-search").click();
+  await page.getByTestId("lyrics-command-search").click();
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("lyrics-tool-palette")).toHaveCount(0);
-  await expect(page.getByTestId("lyrics-sidebar-search")).toBeFocused();
+  await expect(page.getByTestId("lyrics-command-search")).toBeFocused();
   await page.getByTestId("lyrics-sidebar-tab-translation").click();
   await expect(page.getByTestId("ai-translate-panel")).toBeVisible();
   await search(page, "format");

@@ -19,7 +19,7 @@
 <p>
   <strong>導覽</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下載最新版</a> ·
-  <a href="../releases/v6.10.8.zh-TW.md">發布說明</a> ·
+  <a href="../releases/v6.10.9.zh-TW.md">發布說明</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="../development.zh-CN.md">本機開發</a> ·
   <a href="../../LICENSE">授權條款</a>
@@ -72,19 +72,19 @@
 
 
 
-* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.8.exe`
+* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.9.exe`
 
 從 v6.2.2 起僅提供 Windows x64 Setup 安裝程式。
 
 > 目前版本尚未進行程式碼簽章。Windows 可能顯示 SmartScreen 提示，這是未簽章個人應用常見現象。
 
-### v6.10.8 · 發布說明
+### v6.10.9 · 發布說明
 
-**2026-12-07**
+**2026-12-08**
 
-修復步驟 2 歌詞工作區「取得歌詞」浮層遭外層容器裁切的問題，改用基於觸發按鈕左對齊的視口自適應 Portal 定位，確保候選歌詞與操作按鈕完整可讀可點。同步修復全域命令面板「切換預覽」命令：在桌面寬螢幕下固定顯示預覽，並在寬螢幕、無預覽步驟及設定／歷史／範例浮層中停用該命令並提供明確原因，窄螢幕可用時動態顯示「隱藏預覽／顯示預覽」，避免靜默狀態翻轉。
+修復步驟條在 compactChrome 下強制鎖死 6 欄的問題，使自適應換行與量測基準恢復一致；統一編輯器頂欄與設定頁的全域命令入口命名與樣式，移除歌詞側欄重複搜尋按鈕並消除 Ctrl+K 快捷鍵衝突；最佳化跨步驟「前往歌詞插入分隔符」為定位工具而非直接改寫第 1 行；保留切換「啟用翻譯」時的復原／重做歷史；為純音樂模式的歌詞頁補充說明與一鍵切回歌詞模式按鈕；同步補齊六語言本機音訊 M4A 格式說明與無音樂連結時「取得歌詞」的停用原因提示。
 
-[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
+[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
 
 <a id="主要功能"></a>
 

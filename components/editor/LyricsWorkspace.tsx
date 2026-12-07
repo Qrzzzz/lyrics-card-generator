@@ -30,7 +30,8 @@ import {
   type LyricsEditorKey,
   useLyricsViewportSession
 } from "@/components/editor/hooks/useLyricsViewportSession";
-import { Section } from "@/components/ui/controls";
+import { ActionButton, Section } from "@/components/ui/controls";
+import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { AtomicLyricsTextarea } from "@/components/editor/AtomicLyricsTextarea";
 import { separatorCopy } from "@/lib/lyric-separator-copy";
 import type { createT } from "@/lib/i18n";
@@ -70,6 +71,8 @@ type LyricsWorkspaceProps = {
   locale: Locale;
   t: ReturnType<typeof createT>;
   showAiTranslate?: boolean;
+  canFetchLyrics?: boolean;
+  onSwitchToLyricsMode?: () => void;
 };
 
 export function LyricsWorkspace({
@@ -94,7 +97,9 @@ export function LyricsWorkspace({
   contentMode,
   locale,
   t,
-  showAiTranslate = true
+  showAiTranslate = true,
+  canFetchLyrics = true,
+  onSwitchToLyricsMode
 }: LyricsWorkspaceProps) {
   const copy = getLyricsWorkspaceCopy(locale);
   const nav = getLyricsToolsCopy(locale);
@@ -126,7 +131,7 @@ export function LyricsWorkspace({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [toolRequest, setToolRequest] = useState<LyricsTool | null>(null);
+  const [toolRequest, setToolRequest] = useState<{ tool: LyricsTool; locateOnly?: boolean } | null>(null);
   const [translationHome, setTranslationHome] = useState(false);
   const [focusIntent, setFocusIntent] = useState<LyricsCommandIntent | null>(null);
   const getActiveEditorKey = useCallback(() => activeEditorRef.current, []);
@@ -273,13 +278,13 @@ export function LyricsWorkspace({
     if (!toolRequest) return;
     // A palette command runs after modal inert/focus cleanup and on the active page only.
     const frame = requestAnimationFrame(() => {
-      const target = workspaceRef.current?.querySelector<HTMLElement>('[data-testid="' + toolRequest.target + '"]');
+      const target = workspaceRef.current?.querySelector<HTMLElement>('[data-testid="' + toolRequest.tool.target + '"]');
       if (target && !target.closest("[inert], [hidden]")) {
         target.scrollIntoView({ block: "nearest" });
         const disabled = target.matches(":disabled");
         const focusTarget = disabled ? target.closest<HTMLElement>('[role="tabpanel"]') ?? getEditor(activeEditorRef.current) : target;
         focusTarget?.focus({ preventScroll: true });
-        if (toolRequest.mode !== "locate" && !disabled) target.click();
+        if (toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) target.click();
       }
       setToolRequest(null);
     });
@@ -288,24 +293,29 @@ export function LyricsWorkspace({
 
   useEffect(() => {
     const activate = (event: Event) => {
-      const tool = LYRICS_TOOLS.find(item => item.id === (event as CustomEvent<string>).detail);
+      const detail = (event as CustomEvent<string | { toolId: string; locateOnly?: boolean }>).detail;
+      const toolId = typeof detail === "string" ? detail : detail?.toolId;
+      const locateOnly = typeof detail === "string" ? false : Boolean(detail?.locateOnly);
+      const tool = LYRICS_TOOLS.find(item => item.id === toolId);
       const root = workspaceRef.current;
-      if (tool && contentMode === "lyrics" && root?.getClientRects().length && !root.closest("[inert], [aria-hidden=true]")) activateTool(tool);
+      if (tool && contentMode === "lyrics" && root?.getClientRects().length && !root.closest("[inert], [aria-hidden=true]")) {
+        activateTool(tool, locateOnly);
+      }
     };
     window.addEventListener("lyrics-card:activate-tool", activate);
     return () => window.removeEventListener("lyrics-card:activate-tool", activate);
   });
 
-  function activateTool(tool: LyricsTool) {
+  function activateTool(tool: LyricsTool, locateOnly = false) {
     if (tool.id === "ai") { openTab("translation", "ai"); return; }
     if (["undo", "redo", "fetch"].includes(tool.id)) {
       if (!sideBySide) setMobileSidebarOpen(false);
-      setToolRequest(tool);
+      setToolRequest({ tool, locateOnly });
       return;
     }
     openTab(tool.category);
     if (tool.category === "translation") setTranslationHome(true);
-    setToolRequest(tool);
+    setToolRequest({ tool, locateOnly });
   }
 
   function locateIssue(editor: LyricsWorkbenchEditor, line: number) {
@@ -318,7 +328,20 @@ export function LyricsWorkspace({
   if (contentMode !== "lyrics") {
     return (
       <Section title={t("lyrics")}>
-        <p className="app-text-subtle text-sm">{t("instrumentalMode")}</p>
+        <p className="app-text-primary text-sm font-medium">{t("instrumentalMode")}</p>
+        <p className="app-text-subtle text-sm leading-relaxed">{copy.instrumentalEmptyHint}</p>
+        {onSwitchToLyricsMode ? (
+          <div>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              data-testid="lyrics-switch-to-lyrics-mode"
+              onClick={onSwitchToLyricsMode}
+            >
+              {copy.switchToLyricsMode}
+            </ActionButton>
+          </div>
+        ) : null}
       </Section>
     );
   }
@@ -364,7 +387,8 @@ export function LyricsWorkspace({
       />
 
       <LyricsToolPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onActivate={activateTool}
-        copy={copy} locale={locale} showAiTranslate={showAiTranslate} hasFetch={Boolean(lyricsFetchPanel)} />
+        copy={copy} locale={locale} showAiTranslate={showAiTranslate} hasFetch={Boolean(lyricsFetchPanel)}
+        fetchDisabledReason={!canFetchLyrics ? productivityCopy[locale].fetchRequiresSongLink : undefined} />
       {documentController.activeScope.hasSelection || hasLrcInScope ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 pb-2 text-xs" data-testid="lyrics-context-actions">
           <span className="app-text-subtle">{documentController.scopeLabel}</span>
@@ -498,8 +522,6 @@ export function LyricsWorkspace({
           themeColor={themeColor}
           t={t}
           open={sideBySide ? !sidebarCollapsed : mobileSidebarOpen}
-          onSearch={() => { viewport.captureAnchor(); setPaletteOpen(true); }}
-          searchLabel={nav.search}
           reviewCount={analysis.issues.length + (analysis.lineDifference ? 1 : 0) + (lineStatus.isOverLimit ? 1 : 0)}
           reviewPanel={<LyricsReviewPanel copy={copy} lineStatus={lineStatus} analysis={analysis} translationEnabled={showTranslation} onLocate={locateIssue} />}
           mobileDrawer={!sideBySide}

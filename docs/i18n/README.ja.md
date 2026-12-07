@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.10.8.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.10.9.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.8.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.9.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.10.8 · リリースノート
+### v6.10.9 · リリースノート
 
-**2026-12-07**
+**2026-12-08**
 
-ステップ 2 の歌詞ワークスペースで「歌詞を取得」ポップオーバーが外枠の overflow-hidden に切り取られる不具合を修正し、トリガーボタン左端基準かつビューポート内に収まる Portal 配置へ変更しました。あわせてグローバルコマンドパレットの「プレビューを切り替え」を修正し、デスクトップのワイド画面ではプレビュー常時表示として明確な無効理由を表示、プレビューのないステップや設定・履歴・サンプル画面でも無効化してサイレントな状態反転を防止しました（狭幅画面では「プレビューを隠す / プレビューを表示」を動的に表示）。
+compactChrome 時にステップバーが 6 列固定となり useBalancedStepperLayout が無効化される問題を修正し、計測スタイルも統一しました。エディタ上部と設定画面のグローバルコマンド入口の名称・スタイルを統一し、サイドバーの重複検索ボタンと Ctrl+K の競合を解消。別ステップからの区切り挿入は 1 行目を即座に変更せずツール位置へ案内するよう改善し、翻訳オン／オフ切り替え時の元に戻す履歴も保持します。インストゥルメンタル時の歌詞タブに説明と歌詞モードへの復帰ボタンを追加し、6 言語のローカル音声説明への M4A 追記および歌詞取得の無効理由表示も整備しました。
 
-[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
+[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
 
 <a id="主な機能"></a>
 

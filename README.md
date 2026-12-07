@@ -19,7 +19,7 @@
 <p>
   <strong>导航</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下载最新版</a> ·
-  <a href="./docs/releases/v6.10.8.zh-CN.md">发布说明</a> ·
+  <a href="./docs/releases/v6.10.9.zh-CN.md">发布说明</a> ·
   <a href="./docs/desktop.md">桌面维护文档</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="./docs/development.zh-CN.md">本地开发</a> ·
@@ -73,19 +73,19 @@
 
 
 
-* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.8.exe`
+* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.9.exe`
 
 从 v6.2.2 起只提供 Windows x64 Setup 安装包。
 
 > 当前版本未进行代码签名。Windows 可能显示 SmartScreen 提示，这是未签名个人应用常见现象。
 
-### v6.10.8 · 发布说明
+### v6.10.9 · 发布说明
 
-**2026-12-07**
+**2026-12-08**
 
-修复步骤 2 歌词工作区“获取歌词”浮层被外层容器裁切的问题，改用基于触发按钮左对齐的视口自适应 Portal 定位，确保候选歌词与操作按钮完整可读可点。同步修复全局命令面板“切换预览”命令：在桌面宽屏下固定展示预览，并在宽屏、无预览步骤及设置/历史/示例浮层中禁用该命令并给出明确原因，窄屏可用时动态显示“隐藏预览 / 显示预览”，避免静默状态翻转。
+修复步骤条在 compactChrome 下强制锁死 6 列的问题，使自适应换行与测量基准恢复一致；统一编辑器顶栏与设置页的全局命令入口命名与样式，移除歌词侧栏重复搜索按钮并消除 Ctrl+K 快捷键冲突；优化跨步“前往歌词插入分隔符”为定位工具而非直接改写第 1 行；保留切换“启用翻译”时的撤销/重做历史；为纯音乐模式的歌词页补充说明与一键切回歌词模式按钮；同步补齐六语言本地音频 M4A 格式说明与无音乐链接时“获取歌词”的禁用原因提示。
 
-[简体中文](./docs/releases/v6.10.8.zh-CN.md) · [繁體中文](./docs/releases/v6.10.8.zh-TW.md) · [English](./docs/releases/v6.10.8.en.md) · [Français](./docs/releases/v6.10.8.fr.md) · [日本語](./docs/releases/v6.10.8.ja.md) · [Español](./docs/releases/v6.10.8.es.md)
+[简体中文](./docs/releases/v6.10.9.zh-CN.md) · [繁體中文](./docs/releases/v6.10.9.zh-TW.md) · [English](./docs/releases/v6.10.9.en.md) · [Français](./docs/releases/v6.10.9.fr.md) · [日本語](./docs/releases/v6.10.9.ja.md) · [Español](./docs/releases/v6.10.9.es.md)
 
 <a id="主要功能"></a>
 

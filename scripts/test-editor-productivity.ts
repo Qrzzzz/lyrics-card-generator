@@ -3,7 +3,8 @@ import { parsePrecisionValue } from "../lib/precision-value";
 import { normalizeUserSettings, resetUserSettings } from "../lib/settings/user-settings";
 import { productivityCopy } from "../lib/editor-productivity-copy";
 import { createT } from "../lib/i18n";
-import { resolvePreviewCommandState } from "../components/editor/AppCommands";
+import { resolvePreviewCommandState, shouldLocateLyricsToolOnly } from "../components/editor/AppCommands";
+import { loadLyricsWorkspaceCopy } from "../components/editor/lyrics-workspace-copy";
 import type { Locale } from "../lib/types";
 
 for (const text of ["", "-", ".", "1.", "1e2", "Infinity", "NaN", "1.83", "1.49", "2.11"]) {
@@ -82,4 +83,25 @@ for (const locale of locales) {
   assert.equal(narrowHidden.label, t("step.showPreview"), `${locale} enabled hidden preview shows Show Preview`);
 }
 
-console.log("Precision draft bounds/steps/local decimals, interface-text preference migration/reset, and preview command state checks passed.");
+// #299: cross-step separator navigation locates instead of immediately mutating line 1.
+assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator" }, 3, true), true, "cross-step separator navigation locates tool only");
+assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator", locateOnly: true }, 1, true), true, "explicit locateOnly flag is honored");
+assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator" }, 1, false), true, "overlay surface separator navigation locates tool only");
+assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator" }, 1, true), false, "in-step separator command runs directly at cursor");
+assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "trim" }, 3, true), false, "non-separator tools keep default behavior");
+
+// #298, #301, #302, #303: verify six-locale copy completeness.
+async function verifyLocaleCopy() {
+  for (const locale of locales) {
+    const copy = productivityCopy[locale];
+    assert.ok(copy.fetchRequiresSongLink.length > 0, `${locale} fetchRequiresSongLink copy`);
+    assert.notEqual(copy.search, "Search", `${locale} command button label avoids ambiguous Search`);
+    assert.notEqual(copy.search, "搜索", `${locale} command button label avoids ambiguous 搜索`);
+    const wsCopy = await loadLyricsWorkspaceCopy(locale);
+    assert.ok(wsCopy.instrumentalEmptyHint.length > 0, `${locale} instrumentalEmptyHint copy`);
+    assert.ok(wsCopy.switchToLyricsMode.length > 0, `${locale} switchToLyricsMode copy`);
+  }
+}
+void verifyLocaleCopy().then(() => {
+  console.log("Precision draft bounds/steps/local decimals, interface-text preference migration/reset, and preview/command/locale checks passed.");
+});

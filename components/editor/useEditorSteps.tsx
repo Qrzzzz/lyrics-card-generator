@@ -21,6 +21,7 @@ import {
   VisualSettingsPanel
 } from "@/components/editor/StylePanel";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";
+import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { ImageOutputFailure } from "@/lib/image-output-controller";
 import type { ExportFormatId, ExportQualityId } from "@/lib/settings/types";
 import type { ExportLyricLineStatus } from "@/lib/lyrics-document";
@@ -405,10 +406,17 @@ export function useEditorSteps({
                 onConfirm={onConfirmAiTranslate}
               />
             ) : null}
+            canFetchLyrics={canFetchLyrics}
+            onSwitchToLyricsMode={() => onStyleChange({
+              ...state.style,
+              contentMode: "lyrics",
+              ratio: state.style.ratio === "4:5" ? "custom" : state.style.ratio
+            })}
             lyricsFetchPanel={(
               <LyricsFetchPanel
                 song={state.song}
                 available={canFetchLyrics}
+                unavailableReason={productivityCopy[state.locale].fetchRequiresSongLink}
                 documentRevision={documentRevision}
                 onUseLyrics={onUseFetchedLyrics}
                 t={t}
@@ -449,9 +457,8 @@ export function useEditorSteps({
     state.locale,
     state.lyrics,
     state.song,
-    state.style.contentMode,
-    state.style.translationEnabled,
-    state.style.translationText,
+    onStyleChange,
+    state.style,
     t,
     themeColor
   ]);

@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Latest Release</a> ·
-  <a href="../releases/v6.10.8.en.md">Release Notes</a> ·
+  <a href="../releases/v6.10.9.en.md">Release Notes</a> ·
   <a href="#features">Features</a> ·
   <a href="../development.en.md">Local Development</a> ·
   <a href="../../LICENSE">License</a>
@@ -75,19 +75,19 @@ Paste a song link or enter song information manually, edit lyrics, translations,
 
 
 
-* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.8.exe`
+* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.9.exe`
 
 Starting with v6.2.2, Windows x64 Setup is the only distributed desktop package.
 
 > The current build is not code-signed. Windows may show a SmartScreen warning, which is common for unsigned personal applications.
 
-### v6.10.8 · Release Notes
+### v6.10.9 · Release Notes
 
-**2026-12-07**
+**2026-12-08**
 
-Fixed the lyrics fetch popover in Step 2 being clipped by the workspace container by rendering it through a viewport-clamped Portal anchored to the trigger button's left edge, keeping candidate lyrics and actions fully readable and clickable. Also fixed the global Toggle Preview command: on wide desktop viewports preview remains always visible, and the command is disabled with an explicit reason on wide screens, non-preview steps, and overlay surfaces while dynamically showing Hide/Show Preview on narrow viewports to prevent silent state flips.
+Fixed the compactChrome stepper overriding useBalancedStepperLayout so step rows wrap cleanly with matching measurement styles; unified global command entry naming and styling across the editor header and settings while removing the duplicate sidebar search button and Ctrl+K shortcut conflict; changed cross-step separator navigation to locate the tool instead of immediately mutating line 1; preserved undo/redo history when toggling translation; added a clear explanation and one-click switch back to Lyrics mode in Instrumental mode; and updated all six locales with M4A local audio copy and fetch-lyrics disabled-state reasons.
 
-[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
+[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
 
 <a id="features"></a>
 
