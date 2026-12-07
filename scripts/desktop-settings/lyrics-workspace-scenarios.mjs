@@ -494,7 +494,33 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
 
   await ctx.page.getByTestId("lyrics-command-fetch").click();
-  await ctx.page.getByTestId("lyrics-fetch-panel-boundary").waitFor({ state: "visible" });
+  const fetchPanel = ctx.page.getByTestId("lyrics-fetch-panel-boundary");
+  await fetchPanel.waitFor({ state: "visible" });
+  const fetchPanelGeometry = await ctx.page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="lyrics-fetch-panel-boundary"]');
+    const workspace = document.querySelector('[data-testid="lyrics-workspace"]');
+    if (!panel) return null;
+    const rect = panel.getBoundingClientRect();
+    return {
+      left: rect.left,
+      right: rect.right,
+      top: rect.top,
+      bottom: rect.bottom,
+      width: rect.width,
+      height: rect.height,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      insideWorkspace: Boolean(workspace?.contains(panel)),
+      positioning: panel.getAttribute("data-positioning")
+    };
+  });
+  assert.ok(fetchPanelGeometry, "lyrics fetch panel geometry should be measurable");
+  assert.equal(fetchPanelGeometry.insideWorkspace, false, "lyrics fetch panel renders via Portal outside overflow-hidden workspace");
+  assert.equal(fetchPanelGeometry.positioning, "portal", "lyrics fetch panel uses portal positioning");
+  assert.ok(fetchPanelGeometry.left >= 0, `lyrics fetch panel must not clip off left edge (left=${fetchPanelGeometry.left})`);
+  assert.ok(fetchPanelGeometry.right <= fetchPanelGeometry.viewportWidth, `lyrics fetch panel must not clip off right edge (right=${fetchPanelGeometry.right}, vw=${fetchPanelGeometry.viewportWidth})`);
+  assert.ok(fetchPanelGeometry.top >= 0 && fetchPanelGeometry.bottom <= fetchPanelGeometry.viewportHeight, "lyrics fetch panel stays within vertical viewport");
+  assert.ok(fetchPanelGeometry.width >= 300, `lyrics fetch panel remains readable width (width=${fetchPanelGeometry.width})`);
   assert.equal(
     await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"),
     sidebarTabBeforeReview,
