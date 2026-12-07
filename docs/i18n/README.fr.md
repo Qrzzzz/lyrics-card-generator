@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.10.8.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.10.9.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.8.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.9.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.10.8 · Notes de version
+### v6.10.9 · Notes de version
 
-**2026-12-07**
+**2026-12-08**
 
-Correction de la fenêtre contextuelle de récupération des paroles à l’étape 2, auparavant rognée par le conteneur de l’espace de travail : elle est désormais rendue via un Portal aligné sur le bord gauche du bouton déclencheur et borné à la fenêtre d’affichage. Correction également de la commande globale d’aperçu : sur grand écran, l’aperçu reste toujours visible, la commande est désactivée avec une raison explicite sur grand écran, les étapes sans aperçu et les panneaux superposés, et affiche dynamiquement Masquer/Afficher l’aperçu sur écran étroit afin d’éviter tout basculement silencieux.
+Correction de la barre d’étapes en mode compactChrome qui forçait 6 colonnes au lieu de suivre useBalancedStepperLayout ; unification du libellé et du style de l’entrée des commandes globales entre l’en-tête et les réglages, avec suppression du bouton de recherche en double et du conflit Ctrl+K ; la navigation inter-étapes vers le séparateur localise désormais l’outil sans modifier immédiatement la première ligne ; l’historique d’annulation est conservé lors du basculement de la traduction ; ajout d’une explication et d’un retour en un clic au mode Paroles depuis le mode Instrumental ; mise à jour des six langues pour la prise en charge M4A et les raisons de désactivation de la récupération des paroles.
 
-[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
+[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
 
 <a id="fonctionnalités-principales"></a>
 

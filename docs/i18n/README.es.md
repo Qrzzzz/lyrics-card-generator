@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.10.8.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.10.9.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.8.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.9.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.10.8 · Notas de la versión
+### v6.10.9 · Notas de la versión
 
-**2026-12-07**
+**2026-12-08**
 
-Se corrigió el recorte del panel flotante para obtener letras en el paso 2 mediante un Portal anclado al borde izquierdo del botón disparador y ajustado a la ventana gráfica, garantizando que las letras candidatas y los botones sean totalmente legibles y clicables. También se corrigió el comando global Alternar vista previa: en pantallas anchas de escritorio la vista previa permanece siempre visible y el comando queda deshabilitado con un motivo claro en pantallas anchas, pasos sin vista previa y vistas superpuestas, mostrando dinámicamente Ocultar/Mostrar vista previa en pantallas estrechas para evitar cambios silenciosos de estado.
+Se corrigió la barra de pasos en compactChrome que forzaba 6 columnas anulando useBalancedStepperLayout y se alineó la medición de estilos; se unificaron el nombre y el diseño del acceso a comandos globales entre el encabezado y los ajustes, eliminando el botón de búsqueda duplicado y el conflicto de Ctrl+K; la navegación entre pasos para insertar separadores ahora localiza la herramienta sin alterar de inmediato la primera línea; se conserva el historial de deshacer/rehacer al alternar la traducción; se añadió una explicación y un botón para volver al modo Letra desde el modo Instrumental; y se completaron los avisos de formato M4A y motivos de deshabilitación de obtención de letras en los seis idiomas.
 
-[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
+[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
 
 <a id="funciones-principales"></a>
 
