@@ -65,12 +65,12 @@ const stepKeywords = [
 export function AppCommands({ locale, titles, onNavigate, onSettings, onHistory, onExport, onCopy, onTogglePreview,
   guarded, busy, readinessStore, lyricsAvailable, translationEnabled,
   previewAvailable = false, previewAlwaysVisible = false, previewVisible = true,
-  desktop = true, onTextSizeChange }: {
+  canFetchLyrics = true, desktop = true, onTextSizeChange }: {
   locale: Locale; titles: string[]; onNavigate: (destination: CommandDestination) => boolean;
   onSettings?: () => void; onHistory?: () => void; onExport: () => void; onCopy: () => void; onTogglePreview: () => void;
   guarded?: string; busy: boolean; readinessStore: ExportCardReadinessStore; lyricsAvailable: boolean; translationEnabled: boolean;
   previewAvailable?: boolean; previewAlwaysVisible?: boolean; previewVisible?: boolean;
-  desktop?: boolean;
+  canFetchLyrics?: boolean; desktop?: boolean;
   onTextSizeChange?: (value: UiTextSize) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -134,7 +134,7 @@ export function AppCommands({ locale, titles, onNavigate, onSettings, onHistory,
     });
   return <LyricsToolPalette open={open} onClose={() => setOpen(false)} title={copy.commands} commands={commands}
     onActivate={(tool) => onNavigate({ step: 1, toolId: tool.id })} copy={getLyricsWorkspaceCopy(locale)} locale={locale}
-    showAiTranslate={desktop && lyricsAvailable} hasFetch={desktop && lyricsAvailable} lyricsAvailable={lyricsAvailable} lyricsDisabledReason={guarded} />;
+    showAiTranslate={desktop && lyricsAvailable} hasFetch={desktop && lyricsAvailable} lyricsAvailable={lyricsAvailable} lyricsDisabledReason={guarded} fetchDisabledReason={!canFetchLyrics ? copy.fetchRequiresSongLink : undefined} />;
 }
 
 /** Wait for the existing page to mount before routing a command through its UI. */

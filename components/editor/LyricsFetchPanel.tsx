@@ -20,12 +20,14 @@ const PANEL_TRIGGER_GAP = 8;
 export function LyricsFetchPanel({
   song,
   available,
+  unavailableReason,
   documentRevision,
   onUseLyrics,
   t
 }: {
   song: SongInfo;
   available: boolean;
+  unavailableReason?: string;
   documentRevision: number;
   onUseLyrics: (lyrics: string, revision: number, songIdentity: string) => boolean;
   t: ReturnType<typeof createT>;
@@ -188,8 +190,9 @@ export function LyricsFetchPanel({
         onClick={() => void fetchLyrics()}
         disabled={!available || status === "loading"}
         className="app-button lyrics-command-button lyrics-command-button--prominent control-focus flex h-8 items-center gap-1.5 rounded-md px-2 text-[10px] font-semibold transition disabled:cursor-default disabled:opacity-35"
-        title={t("tryFetchLyrics")}
+        title={!available && unavailableReason ? unavailableReason : t("tryFetchLyrics")}
         aria-label={t("tryFetchLyrics")}
+        aria-description={!available && unavailableReason ? unavailableReason : undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="lyrics-fetch-panel"

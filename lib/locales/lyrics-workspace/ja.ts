@@ -90,7 +90,9 @@ const copy: LyricsWorkspaceCopy = {
     splitResult: "交互歌詞を分割して翻訳を有効にしました。",
     swappedResult: "原文と翻訳を交換しました。",
     undoneResult: "元に戻しました：{label}",
-    redoneResult: "やり直しました：{label}"
+    redoneResult: "やり直しました：{label}",
+    instrumentalEmptyHint: "コンテンツ種別が「インストゥルメンタル」のため、歌詞エディタは非表示です。歌詞を入力・編集するには歌詞モードに切り替えてください。",
+    switchToLyricsMode: "歌詞モードに切り替え"
   };
 
 export default copy;

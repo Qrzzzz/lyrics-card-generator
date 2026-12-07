@@ -90,7 +90,9 @@ const copy: LyricsWorkspaceCopy = {
     splitResult: "Paroles alternées séparées et traduction activée.",
     swappedResult: "Original et traduction échangés.",
     undoneResult: "Annulé : {label}",
-    redoneResult: "Rétabli : {label}"
+    redoneResult: "Rétabli : {label}",
+    instrumentalEmptyHint: "Le type de contenu est réglé sur Instrumental, l’éditeur de paroles est donc masqué. Revenez au mode Paroles pour saisir ou modifier des paroles.",
+    switchToLyricsMode: "Passer en mode Paroles"
   };
 
 export default copy;

@@ -92,6 +92,8 @@ export type LyricsWorkspaceCopy = {
   swappedResult: string;
   undoneResult: string;
   redoneResult: string;
+  instrumentalEmptyHint: string;
+  switchToLyricsMode: string;
 };
 
 const loadedWorkspaceCopy: Partial<Record<Locale, LyricsWorkspaceCopy>> = {

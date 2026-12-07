@@ -90,7 +90,9 @@ const copy: LyricsWorkspaceCopy = {
     splitResult: "Se separó la letra alternada y se activó la traducción.",
     swappedResult: "Se intercambiaron original y traducción.",
     undoneResult: "Deshecho: {label}",
-    redoneResult: "Rehecho: {label}"
+    redoneResult: "Rehecho: {label}",
+    instrumentalEmptyHint: "El tipo de contenido está en Instrumental, por lo que el editor de letras está oculto. Vuelve al modo Letra para añadir o editar la letra.",
+    switchToLyricsMode: "Cambiar a modo Letra"
   };
 
 export default copy;

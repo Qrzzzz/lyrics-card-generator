@@ -90,7 +90,9 @@ const copy: LyricsWorkspaceCopy = {
     splitResult: "已拆分交替歌词并启用译文。",
     swappedResult: "已交换原文与译文。",
     undoneResult: "已撤销：{label}",
-    redoneResult: "已重做：{label}"
+    redoneResult: "已重做：{label}",
+    instrumentalEmptyHint: "当前内容类型为“纯音乐 / 无歌词”，歌词编辑区已隐藏。如需输入或编辑歌词，可切换回歌词模式。",
+    switchToLyricsMode: "切换为歌词模式"
   };
 
 export default copy;

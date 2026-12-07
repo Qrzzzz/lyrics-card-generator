@@ -30,7 +30,8 @@ import {
   type LyricsEditorKey,
   useLyricsViewportSession
 } from "@/components/editor/hooks/useLyricsViewportSession";
-import { Section } from "@/components/ui/controls";
+import { ActionButton, Section } from "@/components/ui/controls";
+import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { AtomicLyricsTextarea } from "@/components/editor/AtomicLyricsTextarea";
 import { separatorCopy } from "@/lib/lyric-separator-copy";
 import type { createT } from "@/lib/i18n";
@@ -70,6 +71,8 @@ type LyricsWorkspaceProps = {
   locale: Locale;
   t: ReturnType<typeof createT>;
   showAiTranslate?: boolean;
+  canFetchLyrics?: boolean;
+  onSwitchToLyricsMode?: () => void;
 };
 
 export function LyricsWorkspace({
@@ -94,7 +97,9 @@ export function LyricsWorkspace({
   contentMode,
   locale,
   t,
-  showAiTranslate = true
+  showAiTranslate = true,
+  canFetchLyrics = true,
+  onSwitchToLyricsMode
 }: LyricsWorkspaceProps) {
   const copy = getLyricsWorkspaceCopy(locale);
   const nav = getLyricsToolsCopy(locale);
@@ -323,7 +328,20 @@ export function LyricsWorkspace({
   if (contentMode !== "lyrics") {
     return (
       <Section title={t("lyrics")}>
-        <p className="app-text-subtle text-sm">{t("instrumentalMode")}</p>
+        <p className="app-text-primary text-sm font-medium">{t("instrumentalMode")}</p>
+        <p className="app-text-subtle text-sm leading-relaxed">{copy.instrumentalEmptyHint}</p>
+        {onSwitchToLyricsMode ? (
+          <div>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              data-testid="lyrics-switch-to-lyrics-mode"
+              onClick={onSwitchToLyricsMode}
+            >
+              {copy.switchToLyricsMode}
+            </ActionButton>
+          </div>
+        ) : null}
       </Section>
     );
   }
@@ -369,7 +387,8 @@ export function LyricsWorkspace({
       />
 
       <LyricsToolPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onActivate={activateTool}
-        copy={copy} locale={locale} showAiTranslate={showAiTranslate} hasFetch={Boolean(lyricsFetchPanel)} />
+        copy={copy} locale={locale} showAiTranslate={showAiTranslate} hasFetch={Boolean(lyricsFetchPanel)}
+        fetchDisabledReason={!canFetchLyrics ? productivityCopy[locale].fetchRequiresSongLink : undefined} />
       {documentController.activeScope.hasSelection || hasLrcInScope ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2 pb-2 text-xs" data-testid="lyrics-context-actions">
           <span className="app-text-subtle">{documentController.scopeLabel}</span>

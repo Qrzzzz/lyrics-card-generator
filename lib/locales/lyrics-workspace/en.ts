@@ -90,7 +90,9 @@ const copy: LyricsWorkspaceCopy = {
     splitResult: "Split alternating lyrics and enabled translation.",
     swappedResult: "Swapped original and translation.",
     undoneResult: "Undid: {label}",
-    redoneResult: "Redid: {label}"
+    redoneResult: "Redid: {label}",
+    instrumentalEmptyHint: "Content type is set to Instrumental, so the lyrics editor is hidden. Switch back to Lyrics mode to add or edit lyrics.",
+    switchToLyricsMode: "Switch to Lyrics mode"
   };
 
 export default copy;

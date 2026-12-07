@@ -662,7 +662,7 @@ export function LyricEditor() {
         onCopy={() => { if (prepareAppCommand()) { setActiveSurface("editor"); changeEditorStep(5); void copyImageToClipboard(); } }}
         onTogglePreview={() => { if (isPreviewCommandAvailable && !isDesktopPreview && prepareAppCommand()) setIsPreviewVisible(value => !value); }}
         guarded={activeSettingsStep?.navigationGuard?.active ? productivityCopy[state.locale].guarded : undefined}
-        busy={isCompleteExporting} readinessStore={exportReadinessStore} lyricsAvailable={state.style.contentMode === "lyrics"} translationEnabled={state.style.translationEnabled}
+        busy={isCompleteExporting} readinessStore={exportReadinessStore} lyricsAvailable={state.style.contentMode === "lyrics"} translationEnabled={state.style.translationEnabled} canFetchLyrics={canFetchLyrics}
         previewAvailable={isPreviewCommandAvailable} previewAlwaysVisible={isDesktopPreview} previewVisible={isPreviewVisible} />
       <DesktopTitleBar locale={state.locale} titlebarStyle={userSettings.uiTitlebarStyle} autosaveStatus={autosave.status}
         onRetryAutosave={() => void autosave.retry().catch(() => undefined)} />
