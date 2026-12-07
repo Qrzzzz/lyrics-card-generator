@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.10.7.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.10.8.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.7.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.8.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.10.7 · リリースノート
+### v6.10.8 · リリースノート
 
 **2026-12-07**
 
-AI ゲートウェイのリクエスト・レスポンス互換性を修正し、プロバイダー通信層を共通化して DeepSeek 固有フィールドの適用範囲を限定しました。歌詞ドキュメント契約と各音楽プラットフォームの楽曲 URL 識別ロジックを共通化し、Electron IPC ハンドラー・履歴永続化・ファイル機能モジュールを整理・統合するとともに、ASAR パッケージの依存閉包検証を強化しました。
+ステップ 2 の歌詞ワークスペースで「歌詞を取得」ポップオーバーが外枠の overflow-hidden に切り取られる不具合を修正し、トリガーボタン左端基準かつビューポート内に収まる Portal 配置へ変更しました。あわせてグローバルコマンドパレットの「プレビューを切り替え」を修正し、デスクトップのワイド画面ではプレビュー常時表示として明確な無効理由を表示、プレビューのないステップや設定・履歴・サンプル画面でも無効化してサイレントな状態反転を防止しました（狭幅画面では「プレビューを隠す / プレビューを表示」を動的に表示）。
 
-[简体中文](../releases/v6.10.7.zh-CN.md) · [繁體中文](../releases/v6.10.7.zh-TW.md) · [English](../releases/v6.10.7.en.md) · [Français](../releases/v6.10.7.fr.md) · [日本語](../releases/v6.10.7.ja.md) · [Español](../releases/v6.10.7.es.md)
+[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
 
 <a id="主な機能"></a>
 

@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.10.7.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.10.8.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.7.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.8.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.10.7 · Notes de version
+### v6.10.8 · Notes de version
 
 **2026-12-07**
 
-Correction de la compatibilité des requêtes et réponses des passerelles IA grâce au partage de la couche de transport et au ciblage des champs DeepSeek. Extraction des contrats partagés de documents et d’identification d’URL, consolidation des gestionnaires IPC Electron, de la persistance de l’historique et des capacités de fichiers, avec vérification complète de la fermeture ASAR.
+Correction de la fenêtre contextuelle de récupération des paroles à l’étape 2, auparavant rognée par le conteneur de l’espace de travail : elle est désormais rendue via un Portal aligné sur le bord gauche du bouton déclencheur et borné à la fenêtre d’affichage. Correction également de la commande globale d’aperçu : sur grand écran, l’aperçu reste toujours visible, la commande est désactivée avec une raison explicite sur grand écran, les étapes sans aperçu et les panneaux superposés, et affiche dynamiquement Masquer/Afficher l’aperçu sur écran étroit afin d’éviter tout basculement silencieux.
 
-[简体中文](../releases/v6.10.7.zh-CN.md) · [繁體中文](../releases/v6.10.7.zh-TW.md) · [English](../releases/v6.10.7.en.md) · [Français](../releases/v6.10.7.fr.md) · [日本語](../releases/v6.10.7.ja.md) · [Español](../releases/v6.10.7.es.md)
+[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
 
 <a id="fonctionnalités-principales"></a>
 

@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.10.7.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.10.8.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.7.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.8.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.10.7 · Notas de la versión
+### v6.10.8 · Notas de la versión
 
 **2026-12-07**
 
-Se corrigió la compatibilidad de solicitudes y respuestas de pasarelas de IA compartiendo la capa de transporte y acotando los campos de DeepSeek. Se extrajeron los contratos compartidos de documentos y la identificación de URL de canciones, se consolidaron los manejadores IPC de Electron, la persistencia del historial y las capacidades de archivos, y se reforzó la verificación completa del cierre de módulos en ASAR.
+Se corrigió el recorte del panel flotante para obtener letras en el paso 2 mediante un Portal anclado al borde izquierdo del botón disparador y ajustado a la ventana gráfica, garantizando que las letras candidatas y los botones sean totalmente legibles y clicables. También se corrigió el comando global Alternar vista previa: en pantallas anchas de escritorio la vista previa permanece siempre visible y el comando queda deshabilitado con un motivo claro en pantallas anchas, pasos sin vista previa y vistas superpuestas, mostrando dinámicamente Ocultar/Mostrar vista previa en pantallas estrechas para evitar cambios silenciosos de estado.
 
-[简体中文](../releases/v6.10.7.zh-CN.md) · [繁體中文](../releases/v6.10.7.zh-TW.md) · [English](../releases/v6.10.7.en.md) · [Français](../releases/v6.10.7.fr.md) · [日本語](../releases/v6.10.7.ja.md) · [Español](../releases/v6.10.7.es.md)
+[简体中文](../releases/v6.10.8.zh-CN.md) · [繁體中文](../releases/v6.10.8.zh-TW.md) · [English](../releases/v6.10.8.en.md) · [Français](../releases/v6.10.8.fr.md) · [日本語](../releases/v6.10.8.ja.md) · [Español](../releases/v6.10.8.es.md)
 
 <a id="funciones-principales"></a>
 
