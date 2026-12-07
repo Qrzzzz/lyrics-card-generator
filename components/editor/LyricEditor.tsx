@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion, type Transition } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppCommands, focusCommandDestination, type CommandDestination } from "@/components/editor/AppCommands";
+import { AppCommands, focusCommandDestination, shouldLocateLyricsToolOnly, type CommandDestination } from "@/components/editor/AppCommands";
 import { useInterfaceTextSize } from "@/components/settings/useInterfaceTextSize";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { EditorHeaderActions } from "@/components/editor/EditorHeader";
@@ -628,10 +628,11 @@ export function LyricEditor() {
   }
   function navigateCommand(destination: CommandDestination) {
     if (!Number.isInteger(destination.step) || destination.step < 0 || destination.step >= settingsSteps.length || !prepareAppCommand()) return false;
+    const locateOnly = shouldLocateLyricsToolOnly(destination, currentStep, isEditorSurfaceActive);
     surfaceReturnFocusRef.current = null;
     setActiveSurface("editor");
     changeEditorStep(destination.step);
-    focusCommandDestination(destination);
+    focusCommandDestination(locateOnly ? { ...destination, locateOnly: true } : destination);
     return true;
   }
 

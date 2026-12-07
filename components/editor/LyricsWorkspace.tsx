@@ -126,7 +126,7 @@ export function LyricsWorkspace({
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [toolRequest, setToolRequest] = useState<LyricsTool | null>(null);
+  const [toolRequest, setToolRequest] = useState<{ tool: LyricsTool; locateOnly?: boolean } | null>(null);
   const [translationHome, setTranslationHome] = useState(false);
   const [focusIntent, setFocusIntent] = useState<LyricsCommandIntent | null>(null);
   const getActiveEditorKey = useCallback(() => activeEditorRef.current, []);
@@ -273,13 +273,13 @@ export function LyricsWorkspace({
     if (!toolRequest) return;
     // A palette command runs after modal inert/focus cleanup and on the active page only.
     const frame = requestAnimationFrame(() => {
-      const target = workspaceRef.current?.querySelector<HTMLElement>('[data-testid="' + toolRequest.target + '"]');
+      const target = workspaceRef.current?.querySelector<HTMLElement>('[data-testid="' + toolRequest.tool.target + '"]');
       if (target && !target.closest("[inert], [hidden]")) {
         target.scrollIntoView({ block: "nearest" });
         const disabled = target.matches(":disabled");
         const focusTarget = disabled ? target.closest<HTMLElement>('[role="tabpanel"]') ?? getEditor(activeEditorRef.current) : target;
         focusTarget?.focus({ preventScroll: true });
-        if (toolRequest.mode !== "locate" && !disabled) target.click();
+        if (toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) target.click();
       }
       setToolRequest(null);
     });
@@ -288,24 +288,29 @@ export function LyricsWorkspace({
 
   useEffect(() => {
     const activate = (event: Event) => {
-      const tool = LYRICS_TOOLS.find(item => item.id === (event as CustomEvent<string>).detail);
+      const detail = (event as CustomEvent<string | { toolId: string; locateOnly?: boolean }>).detail;
+      const toolId = typeof detail === "string" ? detail : detail?.toolId;
+      const locateOnly = typeof detail === "string" ? false : Boolean(detail?.locateOnly);
+      const tool = LYRICS_TOOLS.find(item => item.id === toolId);
       const root = workspaceRef.current;
-      if (tool && contentMode === "lyrics" && root?.getClientRects().length && !root.closest("[inert], [aria-hidden=true]")) activateTool(tool);
+      if (tool && contentMode === "lyrics" && root?.getClientRects().length && !root.closest("[inert], [aria-hidden=true]")) {
+        activateTool(tool, locateOnly);
+      }
     };
     window.addEventListener("lyrics-card:activate-tool", activate);
     return () => window.removeEventListener("lyrics-card:activate-tool", activate);
   });
 
-  function activateTool(tool: LyricsTool) {
+  function activateTool(tool: LyricsTool, locateOnly = false) {
     if (tool.id === "ai") { openTab("translation", "ai"); return; }
     if (["undo", "redo", "fetch"].includes(tool.id)) {
       if (!sideBySide) setMobileSidebarOpen(false);
-      setToolRequest(tool);
+      setToolRequest({ tool, locateOnly });
       return;
     }
     openTab(tool.category);
     if (tool.category === "translation") setTranslationHome(true);
-    setToolRequest(tool);
+    setToolRequest({ tool, locateOnly });
   }
 
   function locateIssue(editor: LyricsWorkbenchEditor, line: number) {

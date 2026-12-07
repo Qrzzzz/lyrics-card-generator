@@ -10,7 +10,18 @@ import type { Locale } from "@/lib/types";
 import type { UiTextSize } from "@/lib/settings/types";
 import { resolveExportSafetyMessage } from "@/lib/export-safety";
 
-export type CommandDestination = { step: number; field?: string; toolId?: string };
+export type CommandDestination = { step: number; field?: string; toolId?: string; locateOnly?: boolean };
+
+export function shouldLocateLyricsToolOnly(
+  destination: CommandDestination,
+  currentStep: number,
+  isEditorSurfaceActive: boolean
+) {
+  return Boolean(
+    destination.locateOnly ||
+    (destination.toolId === "separator" && (currentStep !== 1 || !isEditorSurfaceActive))
+  );
+}
 
 export function resolvePreviewCommandState({
   guarded,
@@ -142,7 +153,7 @@ export function focusCommandDestination(destination: CommandDestination) {
       : scope.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), select:not([disabled]), textarea:not([disabled])');
     if (destination.toolId) {
       const workspace = document.querySelector<HTMLElement>('[data-testid="lyrics-editor-original"]');
-      if (workspace && !workspace.closest("[inert], [aria-hidden=true]")) { window.dispatchEvent(new CustomEvent("lyrics-card:activate-tool", { detail: destination.toolId })); return; }
+      if (workspace && !workspace.closest("[inert], [aria-hidden=true]")) { window.dispatchEvent(new CustomEvent("lyrics-card:activate-tool", { detail: { toolId: destination.toolId, locateOnly: destination.locateOnly } })); return; }
     } else if (target && !target.closest("[inert], [aria-hidden=true]")) {
       target.scrollIntoView({ block: "nearest" }); target.focus({ preventScroll: true }); return;
     }

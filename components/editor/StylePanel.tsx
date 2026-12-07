@@ -295,7 +295,7 @@ export function TypographySettings({ style, onStyleChange, locale, t }: StylePan
                   ]}
                   aria-label={separatorCopy[locale].label} />
               <button type="button" className="app-button control-focus rounded px-2 py-1 text-xs" aria-label={productivityCopy[locale].separatorInsert}
-                onClick={() => window.dispatchEvent(new CustomEvent("lyrics-card:navigate", { detail: { step: 1, toolId: "separator" } }))}>
+                onClick={() => window.dispatchEvent(new CustomEvent("lyrics-card:navigate", { detail: { step: 1, toolId: "separator", locateOnly: true } }))}>
                 {productivityCopy[locale].separatorInsert}
               </button>
             </SettingsField>
