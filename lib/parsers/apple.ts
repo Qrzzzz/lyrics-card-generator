@@ -1,4 +1,6 @@
 import { buildSongInfo, fetchHtml, fetchJson, songInfoFromMeta } from "@/lib/parsers/shared";
+import { extractAppleTrackId } from "@/shared/song-url-identity";
+export { extractAppleTrackId };
 
 type AppleLookupResponse = {
   resultCount?: number;
@@ -34,20 +36,6 @@ export async function parseAppleMusic(finalUrl: string, originalUrl: string, sig
   });
 }
 
-export function extractAppleTrackId(inputUrl: string) {
-  try {
-    const url = new URL(inputUrl);
-    const parts = url.pathname.split("/").filter(Boolean);
-    const country = parts[0] && /^[a-z]{2}$/i.test(parts[0]) ? parts[0].toLowerCase() : "us";
-    const iParam = url.searchParams.get("i");
-    const pathId = parts.findLast((part) => /^\d+$/.test(part));
-    const id = iParam || pathId || "";
-
-    return id ? { id, country } : null;
-  } catch {
-    return null;
-  }
-}
 
 async function parseAppleLookup(
   id: string,

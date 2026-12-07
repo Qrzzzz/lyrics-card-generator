@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.10.6.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.10.7.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.6.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.7.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.10.6 · リリースノート
+### v6.10.7 · リリースノート
 
-**2026-12-05**
+**2026-12-07**
 
-LRCLIB・NetEase・ローカル音声インポート全体で LRC タイムスタンプ除去処理を統一し、`[Chorus]` や `[Verse 1]` などの角括弧マーカーを保持しつつ拡張 LRC の行内タイムスタンプに対応しました。ライブプレビューとオフスクリーン書き出し間の SVG フィルター ID 競合を修正しました。6 言語カタログをオンデマンド分割読み込みへ移行し、初期ページ JS を約 152 KB（First Load JS -49 kB）削減したほか、依存関係とテスト基盤を更新しました。
+AI ゲートウェイのリクエスト・レスポンス互換性を修正し、プロバイダー通信層を共通化して DeepSeek 固有フィールドの適用範囲を限定しました。歌詞ドキュメント契約と各音楽プラットフォームの楽曲 URL 識別ロジックを共通化し、Electron IPC ハンドラー・履歴永続化・ファイル機能モジュールを整理・統合するとともに、ASAR パッケージの依存閉包検証を強化しました。
 
-[简体中文](../releases/v6.10.6.zh-CN.md) · [繁體中文](../releases/v6.10.6.zh-TW.md) · [English](../releases/v6.10.6.en.md) · [Français](../releases/v6.10.6.fr.md) · [日本語](../releases/v6.10.6.ja.md) · [Español](../releases/v6.10.6.es.md)
+[简体中文](../releases/v6.10.7.zh-CN.md) · [繁體中文](../releases/v6.10.7.zh-TW.md) · [English](../releases/v6.10.7.en.md) · [Français](../releases/v6.10.7.fr.md) · [日本語](../releases/v6.10.7.ja.md) · [Español](../releases/v6.10.7.es.md)
 
 <a id="主な機能"></a>
 

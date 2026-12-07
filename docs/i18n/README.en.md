@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Latest Release</a> ·
-  <a href="../releases/v6.10.6.en.md">Release Notes</a> ·
+  <a href="../releases/v6.10.7.en.md">Release Notes</a> ·
   <a href="#features">Features</a> ·
   <a href="../development.en.md">Local Development</a> ·
   <a href="../../LICENSE">License</a>
@@ -75,19 +75,19 @@ Paste a song link or enter song information manually, edit lyrics, translations,
 
 
 
-* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.6.exe`
+* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.7.exe`
 
 Starting with v6.2.2, Windows x64 Setup is the only distributed desktop package.
 
 > The current build is not code-signed. Windows may show a SmartScreen warning, which is common for unsigned personal applications.
 
-### v6.10.6 · Release Notes
+### v6.10.7 · Release Notes
 
-**2026-12-05**
+**2026-12-07**
 
-Unified LRC timestamp stripping across LRCLIB, NetEase, and local audio imports while preserving bracketed lyric markers such as `[Chorus]` and `[Verse 1]` and handling enhanced inline timestamps. Fixed duplicate SVG filter IDs between the live preview and off-screen export host. Code-split non-English locale catalogs on demand, cutting the initial home page chunk by ~152 KB (-49 kB First Load JS), alongside dependency and test-suite maintenance updates.
+Fixed AI gateway request and response compatibility by sharing provider transport layers and scoping DeepSeek-specific fields. Extracted shared lyrics document contracts and cross-platform song URL identity logic, consolidated Electron IPC handlers, import history persistence, and file capability modules, and enforced complete ASAR runtime closure verification.
 
-[简体中文](../releases/v6.10.6.zh-CN.md) · [繁體中文](../releases/v6.10.6.zh-TW.md) · [English](../releases/v6.10.6.en.md) · [Français](../releases/v6.10.6.fr.md) · [日本語](../releases/v6.10.6.ja.md) · [Español](../releases/v6.10.6.es.md)
+[简体中文](../releases/v6.10.7.zh-CN.md) · [繁體中文](../releases/v6.10.7.zh-TW.md) · [English](../releases/v6.10.7.en.md) · [Français](../releases/v6.10.7.fr.md) · [日本語](../releases/v6.10.7.ja.md) · [Español](../releases/v6.10.7.es.md)
 
 <a id="features"></a>
 

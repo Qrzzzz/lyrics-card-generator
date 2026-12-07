@@ -26,12 +26,34 @@ for (const relativePath of stagedElectronFiles) {
   assert.ok(asarPaths.has(asarPath), `ASAR is missing ${asarPath}`);
   const stagedBytes = fs.readFileSync(path.join(stagedElectronRoot, relativePath));
   const sourceBytes = fs.readFileSync(path.join(projectRoot, "electron", relativePath));
-  const packagedBytes = asar.extractFile(packagedAsarPath, asarPath);
+  const packagedBytes = asar.extractFile(packagedAsarPath, toAsarEntryPath(asarPath));
   assert.deepEqual(stagedBytes, sourceBytes, `${relativePath} changed while preparing the desktop app`);
   assert.deepEqual(packagedBytes, sourceBytes, `${relativePath} differs inside app.asar`);
 }
 
-const packagedPreloadSource = asar.extractFile(packagedAsarPath, "electron/preload.js").toString("utf8");
+const visitedAsarModules = new Set();
+const pendingAsarModules = ["electron/main.js", "electron/preload.js"];
+while (pendingAsarModules.length > 0) {
+  const modulePath = pendingAsarModules.pop();
+  if (visitedAsarModules.has(modulePath)) {
+    continue;
+  }
+  assert.ok(asarPaths.has(modulePath), `ASAR is missing required runtime module: ${modulePath}`);
+  visitedAsarModules.add(modulePath);
+  if (modulePath.endsWith(".json")) {
+    continue;
+  }
+  const sourceText = asar.extractFile(packagedAsarPath, toAsarEntryPath(modulePath)).toString("utf8");
+  for (const match of sourceText.matchAll(/require\(\s*["'](\.[^"']+)["']\s*\)/g)) {
+    const resolved = resolveAsarRelativeModule(modulePath, match[1], asarPaths);
+    assert.ok(resolved, `ASAR is missing module "${match[1]}" required by ${modulePath}`);
+    if (!visitedAsarModules.has(resolved)) {
+      pendingAsarModules.push(resolved);
+    }
+  }
+}
+
+const packagedPreloadSource = asar.extractFile(packagedAsarPath, toAsarEntryPath("electron/preload.js")).toString("utf8");
 assert.doesNotMatch(
   packagedPreloadSource,
   /require\(["']\.\//,
@@ -128,4 +150,24 @@ function walk(root, relativeDirectory, files) {
 
 function sha256(bytes) {
   return crypto.createHash("sha256").update(bytes).digest("hex");
+}
+
+function resolveAsarRelativeModule(fromAsarPath, specifier, knownAsarPaths) {
+  const normalizedBase = path.posix.normalize(path.posix.join(path.posix.dirname(fromAsarPath), specifier));
+  for (const candidate of [
+    normalizedBase,
+    `${normalizedBase}.js`,
+    `${normalizedBase}.json`,
+    `${normalizedBase}.cjs`,
+    `${normalizedBase}/index.js`
+  ]) {
+    if (knownAsarPaths.has(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function toAsarEntryPath(posixPath) {
+  return posixPath.split("/").join(path.sep);
 }

@@ -143,11 +143,40 @@ async function main() {
     electronProvider.buildChatCompletionsRequestBody(deepSeekRequest)
   );
 
-  assert.equal(usesDeepSeekThinking(openAiEndpoint, "deepseek-reasoner"), true);
+  assert.equal(usesDeepSeekThinking(openAiEndpoint, "deepseek-reasoner"), false,
+    "model names alone never authorize DeepSeek-private request fields");
+  assert.equal(usesDeepSeekThinking("https://evil-deepseek.com/v1", "deepseek-chat"), false,
+    "lookalike host suffixes are not official DeepSeek endpoints");
+  assert.equal(usesDeepSeekThinking("https://api.deepseek.com/v1", "gpt-4.1-mini"), true,
+    "the official DeepSeek API host is recognized independent of model name");
+  assert.equal(usesDeepSeekThinking("https://deepseek.com/v1", "gpt-4.1-mini"), true);
+  assert.equal(usesDeepSeekThinking("https://api.deepseek.com.evil.example/v1", "deepseek-chat"), false);
+
+  const thirdPartyDeepSeekRequest = {
+    baseUrl: "https://openrouter.ai/api/v1",
+    model: "deepseek-chat",
+    prompt: "hello",
+    reasoning: false,
+    temperature: 0.3
+  } satisfies ProviderRequestOptions;
+  assert.equal(usesDeepSeekThinking(thirdPartyDeepSeekRequest.baseUrl, thirdPartyDeepSeekRequest.model), false);
+  const thirdPartyBody = buildChatCompletionsRequestBody(thirdPartyDeepSeekRequest);
+  assert.deepEqual(thirdPartyBody, {
+    model: "deepseek-chat",
+    messages: [{ role: "user", content: "hello" }],
+    stream: true,
+    temperature: 0.3
+  });
+  assert.deepEqual(thirdPartyBody, electronProvider.buildChatCompletionsRequestBody(thirdPartyDeepSeekRequest));
+  assert.equal("thinking" in thirdPartyBody, false,
+    "OpenAI-compatible gateways receive no DeepSeek-private field");
   assert.equal(
     usesDeepSeekThinking("https://api.deepseek.com/v1", "gpt-4.1-mini"),
     electronProvider.usesDeepSeekThinking("https://api.deepseek.com/v1", "gpt-4.1-mini")
   );
+  const officialDeepSeekBody = buildChatCompletionsRequestBody(deepSeekRequest);
+  assert.deepEqual(officialDeepSeekBody.thinking, { type: "disabled" });
+  assert.deepEqual(officialDeepSeekBody, electronProvider.buildChatCompletionsRequestBody(deepSeekRequest));
 
   const webProviderError = await readProviderError(new Response("provider overloaded", {
     status: 503,
