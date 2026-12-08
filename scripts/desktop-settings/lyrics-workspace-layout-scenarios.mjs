@@ -27,7 +27,7 @@ export async function assertLyricsWorkspaceSplitInteractions() {
   assert.ok(Math.abs(fixedLayout.ratio - 2 / 3) <= 0.002, `desktop lyrics use the fixed maximum sidebar ratio: ${JSON.stringify(fixedLayout)}`);
   assert.ok(Math.abs(fixedLayout.toolsWidth / (fixedLayout.splitWidth - 8) - 1 / 3) <= 0.01, `the sidebar occupies one third of usable width: ${JSON.stringify(fixedLayout)}`);
   assert.equal(fixedLayout.statusInsideToolbar, true, "cursor and scope status live inside the command toolbar");
-  assert.equal(await ctx.page.getByTestId("lyrics-workspace-resizer").count(), 0, "step two exposes no width adjustment separator");
+  assert.equal(await ctx.page.getByTestId("lyrics-workspace-resizer").count(), 1, "desktop step two exposes a vertical width adjustment separator");
   assert.equal(await ctx.page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "desktop step two exposes a collapse button");
   assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-collapsed"), null, "the sidebar has no collapsed state");
   assert.equal(await ctx.page.getByTestId("lyrics-sidebar-collapsed-layer").count(), 0, "the collapsed motion layer is removed");

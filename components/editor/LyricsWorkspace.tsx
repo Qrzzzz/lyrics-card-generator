@@ -145,7 +145,7 @@ export function LyricsWorkspace({
     getActiveEditorKey,
     getEditor
   });
-  const split = useLyricsWorkspaceSplit();
+  const split = useLyricsWorkspaceSplit(!sidebarCollapsed);
   const sideBySide = split.isDesktop;
   const analysis = useMemo(() => analyzeLyricsDocument({
     lyrics,
@@ -567,6 +567,29 @@ export function LyricsWorkspace({
             </div>
           </div>
         </section>
+
+        {sideBySide && !sidebarCollapsed && split.geometry.viewportWidth > 0 ? (
+          <div
+            {...split.separatorProps}
+            role="separator"
+            aria-label={copy.resizeWorkspace}
+            aria-controls="lyrics-workspace-editor lyrics-workspace-sidebar"
+            aria-orientation="vertical"
+            aria-valuemin={Math.round(split.geometry.minRatio * 100)}
+            aria-valuemax={Math.round(split.geometry.maxRatio * 100)}
+            aria-valuenow={Math.round(split.geometry.ratio * 100)}
+            aria-valuetext={`${Math.round(split.geometry.ratio * 100)}%`}
+            tabIndex={0}
+            title={copy.resizeWorkspace}
+            className="preview-workbench-resizer"
+            data-testid="lyrics-workspace-resizer"
+            data-dragging={split.isDragging ? "true" : "false"}
+            style={{
+              left: split.geometry.editorWidth,
+              width: split.geometry.gap
+            }}
+          />
+        ) : null}
 
         {!sideBySide && mobileSidebarOpen ? (
           <button

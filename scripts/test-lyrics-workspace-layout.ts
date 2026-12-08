@@ -28,4 +28,16 @@ assert.equal(
   "minimum width constraints fit without horizontal overflow"
 );
 
+const expandedEditor = resolveLyricsWorkspaceSplit(1220, 0.75);
+assert.ok(expandedEditor.editorWidth > defaultSplit.editorWidth, "dragging toward the sidebar widens the lyrics editor");
+assert.ok(expandedEditor.toolsWidth >= MIN_TOOLS_WIDTH, "widening the editor still respects the minimum tools width");
+
+const clampedMax = resolveLyricsWorkspaceSplit(1220, 0.95);
+assert.ok(clampedMax.toolsWidth >= MIN_TOOLS_WIDTH, "overshooting the drag range clamps at the minimum tools width");
+assert.ok(clampedMax.ratio <= __internalLyricsWorkspaceLayout.MAX_EDITOR_RATIO + 0.0001, "ratio clamps at MAX_EDITOR_RATIO");
+
+const clampedMin = resolveLyricsWorkspaceSplit(1220, 0.2);
+assert.ok(clampedMin.editorWidth >= MIN_EDITOR_WIDTH, "shrinking the editor clamps at the minimum editor width");
+assert.ok(clampedMin.ratio >= __internalLyricsWorkspaceLayout.MIN_EDITOR_RATIO - 0.0001, "ratio clamps at MIN_EDITOR_RATIO");
+
 console.log("Lyrics workspace split layout tests passed");
