@@ -94,6 +94,12 @@ export type LyricsWorkspaceCopy = {
   redoneResult: string;
   instrumentalEmptyHint: string;
   switchToLyricsMode: string;
+  columnLines: string;
+  addTranslation: string;
+  lineDiffBadge: string;
+  lineBudgetCompact: string;
+  dismissFeedback: string;
+  resizeWorkspace: string;
 };
 
 const loadedWorkspaceCopy: Partial<Record<Locale, LyricsWorkspaceCopy>> = {

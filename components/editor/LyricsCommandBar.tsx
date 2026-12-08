@@ -1,7 +1,8 @@
 "use client";
 import { Languages, Search, PanelRightClose, PanelRightOpen, Redo2, Undo2 } from "lucide-react";
 import type { ReactNode, Ref } from "react";
-import type { LyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
+import { formatLyricsWorkspaceCopy, type LyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
+import type { ExportLyricLineStatus } from "@/lib/lyrics-document";
 import type { LyricsSidebarTab } from "@/lib/lyrics-workbench";
 import { cn } from "@/lib/utils";
 export type LyricsCommandIntent = "ai";
@@ -15,6 +16,8 @@ export function LyricsCommandBar({
   lyricsFetchAction,
   currentPosition,
   scopeLabel,
+  lineStatus,
+  onOpenLineBudget,
   sidebarExpanded,
   showSidebarToggle,
   sidebarToggleRef,
@@ -35,6 +38,8 @@ export function LyricsCommandBar({
   lyricsFetchAction: ReactNode;
   currentPosition: string;
   scopeLabel: string;
+  lineStatus?: ExportLyricLineStatus;
+  onOpenLineBudget?: () => void;
   sidebarExpanded: boolean;
   showSidebarToggle: boolean;
   sidebarToggleRef?: Ref<HTMLButtonElement>;
@@ -46,6 +51,15 @@ export function LyricsCommandBar({
   searchLabel: string;
   sidebarLabel: string;
 }) {
+  const budgetRatio = lineStatus && lineStatus.maxLineCount > 0
+    ? lineStatus.totalLineCount / lineStatus.maxLineCount
+    : 0;
+  const budgetLabel = lineStatus
+    ? formatLyricsWorkspaceCopy(copy.lineBudgetCompact, {
+        total: lineStatus.totalLineCount,
+        max: lineStatus.maxLineCount
+      })
+    : "";
   return (
     <div
       role="toolbar"
@@ -87,6 +101,26 @@ export function LyricsCommandBar({
       />
       <span className="min-w-0 flex-1" />
       <LyricsStatusBar currentPosition={currentPosition} scopeLabel={scopeLabel} />
+      {lineStatus && onOpenLineBudget ? (
+        <button
+          type="button"
+          onClick={onOpenLineBudget}
+          data-testid="lyrics-command-budget"
+          data-budget-state={lineStatus.isOverLimit ? "over" : budgetRatio >= 0.85 ? "near" : "ok"}
+          title={`${copy.lineBudgetLabel}: ${budgetLabel}`}
+          aria-label={`${copy.lineBudgetLabel}: ${budgetLabel}`}
+          className={cn(
+            "control-focus inline-flex h-8 shrink-0 items-center rounded-md border px-2 font-mono text-[11px] font-semibold transition",
+            lineStatus.isOverLimit
+              ? "status-danger"
+              : budgetRatio >= 0.85
+                ? "status-warning"
+                : "app-button app-text-muted"
+          )}
+        >
+          {budgetLabel}
+        </button>
+      ) : null}
       {showSidebarToggle ? (
         <CommandIconButton
           label={sidebarLabel}
@@ -201,7 +235,7 @@ function CommandShortcut({
       data-testid={testId}
     >
       {icon}
-      <span className="hidden min-[1080px]:inline">{label}</span>
+      <span className="hidden min-[960px]:inline">{label}</span>
     </button>
   );
 }

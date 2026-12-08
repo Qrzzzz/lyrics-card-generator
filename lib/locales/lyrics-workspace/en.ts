@@ -92,7 +92,13 @@ const copy: LyricsWorkspaceCopy = {
     undoneResult: "Undid: {label}",
     redoneResult: "Redid: {label}",
     instrumentalEmptyHint: "Content type is set to Instrumental, so the lyrics editor is hidden. Switch back to Lyrics mode to add or edit lyrics.",
-    switchToLyricsMode: "Switch to Lyrics mode"
+    switchToLyricsMode: "Switch to Lyrics mode",
+    columnLines: "{count} lines",
+    addTranslation: "Add translation",
+    lineDiffBadge: "{count} line diff",
+    lineBudgetCompact: "{total} / {max}",
+    dismissFeedback: "Dismiss feedback",
+    resizeWorkspace: "Resize lyrics editor and tools sidebar"
   };
 
 export default copy;

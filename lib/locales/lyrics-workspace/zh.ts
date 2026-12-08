@@ -92,7 +92,13 @@ const copy: LyricsWorkspaceCopy = {
     undoneResult: "已撤销：{label}",
     redoneResult: "已重做：{label}",
     instrumentalEmptyHint: "当前内容类型为“纯音乐 / 无歌词”，歌词编辑区已隐藏。如需输入或编辑歌词，可切换回歌词模式。",
-    switchToLyricsMode: "切换为歌词模式"
+    switchToLyricsMode: "切换为歌词模式",
+    columnLines: "{count} 行",
+    addTranslation: "添加译文",
+    lineDiffBadge: "差 {count} 行",
+    lineBudgetCompact: "{total} / {max}",
+    dismissFeedback: "关闭提示",
+    resizeWorkspace: "调整歌词编辑区与工具侧栏宽度"
   };
 
 export default copy;

@@ -37,7 +37,6 @@ type LyricsSidebarProps = LyricsSidebarPanelProps & {
   activeTab: LyricsSidebarTab;
   open: boolean;
   mobileDrawer: boolean;
-  feedback: { message: string; canUndo: boolean } | null;
   focusIntent: LyricsCommandIntent | null;
   aiPanel?: ReactNode;
   translationHome?: boolean;
@@ -45,7 +44,6 @@ type LyricsSidebarProps = LyricsSidebarPanelProps & {
   onTabChange: (tab: LyricsSidebarTab) => void;
   onCloseDrawer: () => void;
   onIntentHandled: () => void;
-  onUndo: () => void;
   onCloseAITranslate: () => void;
   onCancelAITranslate: () => void;
 };
@@ -63,7 +61,6 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
     activeTab,
     open,
     mobileDrawer,
-    feedback,
     focusIntent,
     aiPanel,
     translationHome = false,
@@ -72,8 +69,7 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
     onCloseDrawer,
     onIntentHandled,
     onCloseAITranslate,
-    onCancelAITranslate,
-    onUndo
+    onCancelAITranslate
   } = props;
   const {
     activePage,
@@ -168,26 +164,6 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
             />
           ) : null}
         </header>
-
-        {feedback ? (
-          <div
-            className="status-info mx-2 mt-2 flex shrink-0 items-start gap-2 rounded-md border px-2.5 py-2 text-xs leading-relaxed"
-            role="status"
-            aria-live="polite"
-            data-testid="lyrics-operation-feedback"
-          >
-            <span className="min-w-0 flex-1">{feedback.message}</span>
-            {feedback.canUndo ? (
-              <button
-                type="button"
-                className="control-focus shrink-0 rounded px-1 font-semibold underline underline-offset-2"
-                onClick={onUndo}
-              >
-                {copy.undoNow}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
 
         <div
           className="min-h-0 flex-1 overflow-hidden"

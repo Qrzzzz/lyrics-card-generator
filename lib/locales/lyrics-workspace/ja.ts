@@ -92,7 +92,13 @@ const copy: LyricsWorkspaceCopy = {
     undoneResult: "元に戻しました：{label}",
     redoneResult: "やり直しました：{label}",
     instrumentalEmptyHint: "コンテンツ種別が「インストゥルメンタル」のため、歌詞エディタは非表示です。歌詞を入力・編集するには歌詞モードに切り替えてください。",
-    switchToLyricsMode: "歌詞モードに切り替え"
+    switchToLyricsMode: "歌詞モードに切り替え",
+    columnLines: "{count} 行",
+    addTranslation: "翻訳を追加",
+    lineDiffBadge: "{count} 行差",
+    lineBudgetCompact: "{total} / {max}",
+    dismissFeedback: "通知を閉じる",
+    resizeWorkspace: "歌詞エディタとツールサイドバーの幅を調整"
   };
 
 export default copy;
