@@ -125,7 +125,13 @@ export async function probeCi(h, state, event, registration) {
   }
   const jobs = await allJobs(h, base, run);
   if (!jobs.some(job => policy.requiredChecks.includes(job.name)) && run.status !== 'completed' && (h.now?.() ?? Date.now()) - registration.started >= 10 * 60000) throw Error(`CI checks not registered within 10 minutes: ${run.html_url}`);
-  const inspection = inspectJobs(jobs, run, sha, policy.requiredChecks);
+  const isDocsOnlyPrRun = event === 'pull_request'
+    && jobs.some(job => job.name === 'scope' && job.head_sha === sha && job.run_attempt === run.run_attempt && job.status === 'completed' && job.conclusion === 'success')
+    && ['render-boundary-regression', 'desktop-build', 'desktop-packaged-regression'].every(name =>
+      jobs.some(job => job.name === name && job.head_sha === sha && job.run_attempt === run.run_attempt && job.status === 'completed' && job.conclusion === 'skipped')
+    );
+  const required = isDocsOnlyPrRun ? policy.requiredChecks.filter(name => name === 'verify') : policy.requiredChecks;
+  const inspection = inspectJobs(jobs, run, sha, required);
   const active = jobs.filter(job => job.status === 'in_progress').map(job => {
     const step = (job.steps || []).find(step => step.status === 'in_progress');
     return `${job.name}${step ? '/' + step.name : ''}`;

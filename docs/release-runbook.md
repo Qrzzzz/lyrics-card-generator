@@ -105,9 +105,10 @@ Pages 有独立工作流；本入口确认桌面 Release，不声称已验证 Pa
 
 ## main 运行时复用
 
-PR/main 默认构建一次 unpacked 程序，分给 editor、workspace、data、native
-四个独立 Windows runner；连续设置场景拆为偏好与工作区，功能细节仅由独立场景执行一次。
-手动调度 `desktop_shared_groups=false` 保留旧串行路径，三个必需检查均不变。
+PR/main 构建一次 unpacked 程序，由 `ui`（六个 scenario 与偏好/工作区设置）与 `system`
+（数据恢复与桌面原生能力）两个平衡后的 Windows runner 共享验证，保持全部场景覆盖。
+`scope` 作业仅在纯文档 PR（只改动 `docs/**` 或 `*.md`）时跳过重型 Playwright 与桌面任务，
+代码 PR 与 `main` push 仍完整运行全部三个必需检查（`desktop-legacy` 与 `desktop_shared_groups` 已退役）。
 
 Release 先对锁定 Electron 运行时闭包执行实时审计，尽早拒绝已知漏洞；最终
 安装包仍执行完整运行时审计。只复用授权的**同一最终 main SHA** 的成功 CI

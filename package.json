@@ -102,17 +102,15 @@
     "desktop:hig-test": "node scripts/test-desktop-hig-stability.mjs",
     "desktop:settings-test": "node scripts/test-desktop-settings-interactions.mjs",
     "desktop:import-history-test": "node scripts/test-desktop-import-history-interactions.mjs",
-    "desktop:group:editor": "node scripts/run-desktop-regression-group.mjs --group=editor",
-    "desktop:group:data": "node scripts/run-desktop-regression-group.mjs --group=data",
-    "desktop:group:native": "node scripts/run-desktop-regression-group.mjs --group=native",
     "desktop:governance-test": "node scripts/test-ci-browser-runtime.mjs && node scripts/test-desktop-artifact.mjs && node scripts/test-desktop-regression-governance.mjs",
     "theme:test": "tsx scripts/test-v32-settings.ts && node scripts/test-electron-system-appearance.cjs",
     "desktop-runtime-lock-audit:test": "node scripts/test-desktop-runtime-lock-audit.mjs",
     "desktop-runtime-lock-audit:check": "node scripts/check-desktop-runtime-lock-audit.mjs",
     "desktop:settings-preferences-test": "node scripts/test-desktop-settings-interactions.mjs --settings-part=preferences",
     "desktop:settings-workspace-test": "node scripts/test-desktop-settings-interactions.mjs --settings-part=workspace",
-    "desktop:group:workspace": "node scripts/run-desktop-regression-group.mjs --group=workspace",
-    "desktop:build-from-main": "node scripts/build-installer-from-runtime.mjs"
+    "desktop:build-from-main": "node scripts/build-installer-from-runtime.mjs",
+    "desktop:group:ui": "node scripts/run-desktop-regression-group.mjs --group=ui",
+    "desktop:group:system": "node scripts/run-desktop-regression-group.mjs --group=system"
   },
   "dependencies": {
     "cheerio": "^1.0.0",

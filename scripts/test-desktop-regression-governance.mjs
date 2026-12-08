@@ -8,13 +8,8 @@ import { desktopGroups, assertGroupResults } from './desktop-regression-groups.m
 import { assertDesktopGate, latestGroupResults } from './check-desktop-regression-gate.mjs';
 import { packBundle, unpackBundle, validateBundleManifest, fileDigest } from './desktop-test-bundle.mjs';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { firstPassOutcome } from './record-desktop-ci-timings.mjs';
 
 const packageJson=JSON.parse(await readFile('package.json','utf8'));
-assert.equal(firstPassOutcome([{name:'required',status:'in_progress',conclusion:null}],['required']),null,'incomplete first attempt is unknown');
-assert.equal(firstPassOutcome([{name:'required',status:'completed',conclusion:'success'}],['required']),true);
-assert.equal(firstPassOutcome([{name:'required',status:'completed',conclusion:'failure'}],['required']),false);
-assert.equal(firstPassOutcome([],['required']),null,'missing timing evidence is unknown');
 let observerCallback;
 const renderer={window:{},performance:{now:()=>1},document:{body:{nodeType:1,matches:()=>false,querySelectorAll:()=>[]},visibilityState:'hidden',hasFocus:()=>false},MutationObserver:class {constructor(callback){observerCallback=callback;}observe(){}}};
 vm.runInNewContext(`(${installClipboardToastAudit.toString()})()`,renderer);
@@ -34,11 +29,10 @@ assert.equal(new Set(flatten.map(entry=>entry.id)).size,flatten.length);
 const expected={sha:'a'.repeat(40),runId:'123',attempt:2,buildDigest:'b'.repeat(64),contractDigest:'c'.repeat(64)};
 const results=Object.entries(desktopGroups).map(([group,entries])=>({...expected,attempt:1,group,outcome:'success',entries:entries.map(entry=>({id:entry.id,exitCode:0}))}));
 assert.equal(assertGroupResults(results,expected),true);
-assert.equal(assertDesktopGate({shared:false,legacy:'success',build:'skipped',groups:'skipped'}),true);
+assert.equal(assertDesktopGate({build:'success',groups:'success',results,expected}),true);
 for(const state of ['failure','cancelled','skipped','missing']) {
-  assert.throws(()=>assertDesktopGate({shared:true,legacy:'skipped',build:state,groups:'success',results,expected}));
-  assert.throws(()=>assertDesktopGate({shared:true,legacy:'skipped',build:'success',groups:state,results,expected}));
-  assert.throws(()=>assertDesktopGate({shared:false,legacy:state,build:'skipped',groups:'skipped'}));
+  assert.throws(()=>assertDesktopGate({build:state,groups:'success',results,expected}));
+  assert.throws(()=>assertDesktopGate({build:'success',groups:state,results,expected}));
 }
 for(const field of ['sha','runId','buildDigest','contractDigest']) {
   const invalid=structuredClone(results); invalid[0][field]='wrong'; assert.throws(()=>assertGroupResults(invalid,expected));
@@ -91,4 +85,4 @@ try {
   const bytes=await readFile(file);bytes[bytes.length-1]^=1;await writeFile(file,bytes);
   await assert.rejects(unpackBundle({file,destination:path.join(temporary,'corrupt'),identity,expectedDigest:bundle.buildDigest}),/digest mismatch/);
 } finally { await rm(temporary,{recursive:true,force:true}); }
-console.log('Desktop governance: complete legacy mapping, fail-closed aggregate, retry identity, streaming bundle roundtrip/corruption/path guards passed.');
+console.log('Desktop governance: complete group mapping, fail-closed aggregate, retry identity, streaming bundle roundtrip/corruption/path guards passed.');

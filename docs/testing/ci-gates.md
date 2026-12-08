@@ -10,7 +10,7 @@
 | `render-boundary-regression` | Linux 生产构建、界面首次打开/恢复、减少动态效果语义、受控 AI 流下 React 渲染次数；不是安装器或真实外部 AI 服务验证 |
 | `desktop-packaged-regression` | Windows 生产构建及 `win-unpacked`/ASAR 打包资源、单实例、来源边界、剪贴板、设置、历史/自动保存恢复；普通 CI 不生成和安装 Setup |
 
-PR 和最终 `main` push 都运行这些检查。合并可能改变提交 SHA，因此不能用 PR 的旧结果替代最终提交。发布授权必须核验 `security/release-source-policy.json` 中要求的全部检查成功；缺失、跳过或失败都阻塞发布。
+代码 PR 和最终 `main` push 都完整运行这三个检查；仅改动 `docs/**` 或 `*.md` 的纯文档 PR 会通过 `scope` 作业跳过重型 `render-boundary-regression` 与 Windows 桌面任务，但仍执行完整的 `verify`。合并可能改变提交 SHA，因此不能用 PR 的旧结果替代最终提交。发布授权必须核验 `security/release-source-policy.json` 中要求的全部检查在目标 `main` 提交上成功；缺失、跳过或失败都阻塞发布。
 
 这些检查覆盖不同运行边界：源码测试不能代替真实导出，浏览器不能代替 Windows IPC/持久化，桌面渲染测试也不能代替真实安装器。渲染次数、资源字节数与几何上限属于确定性工作量或安全约束，不等同于机器相关的毫秒性能阈值。
 
@@ -57,7 +57,7 @@ editor/data/native 覆盖为 7/5/7，逐组验证 2,483 个资源。
 2. 执行实时生产依赖审计；漏洞公告和豁免期限会变化，旧 CI 结果不能替代当前检查。
 3. 确认发布说明已经脱离候选措辞。审计及 SBOM 策略固定用例由同 SHA CI 负责；PowerShell 多命令块须在任一原生命令失败时终止，不能被后续成功命令掩盖。
 4. 从授权 SHA 生成新的 Setup：命中严格核验的同 SHA main 运行时则复用 unpacked，否则完整重建。验证打包资源与许可，安装实际 Setup、启动、关闭和卸载。此处验证的是新生成的发布字节，不能用 CI 的 unpacked 成功结果替代。
-5. 审计打包 Electron 依赖闭包，并生成、检查 SBOM、校验和与来源证明；上传后核对精确草稿制品，通过后再公开发布。
+5. 审计打包 Electron 依赖闭包，并生成、检查 SBOM、LF 行尾校验和与来源证明；`publish` 作业在 `ubuntu-latest` 校验本地 `SHA256SUMS` 与测试产物一致性，创建或核对精确草稿后直接公开发布。
 
 完整 Windows 交互回归依赖同 SHA 的 CI 结果；最终安装包 smoke 只覆盖安装、启动等制品边界，不宣称等价于完整交互套件。反过来，普通 CI 的 unpacked 结果也不宣称覆盖安装器。若发布构建引入与 CI 不同的功能开关或运行配置，应补充相应交互验证。
 
@@ -70,7 +70,7 @@ editor/data/native 覆盖为 7/5/7，逐组验证 2,483 个资源。
 
 ## 维护规则
 
-不新增按路径跳过必需 CI 的规则：共享组件、配置、依赖和文档合约存在交叉影响，且发布授权需要最终 SHA 的完整证据。保留 PR/main 双阶段，因为合并可能改变 SHA；保留发布前来源复核，因为它跨越构建、草稿写入和公开发布三个状态边界。
+代码或配置变更不按路径跳过必需 CI（仅 `docs/**` 与 `*.md` 的纯文档 PR 可由 `scope` 跳过重型浏览器与桌面回归，`verify` 仍覆盖文档、许可与发布一致性合约）。保留 PR/main 双阶段，因为合并可能改变 SHA；`authorize` 在发布前完成来源、main 祖先、合并 PR 与同 SHA CI 授权，并在构建与发布草稿阶段核验精确标签 SHA 与已测试产物的 `SHA256SUMS`。
 
 本地复核按改动边界选择用例，不额外规定一份无条件全量本地 gate。工作流修改应验证 CI/Release 合约、发布授权用例及 PowerShell 语法/原生命令失败传播；打包路径修改应实际重建并测试受影响的产物。完整远端 CI 成功只能在推送后确认，不能把本地结果当作远端发布授权。
 
@@ -202,3 +202,10 @@ attempt 2，原 runtime ID 与摘要不变，原成功任务和步骤时间不�
 
 - 删除纯源码匹配、历史遗留及元配置测试脚本：`test-v321-theme-tokens.ts`、`test-card-content-depth.ts`、`test-electron-static-analysis.cjs`、`test-editor-refactor.ts`。
 - 保留布局算法、示例数据、色彩空间、文档事务、导出就绪度、资源预算及 Electron 安全与存储行为测试，剥离附着其上的组件/脚本源码字符串检查；Electron 安全合约仅保留 `ipcMain.handle` 统一包装、权限拒绝与 CSP 等顶层不变量。
+
+### 精简 CI 与发布流水线
+
+- 移除已退役的 `desktop-legacy` 回退路径、手动演练输入（`desktop_shared_groups` 等）、冗余前置产物检查与 `record-desktop-ci-timings.mjs` 耗时采集。
+- 将 Windows 桌面回归 4 组（`editor`/`workspace`/`data`/`native`）合并为 2 个均衡组（`ui`、`system`，对应 `npm run desktop:group:ui` 与 `desktop:group:system`），在保持 100% 场景覆盖的同时减半 Windows runner 启动开销。
+- 在 `ci.yml` 增加轻量 `scope` 作业，使纯文档 PR 跳过重型 Playwright 与桌面任务，代码 PR 及 `main` push 保持全量门禁。
+- 将 `release.yml` 的 `publish` 作业迁至 `ubuntu-latest`，以精确标签 SHA 校验及本地 `SHA256SUMS` 校验替代重复来源授权与 163MB 草稿回拉（已存在的 draft 复用前仍通过 API 核对资产列表、状态、大小与摘要）。

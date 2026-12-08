@@ -8,26 +8,6 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      desktop_shared_groups:
-        description: Run shared unpacked groups; disable only for the manual legacy fallback
-        type: boolean
-        default: false
-      desktop_visual_diagnostics:
-        description: Run the non-blocking desktop pixel and frame-timing diagnostics
-        required: false
-        default: false
-        type: boolean
-      desktop_rehearsal_fail_group:
-        description: Manual shared-canary rehearsal only; fail one group on attempt 1 before scenarios
-        type: choice
-        default: none
-        options: [none, editor, workspace, data, native]
-      desktop_runtime_retention_days:
-        description: Manual shared-canary runtime retention; use one day only for a real expiry acceptance run
-        type: choice
-        default: '7'
-        options: ['7', '1']
 
 # Supersede stale runs for the same branch or pull request while keeping
 # unrelated validation independent.
@@ -39,6 +19,51 @@ env:
   DESKTOP_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
+  scope:
+    name: scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run_heavy: ${{ steps.detect.outputs.run_heavy }}
+
+    steps:
+      - name: Determine validation scope
+        id: detect
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ] || [ -z "$PR_NUMBER" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            echo "Non-PR event ($EVENT_NAME): running full validation suite."
+            exit 0
+          fi
+
+          if ! files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename'); then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            echo "Could not query PR file list; defaulting to full validation suite."
+            exit 0
+          fi
+
+          if [ -z "$files" ]; then
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          non_docs=$(printf '%s\n' "$files" | grep -Ev '^(docs/.*|.*\.md)$' || true)
+          if [ -z "$non_docs" ]; then
+            echo "run_heavy=false" >> "$GITHUB_OUTPUT"
+            echo "Docs-only PR detected: skipping heavy Playwright and Windows desktop jobs."
+          else
+            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
+            echo "Code or config changes detected: running full validation suite."
+          fi
+
   verify:
     name: verify
     runs-on: ubuntu-latest
@@ -95,6 +120,8 @@ jobs:
 
   render-boundary-regression:
     name: render-boundary-regression
+    needs: scope
+    if: needs.scope.outputs.run_heavy == 'true'
     # Keep production surface restoration, reduced-motion semantics, and
     # bounded React render work independent from fast source-contract checks.
     runs-on: ubuntu-latest
@@ -156,68 +183,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  desktop-legacy:
-    name: desktop-legacy
-    # A release consumes checks for the final main-push SHA. Keeping this job
-    # PR-only would leave the packaged Windows result bound to a different PR
-    # head or synthetic merge SHA after squash/rebase.
-    if: github.event_name == 'workflow_dispatch' && !inputs.desktop_shared_groups
-    runs-on: windows-latest
-    timeout-minutes: 60
-    env:
-      CI: "true"
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # Exercise the real packaged app here. NSIS creation, installation, and
-      # uninstallation belong to Release, which tests the bytes it publishes.
-      - name: Build unpacked Windows desktop app
-        id: desktop_build
-        run: npm run desktop:pack
-
-      - name: Verify staged and packaged desktop assets
-        run: npm run desktop:packaged-assets-test -- --unpacked-only
-
-      - name: Enforce packaged distribution budget
-        run: node scripts/check-distribution-budgets.mjs --packaged
-
-      - name: Run packaged desktop interaction regression
-        run: npm run desktop:scenario-test && npm run desktop:interaction-test
-
-      - name: Run opt-in desktop visual and frame-timing diagnostics
-        if: ${{ always() && steps.desktop_build.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.desktop_visual_diagnostics }}
-        continue-on-error: true
-        run: npm run desktop:visual-diagnostic
-
-      - name: Upload desktop regression evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: desktop-regression-evidence-${{ github.run_attempt }}
-          path: |
-            playwright-report/desktop/**
-            output/playwright/desktop-updater/**
-          if-no-files-found: ignore
-
-
   desktop-build:
     name: desktop-build
-    # PR/main share one exact-source runtime; manual legacy mode remains a fallback.
-    if: github.event_name != 'workflow_dispatch' || inputs.desktop_shared_groups
+    needs: scope
+    if: needs.scope.outputs.run_heavy == 'true'
     runs-on: windows-latest
     timeout-minutes: 25
     permissions:
@@ -254,7 +223,7 @@ jobs:
           subject-path: |
             artifacts/desktop-bundle/runtime.lcg.gz
             artifacts/desktop-bundle/runtime.lcg.gz.json
-      - name: Upload desktop bundle (measure transfer)
+      - name: Upload desktop bundle
         id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -262,12 +231,12 @@ jobs:
           path: artifacts/desktop-bundle/
           compression-level: 0
           if-no-files-found: error
-          retention-days: ${{ inputs.desktop_runtime_retention_days == '1' && 1 || 7 }}
+          retention-days: 7
 
   desktop-groups:
     name: desktop-group-${{ matrix.group }}
-    needs: desktop-build
-    if: github.event_name != 'workflow_dispatch' || inputs.desktop_shared_groups
+    needs: [scope, desktop-build]
+    if: needs.scope.outputs.run_heavy == 'true'
     runs-on: windows-latest
     timeout-minutes: 35
     permissions:
@@ -276,7 +245,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [editor, workspace, data, native]
+        group: [ui, system]
     env:
       CI: "true"
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -290,13 +259,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Check exact desktop artifact availability and identity
-        timeout-minutes: 1
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/check-desktop-artifact.mjs
       - run: npm ci
-      - name: Download exact desktop bundle (measure transfer)
+      - name: Download exact desktop bundle
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           artifact-ids: ${{ needs.desktop-build.outputs.artifact-id }}
@@ -305,10 +269,6 @@ jobs:
           merge-multiple: true
       - name: Validate identity, digest and every runtime resource
         run: node scripts/desktop-test-bundle.mjs unpack
-      - name: Fail selected group once for manual recovery rehearsal
-        if: github.event_name == 'workflow_dispatch' && inputs.desktop_shared_groups && github.run_attempt == 1 && inputs.desktop_rehearsal_fail_group == matrix.group
-        shell: pwsh
-        run: throw 'Expected manual recovery rehearsal failure; inspect evidence, then explicitly rerun only this failed group.'
       - name: Run packaged desktop interaction regression
         run: npm run desktop:group:${{ matrix.group }}
       - name: Preserve transport or group failure context
@@ -344,16 +304,14 @@ jobs:
   desktop-packaged-regression:
     name: desktop-packaged-regression
     # A failed/skipped/cancelled build or group must never authorize release.
-    if: always()
-    needs: [desktop-legacy, desktop-build, desktop-groups]
+    needs: [scope, desktop-build, desktop-groups]
+    if: always() && (needs.scope.outputs.run_heavy == 'true' || github.event_name != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       actions: read
       contents: read
     env:
-      DESKTOP_SHARED: ${{ github.event_name != 'workflow_dispatch' || inputs.desktop_shared_groups }}
-      DESKTOP_LEGACY_RESULT: ${{ needs.desktop-legacy.result }}
       DESKTOP_BUILD_RESULT: ${{ needs.desktop-build.result }}
       DESKTOP_GROUPS_RESULT: ${{ needs.desktop-groups.result }}
       DESKTOP_BUILD_DIGEST: ${{ needs.desktop-build.outputs.digest }}
@@ -365,26 +323,10 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Download group results from this run
-        if: env.DESKTOP_SHARED == 'true' && needs.desktop-groups.result == 'success'
+        if: needs.desktop-groups.result == 'success'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           pattern: desktop-group-result-${{ github.run_id }}-*
           path: artifacts/desktop-results
       - name: Enforce all desktop outcomes and artifact identities
         run: node scripts/check-desktop-regression-gate.mjs
-      - name: Record queue, build, transfer and group step timings
-        if: always()
-        timeout-minutes: 3
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/record-desktop-ci-timings.mjs
-      - name: Preserve desktop timing observations
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: desktop-timings-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifacts/desktop-timings.json
-          if-no-files-found: warn
-          retention-days: 90
