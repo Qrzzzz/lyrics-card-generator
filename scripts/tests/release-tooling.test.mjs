@@ -662,7 +662,7 @@ test("release-powershell-syntax", async () => {
 
     const runtimeSuccess = runPwsh(
       spawnFn,
-      ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", runtimeFailureProbe.replace("process.exit(17)", "return;")],
+      ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", runtimeFailureProbe.replace("process.exit(17)", "process.exit(0)")],
       {},
       "runtime audit native success probe"
     );
