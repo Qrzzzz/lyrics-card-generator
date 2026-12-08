@@ -705,7 +705,7 @@ function EditorColumn({
       <div className="lyrics-editor-column-heading sticky top-0 z-10 flex min-h-10 items-center justify-between gap-2 rounded-t-lg border-b px-3 py-2 text-sm font-semibold">
         <label htmlFor={htmlFor} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
           <span className="truncate">{label}</span>
-          {meta ? <span className="app-text-subtle shrink-0 text-xs font-normal">{meta}</span> : null}
+          {meta ? <span aria-hidden="true" className="app-text-subtle shrink-0 text-xs font-normal">{meta}</span> : null}
           {active ? <span aria-hidden="true" className="lyrics-editor-column-status shrink-0 text-xs font-medium">{activeLabel}</span> : null}
         </label>
         {action ? <div className="shrink-0">{action}</div> : null}
