@@ -8,7 +8,7 @@ import { testAIProviderConnection } from "../lib/ai/provider-request";
 import { createAppRequestHeaders, APP_CANONICAL_ORIGIN_ENV } from "../lib/app-request";
 
 const require = createRequire(import.meta.url);
-const provider = require("../electron/provider-response.js");
+const provider = { ...require("../shared/provider-request.js"), ...require("../shared/provider-response.js") };
 const { streamAITranslationInMain: desktopTranslate } = require("../electron/ai-translation.js");
 
 const fakeKey = "REDIRECT_TEST_FAKE_KEY";
