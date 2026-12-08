@@ -1,17 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  Eraser,
-  Languages,
-  ListChecks,
-  X
-} from "lucide-react";
-import {
-  type CSSProperties,
-  type Ref,
-  type ReactNode
-} from "react";
+import { Eraser, Languages, ListChecks, X } from "lucide-react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 import type { LyricsCommandIntent } from "@/components/editor/LyricsCommandBar";
 import {
   LyricsCleanupPanel,
@@ -25,10 +16,7 @@ import {
 } from "@/components/editor/hooks/useLyricsSidebarNavigation";
 import type { LyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
 import type { LyricsSidebarTab } from "@/lib/lyrics-document";
-import {
-  reducedMotionTransition,
-  sidebarPageTransition
-} from "@/lib/motion/tokens";
+import { reducedMotionTransition, sidebarPageTransition } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
 
 type LyricsSidebarProps = LyricsSidebarPanelProps & {
@@ -55,6 +43,14 @@ const SIDEBAR_PAGE_INDEX: Record<LyricsSidebarPage, number> = {
   ai: 3
 };
 
+const SCROLLABLE_PAGE_CLASS = "overflow-x-hidden overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]";
+
+const TAB_META: Record<LyricsSidebarTab, { label: (copy: LyricsWorkspaceCopy) => string; Icon: typeof Eraser }> = {
+  cleanup: { label: (copy) => copy.cleanupTab, Icon: Eraser },
+  translation: { label: (copy) => copy.translationTab, Icon: Languages },
+  review: { label: (copy) => copy.reviewTab, Icon: ListChecks }
+};
+
 export function LyricsSidebar(props: LyricsSidebarProps) {
   const {
     copy,
@@ -71,6 +67,7 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
     onCloseAITranslate,
     onCancelAITranslate
   } = props;
+
   const {
     activePage,
     aiButtonRef,
@@ -98,6 +95,50 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
     onCloseAITranslate,
     onCancelAITranslate
   });
+
+  const deckPages: Array<{
+    page: LyricsSidebarPage;
+    id?: string;
+    labelledBy: string;
+    testId?: string;
+    className: string;
+    pageRef?: Ref<HTMLElement>;
+    content: ReactNode;
+  }> = [
+    {
+      page: "cleanup",
+      id: "lyrics-sidebar-panel-cleanup",
+      labelledBy: "lyrics-sidebar-tab-cleanup",
+      testId: "lyrics-sidebar-panel-cleanup",
+      className: SCROLLABLE_PAGE_CLASS,
+      content: <LyricsCleanupPanel {...props} />
+    },
+    {
+      page: "translation",
+      id: !aiPanel || translationHome ? "lyrics-sidebar-panel-translation" : undefined,
+      labelledBy: "lyrics-sidebar-tab-translation",
+      testId: "lyrics-translation-home-page",
+      className: SCROLLABLE_PAGE_CLASS,
+      content: <LyricsTranslationPanel {...props} aiButtonRef={aiButtonRef} />
+    },
+    {
+      page: "review",
+      id: "lyrics-sidebar-panel-review",
+      labelledBy: "lyrics-sidebar-tab-review",
+      testId: "lyrics-sidebar-panel-review",
+      className: SCROLLABLE_PAGE_CLASS,
+      content: props.reviewPanel
+    },
+    {
+      page: "ai",
+      id: aiPanel && !translationHome ? "lyrics-sidebar-panel-translation" : undefined,
+      labelledBy: "lyrics-sidebar-tab-translation",
+      testId: renderedAiPanel ? "lyrics-translation-ai-page" : undefined,
+      className: "overflow-hidden",
+      pageRef: aiPageRef,
+      content: renderedAiPanel
+    }
+  ];
 
   return (
     <aside
@@ -127,48 +168,57 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
             } as CSSProperties}
           >
             <span className="segmented-control__active-indicator" aria-hidden="true" />
-            {LYRICS_SIDEBAR_TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab}
-                aria-label={tabLabel(copy, tab)}
-                aria-controls={`lyrics-sidebar-panel-${tab}`}
-                id={`lyrics-sidebar-tab-${tab}`}
-                className={cn(
-                  "segmented-control__item lyrics-sidebar-tab control-focus relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition",
-                  activeTab === tab
-                    ? "app-text-primary"
-                    : "app-text-subtle"
-                )}
-                data-selected={activeTab === tab ? "true" : "false"}
-                onClick={() => onTabChange(tab)}
-                onKeyDown={(event) => onTabKeyDown(event, tab)}
-                tabIndex={activeTab === tab ? 0 : -1}
-                data-testid={`lyrics-sidebar-tab-${tab}`}
-              >
-                {tabIcon(tab, "size-3.5")}
-                <span className="min-w-0 whitespace-normal break-words">{tabLabel(copy, tab)}</span>
-                {tab === "review" && props.reviewCount > 0 ? <span aria-hidden="true" className="status-warning rounded px-1 text-[10px]">{Math.min(99, props.reviewCount)}</span> : null}
-              </button>
-            ))}
+            {LYRICS_SIDEBAR_TABS.map((tab) => {
+              const { label, Icon } = TAB_META[tab];
+              const text = label(copy);
+              const selected = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-label={text}
+                  aria-controls={`lyrics-sidebar-panel-${tab}`}
+                  id={`lyrics-sidebar-tab-${tab}`}
+                  className={cn(
+                    "segmented-control__item lyrics-sidebar-tab control-focus relative flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition",
+                    selected ? "app-text-primary" : "app-text-subtle"
+                  )}
+                  data-selected={selected ? "true" : "false"}
+                  onClick={() => onTabChange(tab)}
+                  onKeyDown={(event) => onTabKeyDown(event, tab)}
+                  tabIndex={selected ? 0 : -1}
+                  data-testid={`lyrics-sidebar-tab-${tab}`}
+                >
+                  <Icon className="size-3.5" />
+                  <span className="min-w-0 whitespace-normal break-words">{text}</span>
+                  {tab === "review" && props.reviewCount > 0 ? (
+                    <span aria-hidden="true" className="status-warning rounded px-1 text-[10px]">
+                      {Math.min(99, props.reviewCount)}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
           {mobileDrawer ? (
-            <SidebarIconButton
-              label={copy.closeDrawer}
-              testId="lyrics-sidebar-close-drawer"
+            <button
+              ref={closeDrawerButtonRef}
+              type="button"
+              className="app-button control-focus relative flex size-9 items-center justify-center rounded-md"
               onClick={onCloseDrawer}
-              icon={<X className="size-4" />}
-              buttonRef={closeDrawerButtonRef}
-            />
+              aria-label={copy.closeDrawer}
+              title={copy.closeDrawer}
+              aria-pressed={false}
+              data-testid="lyrics-sidebar-close-drawer"
+            >
+              <X className="size-4" />
+            </button>
           ) : null}
         </header>
 
-        <div
-          className="min-h-0 flex-1 overflow-hidden"
-          data-testid="lyrics-sidebar-panels"
-        >
+        <div className="min-h-0 flex-1 overflow-hidden" data-testid="lyrics-sidebar-panels">
           <div
             ref={viewportRef}
             tabIndex={-1}
@@ -178,178 +228,47 @@ export function LyricsSidebar(props: LyricsSidebarProps) {
             data-translation-page={aiPanel && !translationHome ? "ai" : "home"}
             data-reduced-motion={reducedMotion ? "true" : "false"}
           >
-            <SidebarDeckPage
-              page="cleanup"
-              activePage={activePage}
-              transitionFrom={visibleTransitionFrom}
-              reducedMotion={reducedMotion}
-              id="lyrics-sidebar-panel-cleanup"
-              labelledBy="lyrics-sidebar-tab-cleanup"
-              testId="lyrics-sidebar-panel-cleanup"
-              className="overflow-x-hidden overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]"
-              onEntered={focusEnteredPage}
-            >
-              <LyricsCleanupPanel {...props} />
-            </SidebarDeckPage>
-            <SidebarDeckPage
-              page="translation"
-              activePage={activePage}
-              transitionFrom={visibleTransitionFrom}
-              reducedMotion={reducedMotion}
-              id={!aiPanel || translationHome ? "lyrics-sidebar-panel-translation" : undefined}
-              labelledBy="lyrics-sidebar-tab-translation"
-              testId="lyrics-translation-home-page"
-              className="overflow-x-hidden overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]"
-              onEntered={focusEnteredPage}
-            >
-              <LyricsTranslationPanel {...props} aiButtonRef={aiButtonRef} />
-            </SidebarDeckPage>
-            <SidebarDeckPage page="review" activePage={activePage} transitionFrom={visibleTransitionFrom}
-              reducedMotion={reducedMotion} id="lyrics-sidebar-panel-review" labelledBy="lyrics-sidebar-tab-review"
-              testId="lyrics-sidebar-panel-review" className="overflow-x-hidden overflow-y-auto overscroll-contain p-3 [scrollbar-gutter:stable]" onEntered={focusEnteredPage}>
-              {props.reviewPanel}
-            </SidebarDeckPage>
-            <SidebarDeckPage
-              page="ai"
-              activePage={activePage}
-              transitionFrom={visibleTransitionFrom}
-              reducedMotion={reducedMotion}
-              id={aiPanel && !translationHome ? "lyrics-sidebar-panel-translation" : undefined}
-              labelledBy="lyrics-sidebar-tab-translation"
-              testId={renderedAiPanel ? "lyrics-translation-ai-page" : undefined}
-              className="overflow-hidden"
-              pageRef={aiPageRef}
-              onEntered={focusEnteredPage}
-            >
-              {renderedAiPanel}
-            </SidebarDeckPage>
+            {deckPages.map((entry) => {
+              const active = entry.page === activePage;
+              const exiting = entry.page === visibleTransitionFrom;
+              const visible = active || exiting;
+              const offset = SIDEBAR_PAGE_INDEX[entry.page] - SIDEBAR_PAGE_INDEX[activePage];
+              return (
+                <motion.section
+                  key={entry.page}
+                  ref={entry.pageRef}
+                  id={entry.id}
+                  role="tabpanel"
+                  tabIndex={-1}
+                  aria-labelledby={entry.labelledBy}
+                  aria-hidden={active ? undefined : true}
+                  inert={active ? undefined : true}
+                  hidden={!visible}
+                  initial={false}
+                  animate={{
+                    opacity: reducedMotion ? (active ? 1 : 0) : (visible ? 1 : 0),
+                    x: reducedMotion ? "0%" : offset < 0 ? "-100%" : offset > 0 ? "100%" : "0%"
+                  }}
+                  transition={reducedMotion ? reducedMotionTransition : sidebarPageTransition}
+                  onAnimationComplete={() => {
+                    if (active) focusEnteredPage(entry.page);
+                  }}
+                  className={cn("absolute inset-0 h-full min-h-0", entry.className)}
+                  data-lyrics-sidebar-page={entry.page}
+                  data-testid={entry.testId}
+                  data-page-active={active ? "true" : "false"}
+                  style={{
+                    pointerEvents: active ? "auto" : "none",
+                    zIndex: active ? 2 : exiting ? 1 : 0
+                  }}
+                >
+                  {entry.content}
+                </motion.section>
+              );
+            })}
           </div>
         </div>
       </div>
     </aside>
   );
-}
-
-function SidebarDeckPage({
-  page,
-  activePage,
-  transitionFrom,
-  reducedMotion,
-  id,
-  labelledBy,
-  testId,
-  className,
-  pageRef,
-  onEntered,
-  children
-}: {
-  page: LyricsSidebarPage;
-  activePage: LyricsSidebarPage;
-  transitionFrom: LyricsSidebarPage | null;
-  reducedMotion: boolean;
-  id?: string;
-  labelledBy: string;
-  testId?: string;
-  className: string;
-  pageRef?: Ref<HTMLElement>;
-  onEntered: (page: LyricsSidebarPage) => void;
-  children: ReactNode;
-}) {
-  const active = page === activePage;
-  const exiting = page === transitionFrom;
-  // Active and outgoing pages remain visible during transitions; other mounted pages stay hidden.
-  const visible = active || exiting;
-  const pageOffset = SIDEBAR_PAGE_INDEX[page] - SIDEBAR_PAGE_INDEX[activePage];
-
-  return (
-    <motion.section
-      ref={pageRef}
-      id={id}
-      role="tabpanel"
-      tabIndex={-1}
-      aria-labelledby={labelledBy}
-      aria-hidden={active ? undefined : true}
-      inert={active ? undefined : true}
-      hidden={!visible}
-      initial={false}
-      animate={{
-        opacity: reducedMotion ? (active ? 1 : 0) : (visible ? 1 : 0),
-        x: reducedMotion
-          ? "0%"
-          : pageOffset < 0
-            ? "-100%"
-            : pageOffset > 0
-              ? "100%"
-              : "0%"
-      }}
-      transition={reducedMotion ? reducedMotionTransition : sidebarPageTransition}
-      onAnimationComplete={() => {
-        if (active) onEntered(page);
-      }}
-      className={cn(
-        "absolute inset-0 h-full min-h-0",
-        className
-      )}
-      data-lyrics-sidebar-page={page}
-      data-testid={testId}
-      data-page-active={active ? "true" : "false"}
-      style={{
-        pointerEvents: active ? "auto" : "none",
-        zIndex: active ? 2 : exiting ? 1 : 0
-      }}
-    >
-      {children}
-    </motion.section>
-  );
-}
-
-function SidebarIconButton({
-  label,
-  icon,
-  onClick,
-  testId,
-  active = false,
-  badge = 0,
-  buttonRef
-}: {
-  label: string;
-  icon: ReactNode;
-  onClick: () => void;
-  testId?: string;
-  active?: boolean;
-  badge?: number;
-  buttonRef?: Ref<HTMLButtonElement>;
-}) {
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className={cn(
-        "app-button control-focus relative flex size-9 items-center justify-center rounded-md",
-        active && "border-[var(--control-selected-border)] bg-[rgb(var(--button-bg-hover))]"
-      )}
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      aria-pressed={active}
-      data-testid={testId}
-    >
-      {icon}
-      {badge > 0 ? (
-        <span className="absolute right-0.5 top-0.5 flex min-h-3 min-w-3 items-center justify-center rounded-full bg-[var(--control-focus-border)] px-0.5 text-[8px] font-bold text-white">
-          {Math.min(9, badge)}
-        </span>
-      ) : null}
-    </button>
-  );
-}
-
-function tabLabel(copy: LyricsWorkspaceCopy, tab: LyricsSidebarTab) {
-  if (tab === "cleanup") return copy.cleanupTab;
-  return tab === "review" ? copy.reviewTab : copy.translationTab;
-}
-
-function tabIcon(tab: LyricsSidebarTab, className = "size-4") {
-  if (tab === "cleanup") return <Eraser className={className} />;
-  return tab === "review" ? <ListChecks className={className} /> : <Languages className={className} />;
 }
