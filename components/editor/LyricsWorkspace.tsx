@@ -601,6 +601,7 @@ export function LyricsWorkspace({
           aiPanel={aiPanel}
           translationHome={translationHome}
           toolNavigation={Boolean(toolRequest)}
+          forceExpandMoreCleanup={toolRequest?.tool.id === "lrc" || toolRequest?.tool.id === "merge" || toolRequest?.tool.id === "tags"}
           onTabChange={(tab) => { setTranslationHome(false); onSidebarTabChange(tab); }}
           onCloseDrawer={closeMobileSidebar}
           onIntentHandled={() => setFocusIntent(null)}

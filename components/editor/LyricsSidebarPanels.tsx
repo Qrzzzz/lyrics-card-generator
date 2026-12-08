@@ -8,6 +8,7 @@ import {
   useMemo,
   useState
 } from "react";
+import { ChevronDown } from "lucide-react";
 import { AiTranslateButton } from "@/components/lyrics/AiTranslateButton";
 import {
   formatLyricsWorkspaceCopy,
@@ -56,6 +57,7 @@ export type LyricsSidebarPanelProps = {
   onSplitAlternatingLyrics: (lyrics: string, translationText: string) => void;
   onFormatTranslation: (translationText: string) => void;
   onSwapColumns: () => void;
+  forceExpandMoreCleanup?: boolean;
 };
 
 export function LyricsCleanupPanel({
@@ -73,7 +75,8 @@ export function LyricsCleanupPanel({
   onInsertSeparator,
   onStripLrc,
   onMergeSelectedLines,
-  onRemoveParagraphTags
+  onRemoveParagraphTags,
+  forceExpandMoreCleanup = false
 }: LyricsSidebarPanelProps) {
   const nav = getLyricsToolsCopy(locale);
   const [showKeepPreview, setShowKeepPreview] = useState(false);
@@ -81,6 +84,7 @@ export function LyricsCleanupPanel({
   const [showLrcPreview, setShowLrcPreview] = useState(false);
   const [showTagPreview, setShowTagPreview] = useState(false);
   const [showRemoveAllPreview, setShowRemoveAllPreview] = useState(false);
+  const [moreExpanded, setMoreExpanded] = useState(false);
   const synchronizedActive = synchronized && translationEnabled;
 
   useEffect(() => {
@@ -98,6 +102,9 @@ export function LyricsCleanupPanel({
     [activeText, selection]
   );
   const cleanupCount = (lrcPreview.stats.timestamps ?? 0) + (lrcPreview.stats.metadata ?? 0);
+  const specializedIssueCount = cleanupCount + tags.length;
+  const shouldAutoExpandMore = specializedIssueCount > 0 || selectedLineCount >= 2 || forceExpandMoreCleanup;
+  const isMoreOpen = moreExpanded || shouldAutoExpandMore;
   const activeLabel = activeEditor === "translation" ? copy.translation : copy.original;
   const scopeSummary = formatLyricsWorkspaceCopy(
     scope.hasSelection ? copy.selectedLinesScope : copy.activeColumnScope,
@@ -146,30 +153,31 @@ export function LyricsCleanupPanel({
             {synchronizedActive ? synchronizedScopeSummary : scopeSummary}
           </strong>
         </div>
-        <div
-          role="group"
-          aria-label={copy.scopeHeading}
-          className="segmented-control lyrics-sidebar-choice-grid grid grid-cols-2"
-          style={{
-            "--segmented-count": 2,
-            "--segmented-active-translate": synchronizedActive ? "100%" : "0%"
-          } as CSSProperties}
-        >
-          <span className="segmented-control__active-indicator" aria-hidden="true" />
-          <ChoiceButton
-            selected={!synchronizedActive}
-            onClick={() => setSynchronized(false)}
-            label={copy.activeColumn}
-            testId="lyrics-cleanup-scope-active"
-          />
-          <ChoiceButton
-            selected={synchronizedActive}
-            onClick={() => setSynchronized(true)}
-            label={copy.alignedColumns}
-            testId="lyrics-cleanup-scope-synchronized"
-            disabled={!translationEnabled}
-          />
-        </div>
+        {translationEnabled ? (
+          <div
+            role="group"
+            aria-label={copy.scopeHeading}
+            className="segmented-control lyrics-sidebar-choice-grid grid grid-cols-2"
+            style={{
+              "--segmented-count": 2,
+              "--segmented-active-translate": synchronizedActive ? "100%" : "0%"
+            } as CSSProperties}
+          >
+            <span className="segmented-control__active-indicator" aria-hidden="true" />
+            <ChoiceButton
+              selected={!synchronizedActive}
+              onClick={() => setSynchronized(false)}
+              label={copy.activeColumn}
+              testId="lyrics-cleanup-scope-active"
+            />
+            <ChoiceButton
+              selected={synchronizedActive}
+              onClick={() => setSynchronized(true)}
+              label={copy.alignedColumns}
+              testId="lyrics-cleanup-scope-synchronized"
+            />
+          </div>
+        ) : null}
         {synchronizedActive ? (
           <p className="app-text-subtle px-0.5 text-xs leading-5">{copy.alignedColumnsHint}</p>
         ) : null}
@@ -240,7 +248,24 @@ export function LyricsCleanupPanel({
         </OperationGroup>
       </PanelSection>
 
-      <div className="grid gap-3" data-testid="lyrics-cleanup-more">
+      <details
+        className="lyrics-sidebar-more"
+        data-testid="lyrics-cleanup-more"
+        open={isMoreOpen}
+        onToggle={(event) => setMoreExpanded(event.currentTarget.open)}
+      >
+        <summary className="lyrics-sidebar-more__summary control-focus">
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate">{copy.moreCleanupHeading}</span>
+            {specializedIssueCount > 0 ? (
+              <span className="status-info rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold">
+                {Math.min(99, specializedIssueCount)}
+              </span>
+            ) : null}
+          </span>
+          <ChevronDown className="lyrics-sidebar-more__chevron size-4" aria-hidden="true" />
+        </summary>
+        <div className="lyrics-sidebar-more__content">
 
           <OperationGroup title={copy.lrcHeading} testId="lyrics-cleanup-section-lrc">
             <OperationItem>
@@ -306,7 +331,8 @@ export function LyricsCleanupPanel({
               ) : null}
             </OperationItem>
           </OperationGroup>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

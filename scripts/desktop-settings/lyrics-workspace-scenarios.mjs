@@ -406,7 +406,7 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   const previewFixture = "[Verse 1]\n[00:01.00]World\nEnd";
   await fillExact(originalLyrics, previewFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
-  assert.equal(await ctx.page.getByTestId("lyrics-cleanup-more").getAttribute("open"), null, "cleanup tools do not require a disclosure");
+  assert.notEqual(await ctx.page.getByTestId("lyrics-cleanup-more").getAttribute("open"), null, "specialized cleanup disclosure auto-expands when LRC or paragraph tags are detected");
   await ctx.page.getByTestId("lyrics-cleanup-lrc-preview").click();
   await ctx.page.getByTestId("lyrics-cleanup-lrc-preview-result").waitFor({ state: "visible" });
   assert.equal(
