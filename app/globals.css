@@ -4,25 +4,25 @@
 
 /* Global font registration and theme-token defaults for the desktop application. */
 @font-face {
-font-family: "Mona Sans"
-src: url("/fonts/MonaSans-VF.woff2?v=62e40f6e14e5bbb9") format("woff2")
-font-style: normal
-font-weight: 200 900
-font-display: swap
+  font-family: "Mona Sans";
+  src: url("/fonts/MonaSans-VF.woff2?v=62e40f6e14e5bbb9") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
 }
 @font-face {
-font-family: "Mona Sans"
-src: url("/fonts/MonaSans-Italic-VF.woff2?v=6dd9d760c5fc0c9a") format("woff2")
-font-style: italic
-font-weight: 200 900
-font-display: swap
+  font-family: "Mona Sans";
+  src: url("/fonts/MonaSans-Italic-VF.woff2?v=6dd9d760c5fc0c9a") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
 }
 @font-face {
-font-family: "Source Han Sans SC"
-src: url("/fonts/SourceHanSansSC-Bold.otf?v=3baae4d7da5af781") format("opentype")
-font-weight: 700
-font-style: normal
-font-display: swap
+  font-family: "Source Han Sans SC";
+  src: url("/fonts/SourceHanSansSC-Bold.otf?v=3baae4d7da5af781") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 :root {
   color-scheme: dark;
@@ -30,26 +30,26 @@ font-display: swap
   --font-source-han-serif-heavy: "Source Han Serif Heavy Local";
 }
 @font-face {
-font-family: "Source Han Sans Heavy Local"
-src: url("/fonts/SourceHanSansSC-Heavy.otf?v=4a8b2ee4f041fa56") format("opentype")
-font-display: swap
+  font-family: "Source Han Sans Heavy Local";
+  src: url("/fonts/SourceHanSansSC-Heavy.otf?v=4a8b2ee4f041fa56") format("opentype");
+  font-display: swap;
 }
 @font-face {
-font-family: "Source Han Sans SC"
-font-weight: 900
-font-style: normal
-src: url("/fonts/SourceHanSansSC-Heavy.otf?v=4a8b2ee4f041fa56") format("opentype")
-font-display: swap
+  font-family: "Source Han Sans SC";
+  font-weight: 900;
+  font-style: normal;
+  src: url("/fonts/SourceHanSansSC-Heavy.otf?v=4a8b2ee4f041fa56") format("opentype");
+  font-display: swap;
 }
 @font-face {
-font-family: "Source Han Serif Heavy Local"
-src: url("/fonts/SourceHanSerifSC-Heavy.otf?v=d033af54f9653047") format("opentype")
-font-display: swap
+  font-family: "Source Han Serif Heavy Local";
+  src: url("/fonts/SourceHanSerifSC-Heavy.otf?v=d033af54f9653047") format("opentype");
+  font-display: swap;
 }
 @font-face {
-font-family: "Source Han Serif SC"
-src: url("/fonts/SourceHanSerifSC-Heavy.otf?v=d033af54f9653047") format("opentype")
-font-display: swap
+  font-family: "Source Han Serif SC";
+  src: url("/fonts/SourceHanSerifSC-Heavy.otf?v=d033af54f9653047") format("opentype");
+  font-display: swap;
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; background: transparent; }
