@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.10.9.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.10.10.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.9.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.10.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.10.9 · Notas de la versión
+### v6.10.10 · Notas de la versión
 
 **2026-12-08**
 
-Se corrigió la barra de pasos en compactChrome que forzaba 6 columnas anulando useBalancedStepperLayout y se alineó la medición de estilos; se unificaron el nombre y el diseño del acceso a comandos globales entre el encabezado y los ajustes, eliminando el botón de búsqueda duplicado y el conflicto de Ctrl+K; la navegación entre pasos para insertar separadores ahora localiza la herramienta sin alterar de inmediato la primera línea; se conserva el historial de deshacer/rehacer al alternar la traducción; se añadió una explicación y un botón para volver al modo Letra desde el modo Instrumental; y se completaron los avisos de formato M4A y motivos de deshabilitación de obtención de letras en los seis idiomas.
+Mejora integral de la experiencia en el espacio de trabajo de Letras (paso 2): los encabezados de columna ahora muestran conteo de líneas, un acceso directo para añadir traducción en modo monolingüe y una insignia clicable para localizar desajustes de líneas; la barra de comandos incorpora un indicador compacto del límite de líneas de exportación y reduce el umbral de etiquetas a 960 px; el aviso de operación con deshacer se eleva sobre la división con botón de cierre para permanecer visible al contraer la barra lateral; la pestaña Limpieza oculta el selector sincronizado en modo monolingüe y agrupa las herramientas especializadas en un desplegable con apertura automática; y se añade un divisor redimensionable con ratón y teclado entre el editor y la barra lateral.
 
-[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
+[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
 
 <a id="funciones-principales"></a>
 

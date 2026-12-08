@@ -555,6 +555,7 @@ export function useLyricsWorkspaceDocumentController({
     cleanParagraphTags,
     cleanPaste,
     currentPosition,
+    dismissFeedback: () => setFeedback(null),
     feedback,
     formatTranslation,
     handleTranslationEnabledChange,

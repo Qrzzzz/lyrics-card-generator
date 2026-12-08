@@ -100,6 +100,12 @@ async function verifyLocaleCopy() {
     const wsCopy = await loadLyricsWorkspaceCopy(locale);
     assert.ok(wsCopy.instrumentalEmptyHint.length > 0, `${locale} instrumentalEmptyHint copy`);
     assert.ok(wsCopy.switchToLyricsMode.length > 0, `${locale} switchToLyricsMode copy`);
+    assert.ok(wsCopy.columnLines.includes("{count}"), `${locale} columnLines copy`);
+    assert.ok(wsCopy.addTranslation.length > 0, `${locale} addTranslation copy`);
+    assert.ok(wsCopy.lineDiffBadge.includes("{count}"), `${locale} lineDiffBadge copy`);
+    assert.ok(wsCopy.lineBudgetCompact.includes("{total}"), `${locale} lineBudgetCompact copy`);
+    assert.ok(wsCopy.dismissFeedback.length > 0, `${locale} dismissFeedback copy`);
+    assert.ok(wsCopy.resizeWorkspace.length > 0, `${locale} resizeWorkspace copy`);
   }
 }
 void verifyLocaleCopy().then(() => {

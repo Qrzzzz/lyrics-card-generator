@@ -92,7 +92,13 @@ const copy: LyricsWorkspaceCopy = {
     undoneResult: "Annulé : {label}",
     redoneResult: "Rétabli : {label}",
     instrumentalEmptyHint: "Le type de contenu est réglé sur Instrumental, l’éditeur de paroles est donc masqué. Revenez au mode Paroles pour saisir ou modifier des paroles.",
-    switchToLyricsMode: "Passer en mode Paroles"
+    switchToLyricsMode: "Passer en mode Paroles",
+    columnLines: "{count} lignes",
+    addTranslation: "Ajouter une traduction",
+    lineDiffBadge: "Écart : {count}",
+    lineBudgetCompact: "{total} / {max}",
+    dismissFeedback: "Fermer l’avis",
+    resizeWorkspace: "Redimensionner l’éditeur de paroles et la barre d’outils"
   };
 
 export default copy;

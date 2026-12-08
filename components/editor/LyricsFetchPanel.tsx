@@ -199,7 +199,7 @@ export function LyricsFetchPanel({
         data-testid="lyrics-command-fetch"
       >
         <WandSparkles className={cn("size-3.5", status === "loading" && "animate-pulse")} />
-        <span className="hidden min-[1080px]:inline">
+        <span className="hidden min-[960px]:inline">
           {status === "loading" ? t("fetchingLyrics") : t("tryFetchLyrics")}
         </span>
       </button>

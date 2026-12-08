@@ -219,7 +219,7 @@ export async function assertLyricsWorkspace(width, height) {
     Math.abs(result.tools.x - result.documentColumn.right - expandedGap) <= 1,
     `${width}x${height} places the tools after one fixed 8px gutter: ${JSON.stringify({ document: result.documentColumn, tools: result.tools })}`
   );
-  assert.equal(result.resizerCount, 0, `${width}x${height} exposes no adjustable column separator`);
+  assert.equal(result.resizerCount, 1, `${width}x${height} exposes the adjustable column separator`);
   assert.equal(result.sidebarToggleCount, 1, `${width}x${height} exposes a desktop collapse control`);
   assert.equal(result.statusInsideCommandBar, true, `${width}x${height} keeps cursor and scope status inside the top command bar`);
   assert.equal(result.editor.scrollHeight, result.editor.clientHeight, `${width}x${height} prevents editor-root scrolling`);
@@ -406,7 +406,7 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   const previewFixture = "[Verse 1]\n[00:01.00]World\nEnd";
   await fillExact(originalLyrics, previewFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
-  assert.equal(await ctx.page.getByTestId("lyrics-cleanup-more").getAttribute("open"), null, "cleanup tools do not require a disclosure");
+  assert.notEqual(await ctx.page.getByTestId("lyrics-cleanup-more").getAttribute("open"), null, "specialized cleanup disclosure auto-expands when LRC or paragraph tags are detected");
   await ctx.page.getByTestId("lyrics-cleanup-lrc-preview").click();
   await ctx.page.getByTestId("lyrics-cleanup-lrc-preview-result").waitFor({ state: "visible" });
   assert.equal(
@@ -547,14 +547,14 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   );
   await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
   assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-active").getAttribute("aria-pressed"),
-    "true",
-    "disabling translation resets cleanup to the explicit active-column scope"
+    await ctx.page.getByTestId("lyrics-cleanup-scope-synchronized").count(),
+    0,
+    "disabling translation hides the aligned-column scope switcher in single-column mode"
   );
-  assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-synchronized").getAttribute("aria-pressed"),
-    "false",
-    "a hidden translation column cannot leave synchronized cleanup selected"
+  assert.match(
+    await ctx.page.getByTestId("lyrics-cleanup-scope-summary").textContent(),
+    /原文全栏/,
+    "disabling translation resets cleanup summary to the visible original column"
   );
   await activateLyricsTool("paste");
   assert.equal(

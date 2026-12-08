@@ -19,7 +19,7 @@
 <p>
   <strong>導覽</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下載最新版</a> ·
-  <a href="../releases/v6.10.9.zh-TW.md">發布說明</a> ·
+  <a href="../releases/v6.10.10.zh-TW.md">發布說明</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="../development.zh-CN.md">本機開發</a> ·
   <a href="../../LICENSE">授權條款</a>
@@ -72,19 +72,19 @@
 
 
 
-* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.9.exe`
+* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.10.exe`
 
 從 v6.2.2 起僅提供 Windows x64 Setup 安裝程式。
 
 > 目前版本尚未進行程式碼簽章。Windows 可能顯示 SmartScreen 提示，這是未簽章個人應用常見現象。
 
-### v6.10.9 · 發布說明
+### v6.10.10 · 發布說明
 
 **2026-12-08**
 
-修復步驟條在 compactChrome 下強制鎖死 6 欄的問題，使自適應換行與量測基準恢復一致；統一編輯器頂欄與設定頁的全域命令入口命名與樣式，移除歌詞側欄重複搜尋按鈕並消除 Ctrl+K 快捷鍵衝突；最佳化跨步驟「前往歌詞插入分隔符」為定位工具而非直接改寫第 1 行；保留切換「啟用翻譯」時的復原／重做歷史；為純音樂模式的歌詞頁補充說明與一鍵切回歌詞模式按鈕；同步補齊六語言本機音訊 M4A 格式說明與無音樂連結時「取得歌詞」的停用原因提示。
+全面最佳化步驟 2 歌詞工作區體驗：原文與譯文欄頭新增行數統計、單語一鍵「新增譯文」快捷入口與雙語錯行定位徽章；命令列前置常駐匯出行數預算膠囊並放寬按鈕文字顯示斷點（960px）；將操作結果與「立即復原」回饋條提升至命令列下方並支援手動關閉，收合側欄後依然可見；整理面板在單語模式隱藏不可用的原譯同步開關並將低頻專項工具歸入支援自動展開的「更多整理」摺疊區；桌面端新增可拖曳／鍵盤微調的編輯區與工具側欄分隔線。
 
-[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
+[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
 
 <a id="主要功能"></a>
 

@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Latest Release</a> ·
-  <a href="../releases/v6.10.9.en.md">Release Notes</a> ·
+  <a href="../releases/v6.10.10.en.md">Release Notes</a> ·
   <a href="#features">Features</a> ·
   <a href="../development.en.md">Local Development</a> ·
   <a href="../../LICENSE">License</a>
@@ -75,19 +75,19 @@ Paste a song link or enter song information manually, edit lyrics, translations,
 
 
 
-* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.9.exe`
+* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.10.exe`
 
 Starting with v6.2.2, Windows x64 Setup is the only distributed desktop package.
 
 > The current build is not code-signed. Windows may show a SmartScreen warning, which is common for unsigned personal applications.
 
-### v6.10.9 · Release Notes
+### v6.10.10 · Release Notes
 
 **2026-12-08**
 
-Fixed the compactChrome stepper overriding useBalancedStepperLayout so step rows wrap cleanly with matching measurement styles; unified global command entry naming and styling across the editor header and settings while removing the duplicate sidebar search button and Ctrl+K shortcut conflict; changed cross-step separator navigation to locate the tool instead of immediately mutating line 1; preserved undo/redo history when toggling translation; added a clear explanation and one-click switch back to Lyrics mode in Instrumental mode; and updated all six locales with M4A local audio copy and fetch-lyrics disabled-state reasons.
+Upgraded the Step 2 Lyrics Workspace UX: added live line counts, a one-click Add Translation shortcut in single-column mode, and a clickable line-mismatch locator badge to column headers; surfaced a compact export line-budget pill in the command bar and lowered toolbar label breakpoints to 960px; lifted the operation feedback and Undo banner above the split so it stays visible and dismissible even when the sidebar is collapsed; decluttered the Cleanup tab by hiding the aligned-column switcher in single-column mode and folding specialized tools into an auto-expanding More Cleanup disclosure; and added a pointer/keyboard-resizable split between the lyrics editor and tools sidebar.
 
-[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
+[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
 
 <a id="features"></a>
 

@@ -92,7 +92,13 @@ const copy: LyricsWorkspaceCopy = {
     undoneResult: "Deshecho: {label}",
     redoneResult: "Rehecho: {label}",
     instrumentalEmptyHint: "El tipo de contenido está en Instrumental, por lo que el editor de letras está oculto. Vuelve al modo Letra para añadir o editar la letra.",
-    switchToLyricsMode: "Cambiar a modo Letra"
+    switchToLyricsMode: "Cambiar a modo Letra",
+    columnLines: "{count} líneas",
+    addTranslation: "Añadir traducción",
+    lineDiffBadge: "Dif. {count}",
+    lineBudgetCompact: "{total} / {max}",
+    dismissFeedback: "Cerrar aviso",
+    resizeWorkspace: "Ajustar el ancho del editor de letras y la barra de herramientas"
   };
 
 export default copy;
