@@ -134,6 +134,9 @@ export function LyricEditor() {
   ) => {
     store.dispatch({ type: "SET_PERSISTENCE_ISSUE", source, issue });
   }, [store]);
+  const handleHistoryRecoveryNotice = useCallback((message: string) => {
+    store.dispatch({ type: "SET_HISTORY_RECOVERY_MESSAGE", message });
+  }, [store]);
   const exportCardRef = useRef<HTMLElement | null>(null);
   const autoWidthMeasurementRef = useRef<HTMLDivElement | null>(null);
   const landscapeMeasurementRef = useRef<HTMLDivElement | null>(null);
@@ -650,7 +653,7 @@ export function LyricEditor() {
             />
             {isDesktopShell ? (
               <DeferredHistorySurface
-                onRecoveryNotice={(message) => store.dispatch({ type: "SET_HISTORY_RECOVERY_MESSAGE", message })}
+                onRecoveryNotice={handleHistoryRecoveryNotice}
                 mounted={mountedSurfaces.history}
                 isActive={isHistorySurfaceOpen}
                 locale={state.locale}
