@@ -48,8 +48,10 @@ Release reruns are idempotent. A newer successful CI rerun for the same SHA is
 accepted, a missing/pending/skipped/neutral/failed required check is rejected,
 and an existing published Release is verified before becoming a no-op. The
 remote tag, main ancestry, merged-PR provenance, configured approval policy,
-and CI evidence are checked again before any Release mutation and immediately
-before a verified draft becomes public.
+and CI evidence are verified in the `authorize` job before building release assets,
+and the checked-out SHA and tested bundle `SHA256SUMS` (plus existing draft asset
+metadata when reusing a draft) are verified before creating and publishing the
+GitHub Release.
 
 ## Required GitHub rules
 
