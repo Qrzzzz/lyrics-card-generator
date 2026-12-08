@@ -4,7 +4,7 @@ import type { AppState, CardStyle, CoverArtworkAnalysis, Locale, SongInfo } from
 import type { createT } from "@/lib/i18n";
 import { getCardSize } from "@/lib/card-size";
 import { EXPORT_FORMAT_OPTIONS, type ExportFormatId } from "@/lib/settings/types";
-import { cloneLyricDocument, serializeLyricDocumentSource, type LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import { cloneLyricDocument, serializeLyricDocumentSource, type LyricDocumentV2 } from "@/lib/lyrics-document";
 import { withLyricDocument } from "@/lib/lyrics-document-state";
 import { sanitizeFilePart } from "@/lib/utils";
 import { createLandscapeMeasurementKey } from "@/lib/landscape-measurement-key";

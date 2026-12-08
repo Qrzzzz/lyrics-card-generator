@@ -3,7 +3,7 @@ import { Languages, Search, PanelRightClose, PanelRightOpen, Redo2, Undo2 } from
 import type { ReactNode, Ref } from "react";
 import { formatLyricsWorkspaceCopy, type LyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
 import type { ExportLyricLineStatus } from "@/lib/lyrics-document";
-import type { LyricsSidebarTab } from "@/lib/lyrics-workbench";
+import type { LyricsSidebarTab } from "@/lib/lyrics-document";
 import { cn } from "@/lib/utils";
 export type LyricsCommandIntent = "ai";
 export function LyricsCommandBar({

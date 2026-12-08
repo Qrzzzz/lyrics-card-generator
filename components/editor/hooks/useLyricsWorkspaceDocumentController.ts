@@ -43,12 +43,12 @@ import {
   type LyricsSelectionSnapshot,
   type LyricsTextSelection,
   type LyricsWorkbenchEditor
-} from "@/lib/lyrics-workbench";
+} from "@/lib/lyrics-document";
 import {
   reconcileLyricDocumentV2,
   serializeLyricDocument,
   type LyricDocumentV2
-} from "@/lib/lyrics-document-v2";
+} from "@/lib/lyrics-document";
 
 type UseLyricsWorkspaceDocumentControllerOptions = {
   copy: LyricsWorkspaceCopy;

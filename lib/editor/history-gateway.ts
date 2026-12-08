@@ -2,7 +2,7 @@ import { createAppRequestHeaders } from "@/lib/app-request";
 import { getLyricsCardDesktopApi, type LyricsCardDesktopApi } from "@/lib/desktop-api";
 import { replaceSongDocument, type DocumentImportIntent, type DocumentTransactionController } from "@/lib/editor/document-transactions";
 import { withLyricDocument } from "@/lib/lyrics-document-state";
-import { migrateLyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import { migrateLyricDocumentV2 } from "@/lib/lyrics-document-migrate";
 import { MAX_LOCAL_AUDIO_BYTES } from "@/lib/local-audio-limits";
 import type { AppState, ParsedSongData, SongInfo } from "@/lib/types";
 import type { ImportHistoryManualSnapshot, ImportHistoryReplayAudioFile, ImportHistoryReplayResult } from "@/lib/import-history";

@@ -16,7 +16,7 @@ import {
   getLandscapeLyricsWidthCandidates,
   normalizeLandscapeLayoutSettings
 } from "@/lib/landscape-plan";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 import type { AppState, CardStyle, CoverArtworkAnalysis, Locale, SongInfo } from "@/lib/types";
 
 const OFFSCREEN_BASE_STYLE: CSSProperties = {

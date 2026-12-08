@@ -13,7 +13,7 @@ import { FONT_PREVIEW_COLORS, FONT_PREVIEW_PALETTE, FONT_SCHEME_PRESETS, identif
 import { messages, createT } from "../../lib/i18n";
 import { getActiveFontMode, getResolvedFontStyle, quoteSingleFontFamily, sanitizeCssFontFamilyName } from "../../lib/fonts";
 import { buildFontOptions, previewTextForCategory } from "../../lib/font-picker-options";
-import { formatChineseTranslation, splitAlternatingLyrics } from "../../lib/lyric-format";
+import { formatChineseTranslation, splitAlternatingLyrics } from "../../lib/lyrics-document";
 import type { CardStyle, AppState, Locale } from "../../lib/types";
 import { compareVersionStrings } from "../../lib/version-compare";
 import { extractAppleTrackId } from "../../lib/parsers/apple";
@@ -39,7 +39,7 @@ import { createRequire } from "node:module";
 import { EditorAutosave } from "../../lib/persistence/editor-autosave";
 import { createEditorDraftSnapshot, editorDraftChangeKey, restoreEditorDraft } from "../../lib/editor-draft";
 import { withLyricPlainText } from "../../lib/lyrics-document-state";
-import { getLyricDocumentRows } from "../../lib/lyrics-document-v2";
+import { getLyricDocumentRows } from "../../lib/lyrics-document";
 import { applyEditorStyleChange } from "../../lib/editor/apply-style-change";
 import { ShutdownCoordinator } from "../../lib/persistence/shutdown-coordinator";
 import { EXAMPLE_SONGS, EXAMPLE_TRANSLATION_LANGUAGES, resolveExampleTranslation } from "../../lib/examples";

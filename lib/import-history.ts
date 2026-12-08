@@ -1,10 +1,6 @@
 import type { SongSource } from "@/lib/types";
-import {
-  cloneLyricDocument,
-  migrateLyricDocumentV2,
-  serializeLyricDocument,
-  type LyricDocumentV2
-} from "@/lib/lyrics-document-v2";
+import { cloneLyricDocument, serializeLyricDocument, type LyricDocumentV2 } from "@/lib/lyrics-document";
+import { migrateLyricDocumentV2 } from "@/lib/lyrics-document-migrate";
 
 export type ImportHistoryKind = "link" | "search" | "local-audio" | "manual-cover" | "manual-save" | "draft";
 export type ImportHistoryFileKind = Extract<ImportHistoryKind, "local-audio" | "manual-cover">;

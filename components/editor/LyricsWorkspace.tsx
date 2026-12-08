@@ -42,9 +42,9 @@ import {
   type LyricsDocumentSnapshot,
   type LyricsSidebarTab,
   type LyricsWorkbenchEditor
-} from "@/lib/lyrics-workbench";
+} from "@/lib/lyrics-document";
 import type { ContentMode, Locale } from "@/lib/types";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 import { cn } from "@/lib/utils";
 
 type LyricsWorkspaceProps = {

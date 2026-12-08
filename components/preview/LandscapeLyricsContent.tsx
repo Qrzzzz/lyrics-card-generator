@@ -1,7 +1,7 @@
 "use client";
 
 import { withAlpha } from "@/lib/palette-background";
-import { getLyricDocumentRows, type LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import { getLyricDocumentRows, type LyricDocumentV2 } from "@/lib/lyrics-document";
 import { cn } from "@/lib/utils";
 import { LyricSeparator } from "@/components/preview/LyricSeparator";
 import type { LyricSeparatorStyle } from "@/lib/lyric-separator";

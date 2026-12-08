@@ -4,7 +4,7 @@ import {
   serializeLyricDocumentTranslation,
   type LyricDocumentV2,
   type LyricUnitTranslationUpdate
-} from "@/lib/lyrics-document-v2";
+} from "@/lib/lyrics-document";
 
 export class StructuredTranslationError extends Error {
   constructor(message: string) {

@@ -10,7 +10,7 @@ import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { LyricCardPreview } from "@/components/preview/LyricCardPreview";
 import { FIXED_WHITE_TEXT_COLOR } from "@/lib/card-style-normalize";
 import type { createT } from "@/lib/i18n";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 import { motionDurations, motionEasings, reducedMotionTransition } from "@/lib/motion/tokens";
 import type { CardStyle, CoverArtworkAnalysis, FontScheme, Locale, SongInfo } from "@/lib/types";
 

@@ -29,7 +29,7 @@ import type { ExportCardReadinessStore } from "@/components/editor/hooks/useExpo
 import type { AISettingsSummary, AITranslationPhase } from "@/lib/ai/client";
 import type { createT } from "@/lib/i18n";
 import { revokeReplacedBlobUrl } from "@/lib/object-url-lifecycle";
-import type { LyricsDocumentSnapshot, LyricsSidebarTab } from "@/lib/lyrics-workbench";
+import type { LyricsDocumentSnapshot, LyricsSidebarTab } from "@/lib/lyrics-document";
 import type { DocumentImportIntent, DocumentImportKind } from "@/lib/editor/document-transactions";
 import type { SongLinkAutoParseVisitIntent } from "@/components/editor/hooks/useEditorActions";
 import type {

@@ -17,7 +17,7 @@ import {
 import { Section, ToggleRow } from "@/components/ui/controls";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import type { createT } from "@/lib/i18n";
-import { formatChineseTranslation, splitAlternatingLyrics } from "@/lib/lyric-format";
+import { formatChineseTranslation, splitAlternatingLyrics } from "@/lib/lyrics-document";
 import {
   cleanSynchronizedBlankRows,
   previewParagraphTags,
@@ -27,7 +27,7 @@ import {
   type LyricsBlankMode,
   type LyricsTextSelection,
   type LyricsWorkbenchEditor
-} from "@/lib/lyrics-workbench";
+} from "@/lib/lyrics-document";
 import type { Locale } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { getLyricsToolsCopy } from "@/lib/lyrics-tools-copy";
