@@ -638,7 +638,7 @@ test("release-powershell-syntax", async () => {
 
     const successResult = runPwsh(
       spawnFn,
-      ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", failureProbe.replace("process.exit(17)", "return;")],
+      ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", failureProbe.replace("process.exit(17)", "process.exit(0)")],
       {},
       "release policy native success probe"
     );
