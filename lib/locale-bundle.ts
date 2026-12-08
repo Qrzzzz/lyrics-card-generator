@@ -1,5 +1,5 @@
 import type { Locale } from "./types";
-import enBundle from "./locales/en.json";
+import enBundle from "./locales/en";
 
 export const SUPPORTED_LOCALES = ["zh", "zh-TW", "en", "fr", "ja", "es"] as const;
 
@@ -62,19 +62,19 @@ export async function loadLocaleBundle(locale: Locale): Promise<LocaleBundle> {
     let loaded: LocaleBundle;
     switch (locale) {
       case "zh":
-        loaded = unwrapDefault(await import("./locales/zh.json"));
+        loaded = unwrapDefault(await import("./locales/zh"));
         break;
       case "zh-TW":
-        loaded = unwrapDefault(await import("./locales/zh-TW.json"));
+        loaded = unwrapDefault(await import("./locales/zh-TW"));
         break;
       case "fr":
-        loaded = unwrapDefault(await import("./locales/fr.json"));
+        loaded = unwrapDefault(await import("./locales/fr"));
         break;
       case "ja":
-        loaded = unwrapDefault(await import("./locales/ja.json"));
+        loaded = unwrapDefault(await import("./locales/ja"));
         break;
       case "es":
-        loaded = unwrapDefault(await import("./locales/es.json"));
+        loaded = unwrapDefault(await import("./locales/es"));
         break;
       default:
         loaded = enBundle;

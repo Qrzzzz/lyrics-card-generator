@@ -1,4 +1,6 @@
-{
+import type { LocaleBundle } from "../locale-bundle";
+
+const bundle: LocaleBundle = {
   "main": {
     "settings.canvas": "內容與畫布",
     "settings.typography": "文字排版",
@@ -636,4 +638,6 @@
     "translated": "AI 譯文已寫入翻譯欄",
     "cancelled": "AI 翻譯已取消。"
   }
-}
+};
+
+export default bundle;

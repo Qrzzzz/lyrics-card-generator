@@ -1,4 +1,4 @@
-{
+const enBundle = {
   "main": {
     "settings.canvas": "Content and canvas",
     "settings.typography": "Typography",
@@ -636,4 +636,6 @@
     "translated": "AI translation added to the translation field",
     "cancelled": "AI translation cancelled."
   }
-}
+} as const;
+
+export default enBundle;

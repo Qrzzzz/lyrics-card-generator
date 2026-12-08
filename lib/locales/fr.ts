@@ -1,4 +1,6 @@
-{
+import type { LocaleBundle } from "../locale-bundle";
+
+const bundle: LocaleBundle = {
   "main": {
     "settings.canvas": "Contenu et canevas",
     "settings.typography": "Typographie",
@@ -636,4 +638,6 @@
     "translated": "Traduction IA ajoutée au champ de traduction",
     "cancelled": "Traduction par IA annulée."
   }
-}
+};
+
+export default bundle;
