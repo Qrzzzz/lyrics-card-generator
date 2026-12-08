@@ -1,10 +1,14 @@
 const {
   INVALID_BASE_URL_ERROR_CODE, INSECURE_BASE_URL_ERROR_CODE,
   buildChatCompletionsRequestBody: buildProviderChatCompletionsRequestBody,
-  getChatCompletionMessage, getChatCompletionsUrl: resolveProviderChatCompletionsUrl,
-  readProviderError: readNormalizedProviderError, readProviderResponseBody
-} = require("./provider-response");
-const { AIStreamError, assertAICompletionBudgets, consumeOpenAICompatibleSSE, createAIStreamDeadline } = require("./ai-stream");
+  getChatCompletionsUrl: resolveProviderChatCompletionsUrl
+} = require("../shared/provider-request");
+const {
+  getChatCompletionMessage,
+  readProviderError: readNormalizedProviderError,
+  readProviderResponseBody
+} = require("../shared/provider-response");
+const { AIStreamError, assertAICompletionBudgets, consumeOpenAICompatibleSSE, createAIStreamDeadline } = require("../shared/ai-stream");
 
 function resolveAIProviderEndpoint(baseUrl) {
   try {

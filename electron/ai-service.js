@@ -2,7 +2,7 @@ const { AISettingsStore } = require("./ai-settings-store");
 const { AIRequestRegistry } = require("./ai-request-registry");
 const { DEFAULT_AI_SETTINGS, normalizeAISettings } = require("../shared/ai-settings");
 const { isValidAIRequestId, parseAITranslationRequest } = require("../shared/ai-request-contract");
-const { testProviderConnection: defaultConnectionTest } = require("./provider-response");
+const { testProviderConnection: defaultConnectionTest } = require("../shared/provider-response");
 const { streamAITranslationInMain: defaultTranslation, resolveAIProviderEndpoint, createAIError } = require("./ai-translation");
 
 /** Owns credentials, settings serialization and sender-scoped transport generations. */

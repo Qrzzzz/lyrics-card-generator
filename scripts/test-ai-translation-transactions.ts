@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { consumeOpenAICompatibleSSE } from "../electron/ai-stream";
+import { consumeOpenAICompatibleSSE } from "../shared/ai-stream";
 import { parseStructuredTranslation } from "../lib/ai/structured-translation";
 import { clearLyricContent } from "../lib/clear-content";
 import { defaultState } from "../components/editor/editor-defaults";

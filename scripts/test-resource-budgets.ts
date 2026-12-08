@@ -38,7 +38,7 @@ import {
   assertAICompletionBudgets,
   consumeOpenAICompatibleSSE,
   resourceBudgets
-} from "../electron/ai-stream";
+} from "../shared/ai-stream";
 import { readProviderResponseBody } from "../lib/ai/provider-response";
 import { APP_REQUEST_HEADER_NAME, APP_REQUEST_HEADER_VALUE } from "../lib/app-request";
 
@@ -468,7 +468,7 @@ async function assertProviderBodyBudgets() {
   await assert.rejects(readProviderResponseBody(declared), ResponseBodyLimitExceededError);
 
   const require = createRequire(import.meta.url);
-  const electronProvider = require("../electron/provider-response.js") as {
+  const electronProvider = { ...require("../shared/provider-request.js"), ...require("../shared/provider-response.js") } as {
     readProviderResponseBody(response: Response, signal?: AbortSignal): Promise<unknown>;
   };
   await assert.rejects(

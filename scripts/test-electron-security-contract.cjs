@@ -7,8 +7,8 @@ const { assertTrustedIpcEvent, isTrustedIpcEvent } = require("../electron/ipc-se
 const { normalizeLoopbackHttpUrl, resolveLocalAppUrl } = require("../electron/local-app-url");
 const { createManualSaveIpcHandlers } = require("../electron/manual-save-ipc");
 const { createImportFileCapabilityRegistry } = require("../electron/import-file-capabilities");
-const { registerPreferencesIpc } = require("../electron/ipc/preferences-ipc");
-const { writeHistoryRecoveryCopy } = require("../electron/import-history-storage");
+const { registerPreferencesIpc } = require("../electron/ipc/register-desktop-ipc");
+const { writeHistoryRecoveryCopy } = require("../electron/import-history");
 const { isAllowedLocalNavigation, parseAllowedExternalUrl } = require("../electron/url-policy");
 
 const localUrl = "http://127.0.0.1:43123";
