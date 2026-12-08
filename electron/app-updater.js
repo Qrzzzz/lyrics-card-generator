@@ -22,17 +22,27 @@ function isNewer(latest, current) {
 }
 
 /**
+ * @typedef {{
+ *   phase: "idle" | "checking" | "latest" | "available" | "downloading" | "downloaded" | "installing" | "error",
+ *   currentVersion: string,
+ *   latestVersion?: string,
+ *   percent?: number,
+ *   error?: "network" | "timeout" | "metadata" | "integrity" | "unsupported" | "save" | "installError"
+ * }} DesktopUpdateState
+ */
+
+/**
  * Keep URLs and installer paths in main. The renderer can only check, consent,
  * cancel, or request installation of the already verified current candidate.
  * @param {{currentVersion: string, supported: boolean, resolveReleaseUrl: (url: string) => Promise<string>,
  * createUpdater: () => import('electron-updater').NsisUpdater,
  * createCancellationToken: () => import('builder-util-runtime').CancellationToken,
  * confirm: (version: string) => Promise<boolean>,
- * emit: (state: import('../lib/desktop-update').DesktopUpdateState) => void,
+ * emit: (state: DesktopUpdateState) => void,
  * requestClose: () => boolean}} options
  */
 function createAppUpdater(options) {
-  /** @type {import('../lib/desktop-update').DesktopUpdateState} */
+  /** @type {DesktopUpdateState} */
   let state = { phase: "idle", currentVersion: options.currentVersion };
   /** @type {import('electron-updater').NsisUpdater | null} */
   let updater = null;
@@ -44,7 +54,7 @@ function createAppUpdater(options) {
 
   function getState() { return { ...state }; }
 
-  /** @param {Partial<import('../lib/desktop-update').DesktopUpdateState>} next */
+  /** @param {Partial<DesktopUpdateState>} next */
   function publish(next) {
     state = { ...state, error: undefined, percent: undefined, ...next };
     options.emit({ ...state });
