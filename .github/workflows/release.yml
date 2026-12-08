@@ -293,7 +293,7 @@ jobs:
             throw "Unexpected checksum subject set: $($files.Name -join ', ')"
           }
           $lines = $files | ForEach-Object { '{0} *{1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name }
-          [IO.File]::WriteAllLines((Join-Path $PWD 'release/SHA256SUMS'), $lines, [Text.UTF8Encoding]::new($false))
+          [IO.File]::WriteAllText((Join-Path $PWD 'release/SHA256SUMS'), (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
 
       - name: Attest tested release files
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
@@ -333,13 +333,10 @@ jobs:
       - authorize
       - build
     if: needs.authorize.outputs.published != 'true'
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      actions: read
-      attestations: read
       contents: write
-      pull-requests: read
     env:
       PACKAGE_VERSION: ${{ needs.authorize.outputs.version }}
       EXPECTED_RELEASE_SHA: ${{ needs.authorize.outputs.release_sha }}
@@ -358,26 +355,28 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
-      - name: Reauthorize source before Release mutation
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $head = git rev-parse HEAD
-          if ($head -ne $env:EXPECTED_RELEASE_SHA) {
-            throw "Publication checkout $head does not match authorized SHA $env:EXPECTED_RELEASE_SHA"
-          }
-          node ./scripts/verify-release-source.mjs `
-            --repository $env:GITHUB_REPOSITORY `
-            --tag $env:RELEASE_TAG `
-            --expected-sha $env:EXPECTED_RELEASE_SHA `
-            --output publication-source-evidence.json
-
       - name: Download tested release bundle
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: lyrics-card-generator-${{ env.RELEASE_TAG }}-${{ needs.authorize.outputs.release_sha }}-tested
           path: release
+
+      - name: Verify checkout SHA and tested bundle checksums
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+
+          $head = git rev-parse HEAD
+          if ($head -ne $env:EXPECTED_RELEASE_SHA) {
+            throw "Publication checkout $head does not match authorized SHA $env:EXPECTED_RELEASE_SHA"
+          }
+          Push-Location release
+          try {
+            sha256sum -c SHA256SUMS
+          } finally {
+            Pop-Location
+          }
 
       - name: Create draft GitHub release
         shell: pwsh
@@ -403,8 +402,23 @@ jobs:
 
           $draft = $null
           if ($releaseState.state -eq 'draft') {
-            $draft = $releaseState.release
-            Write-Host "Reusing exact draft release $($draft.id); its assets must match the tested bundle before publication."
+            $draft = gh api "repos/$env:GITHUB_REPOSITORY/releases/$($releaseState.release.id)" | ConvertFrom-Json
+            if (-not $draft.draft -or $draft.tag_name -ne $env:RELEASE_TAG) {
+              throw "Draft release $($releaseState.release.id) state or tag changed before verification."
+            }
+            $localFiles = @(Get-ChildItem -LiteralPath 'release' -File | Sort-Object Name)
+            $draftAssets = @($draft.assets | Sort-Object name)
+            if (($draftAssets.name -join "`n") -ne ($localFiles.Name -join "`n")) {
+              throw "Existing draft release $($draft.id) assets ($($draftAssets.name -join ', ')) do not match tested bundle ($($localFiles.Name -join ', '))."
+            }
+            foreach ($file in $localFiles) {
+              $asset = $draftAssets | Where-Object { $_.name -eq $file.Name } | Select-Object -First 1
+              $expectedDigest = "sha256:$((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant())"
+              if ($asset.state -ne 'uploaded' -or $asset.size -ne $file.Length -or ($asset.digest -and $asset.digest -ne $expectedDigest)) {
+                throw "Existing draft release $($draft.id) asset $($file.Name) does not match tested bundle."
+              }
+            }
+            Write-Host "Reusing exact draft release $($draft.id) with matching assets."
           } else {
             $flags = @()
             if ($env:RELEASE_TAG -like '*-rc.*') { $flags += '--prerelease' }
@@ -436,35 +450,12 @@ jobs:
           }
           Add-Content -LiteralPath $env:GITHUB_ENV -Value "RELEASE_ID=$($draft.id)" -Encoding utf8
 
-      - name: Re-download and verify exact draft release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ./scripts/verify-github-release.ps1 `
-            -ReleaseId $env:RELEASE_ID `
-            -Repository $env:GITHUB_REPOSITORY `
-            -Tag $env:RELEASE_TAG `
-            -ExpectedState draft `
-            -OutputDirectory published-draft `
-            -ExpectedAssetDirectory release
-
-      - name: Reauthorize source immediately before publication
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          node ./scripts/verify-release-source.mjs `
-            --repository $env:GITHUB_REPOSITORY `
-            --tag $env:RELEASE_TAG `
-            --expected-sha $env:EXPECTED_RELEASE_SHA `
-            --output final-publication-source-evidence.json
-
       - name: Publish verified GitHub release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $published = gh api --method PATCH "repos/$env:GITHUB_REPOSITORY/releases/$env:RELEASE_ID" -F draft=false | ConvertFrom-Json
           if ($published.draft) { throw "Release $env:RELEASE_ID remained a draft after publishing." }

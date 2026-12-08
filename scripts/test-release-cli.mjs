@@ -274,6 +274,23 @@ latestFailure.api=async path=>path.includes('/ci.yml/') ? {workflow_runs:[{...id
 await assert.rejects(probeCi(latestFailure,registeredState,'pull_request',{started:Date.now()}),/Workflow failed/,'older success never masks the newest failure');
 registrationHost.api=async path=>path.includes('/attempts/') ? {jobs:[]} : path.includes('/ci.yml/') ? {workflow_runs:[{...identity,status:'in_progress',event:'pull_request',pull_requests:[{number:1}]}]} : registrationApi(path);
 await assert.rejects(probeCi(registrationHost,registeredState,'pull_request',{started:0}),/not registered/);
+// Docs-only PR CI may skip heavy Playwright/Windows checks via scope, while main push CI must still run all required checks.
+const docsOnlyPrJobs = [
+  { name: 'scope', head_sha: sha, run_attempt: 1, status: 'completed', conclusion: 'success' },
+  { name: 'verify', head_sha: sha, run_attempt: 1, status: 'completed', conclusion: 'success' },
+  { name: 'render-boundary-regression', head_sha: sha, run_attempt: 1, status: 'completed', conclusion: 'skipped' },
+  { name: 'desktop-build', head_sha: sha, run_attempt: 1, status: 'completed', conclusion: 'skipped' },
+  { name: 'desktop-packaged-regression', head_sha: sha, run_attempt: 1, status: 'completed', conclusion: 'skipped' }
+];
+const docsOnlyHost = host();
+docsOnlyHost.api = async path => path.includes('/attempts/') ? { jobs: docsOnlyPrJobs } : path.includes('/ci.yml/') ? { workflow_runs: [{ ...identity, event: 'pull_request', pull_requests: [{ number: 1 }] }] } : registrationApi(path);
+assert.equal((await probeCi(docsOnlyHost, registeredState, 'pull_request', { started: 0 })).id, 10);
+const docsOnlyPushHost = host();
+docsOnlyPushHost.api = async path => path.includes('/attempts/') ? { jobs: docsOnlyPrJobs } : path.includes('/ci.yml/') ? { workflow_runs: [{ ...identity, event: 'push' }] } : registrationApi(path);
+await assert.rejects(probeCi(docsOnlyPushHost, { ...state(), releaseSha: sha }, 'push', { started: 0 }), /Workflow failed/);
+const partialSkipHost = host();
+partialSkipHost.api = async path => path.includes('/attempts/') ? { jobs: docsOnlyPrJobs.filter(job => job.name !== 'scope') } : path.includes('/ci.yml/') ? { workflow_runs: [{ ...identity, event: 'pull_request', pull_requests: [{ number: 1 }] }] } : registrationApi(path);
+await assert.rejects(probeCi(partialSkipHost, registeredState, 'pull_request', { started: 0 }), /Workflow failed/);
 const oldState={schema:1}; const progress=[];
 fakeTime=0; let attempts=0;
 const waiter=createWaiter({state:oldState,save(){},report:value=>progress.push(value),now:()=>fakeTime,sleep:async ms=>{fakeTime+=ms;},timeoutMinutes:2});

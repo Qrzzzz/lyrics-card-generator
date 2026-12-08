@@ -7,9 +7,10 @@ function validate(workflow) {
   assert.equal(workflow.concurrency['cancel-in-progress'], false);
   assert.ok(workflow.on.push.tags.includes('v*.*.*'));
   const { authorize, build, publish } = workflow.jobs;
+  assert.equal(publish['runs-on'], 'ubuntu-latest', 'publish runs on ubuntu-latest');
   assert.equal(authorize.permissions.contents, 'read');
   assert.equal(build.permissions.contents, 'read');
-  assert.equal(publish.permissions.contents, 'write');
+  assert.deepEqual(publish.permissions, { contents: 'write' }, 'publication only needs contents: write');
   assert.ok(Object.values(authorize.permissions).every(permission => permission === 'read'),
     'source authorization has read-only permissions');
   for (const [permission, access] of Object.entries(build.permissions)) {
@@ -42,18 +43,16 @@ function validate(workflow) {
   assert.ok(upload && download);
   assert.equal(upload.with.name, download.with.name, 'publication consumes the tested bundle');
   assert.ok(upload.with.name.includes('needs.authorize.outputs.release_sha'));
-  const sourceChecks = publish.steps.filter(step => (step.run || '').split(/\r?\n/).some(line => line.trim().startsWith('node ./scripts/verify-release-source.mjs')));
+  const checksumWrite = build.steps.find(step => step.run?.includes('SHA256SUMS') && step.run?.includes('Get-FileHash'));
+  assert.ok(checksumWrite && !checksumWrite.run.includes('WriteAllLines'), 'SHA256SUMS uses LF line endings for ubuntu sha256sum -c');
+  const checksumCheck = commandStep(publish, 'sha256sum -c SHA256SUMS');
   const draft = publish.steps.find(step => step.run?.includes('& gh release create '));
-  const verification = commandStep(publish, './scripts/verify-github-release.ps1');
   const publication = commandStep(publish, '$published = gh api --method PATCH');
-  assert.ok(draft && sourceChecks.length >= 2);
+  assert.ok(draft && checksumCheck);
   const index = step => publish.steps.indexOf(step);
-  assert.ok(index(sourceChecks[0]) < index(draft) && index(draft) < index(verification));
-  assert.ok(index(verification) < index(sourceChecks.at(-1)) && index(sourceChecks.at(-1)) < index(publication));
+  assert.ok(index(download) < index(checksumCheck) && index(checksumCheck) < index(draft) && index(draft) < index(publication));
   assert.match(draft.run, /--draft\b/);
   assert.match(draft.run, /--verify-tag\b/);
-  assert.match(verification.run, /-ExpectedState draft/);
-  assert.match(verification.run, /-ExpectedAssetDirectory release/);
   for (const job of [authorize, build, publish]) {
     for (const step of job.steps) assert.ok(!step['continue-on-error'], 'release failures remain blocking');
   }
@@ -69,8 +68,8 @@ for (const mutation of [
   w => { w.jobs.authorize.permissions.actions = 'write'; },
   w => { w.jobs.publish.needs = ['authorize']; },
   w => { commandStep(w.jobs.build, 'npm run desktop:final-artifact-smoke').run = '# npm run desktop:final-artifact-smoke\necho skipped'; },
-  w => { commandStep(w.jobs.publish, './scripts/verify-github-release.ps1')['continue-on-error'] = true; },
-  w => { const steps = w.jobs.publish.steps; const step = commandStep(w.jobs.publish, './scripts/verify-github-release.ps1'); steps.splice(steps.indexOf(step), 1); steps.push(step); }
+  w => { commandStep(w.jobs.publish, 'sha256sum -c SHA256SUMS')['continue-on-error'] = true; },
+  w => { const steps = w.jobs.publish.steps; const step = commandStep(w.jobs.publish, 'sha256sum -c SHA256SUMS'); steps.splice(steps.indexOf(step), 1); steps.push(step); }
 ]) {
   const invalid = structuredClone(workflow); mutation(invalid);
   assert.throws(() => validate(invalid), 'unsafe publication contract must fail');

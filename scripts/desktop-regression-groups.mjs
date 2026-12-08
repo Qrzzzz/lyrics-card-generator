@@ -1,12 +1,14 @@
 // Isolated scenarios own feature details; settings groups cover state handoff.
 export const desktopGroups = Object.freeze({
-  editor: [
+  ui: [
     ...['search', 'song-import', 'examples', 'fonts', 'titlebar', 'lyrics-input'].map(scenario => ({ id: `scenario-${scenario}`, command: 'desktop:scenario-test', args: [`--scenario=${scenario}`] })),
-    { id: 'settings-preferences', command: 'desktop:settings-preferences-test' }
+    { id: 'settings-preferences', command: 'desktop:settings-preferences-test' },
+    { id: 'settings-workspace', command: 'desktop:settings-workspace-test' }
   ],
-  workspace: [{ id: 'settings-workspace', command: 'desktop:settings-workspace-test' }],
-  data: ['support', 'import-history', 'autosave', 'history-transfer', 'history-budget'].map(id => ({ id, command: `desktop:${id}-test` })),
-  native: ['single-instance', 'startup-origin', 'language', 'clipboard', 'ai-errors', 'updater', 'image-output'].map(id => ({ id, command: `desktop:${id}-test` }))
+  system: [
+    ...['support', 'import-history', 'autosave', 'history-transfer', 'history-budget'].map(id => ({ id, command: `desktop:${id}-test` })),
+    ...['single-instance', 'startup-origin', 'language', 'clipboard', 'ai-errors', 'updater', 'image-output'].map(id => ({ id, command: `desktop:${id}-test` }))
+  ]
 });
 
 export function assertGroupResults(results, expected) {
