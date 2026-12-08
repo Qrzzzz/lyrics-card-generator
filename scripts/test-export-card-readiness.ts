@@ -4,7 +4,7 @@ import {
   AUTO_HEIGHT_SETTLE_TOLERANCE,
   autoCanvasHeightMeasurementSignature,
   measureAutoCanvasHeight
-} from "../components/editor/hooks/useMeasuredAutoCanvasHeight";
+} from "../components/editor/hooks/useMeasuredCardLayout";
 import {
   EXPORT_CARD_OVERFLOW_TOLERANCE,
   createExportCardMeasurementSignature,
@@ -14,11 +14,11 @@ import {
   ExportCardDomCoordinator,
   type ExportCardCoordinatorEnvironment,
   type ExportCardFontSetLike
-} from "../components/editor/hooks/export-card-dom-coordinator";
+} from "../components/editor/hooks/useExportCardReadiness";
 import {
   ExportCardReadinessStore,
   INITIAL_EXPORT_CARD_READINESS
-} from "../components/editor/hooks/export-card-readiness-store";
+} from "../components/editor/hooks/useExportCardReadiness";
 import { getPortraitLayout } from "../lib/card-layout-engine";
 import { getCardSize } from "../lib/card-size";
 import type { AppState } from "../lib/types";

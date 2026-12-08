@@ -26,7 +26,7 @@ import {
 import { Plus, X } from "lucide-react";
 import { formatLyricsWorkspaceCopy, getLyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
 import { useLyricsWorkspaceDocumentController } from "@/components/editor/hooks/useLyricsWorkspaceDocumentController";
-import { useLyricsWorkspaceSplit } from "@/components/editor/hooks/useLyricsWorkspaceSplit";
+import { useLyricsWorkspaceSplit } from "@/components/editor/hooks/useResizableSplit";
 import {
   type LyricsEditorKey,
   useLyricsViewportSession

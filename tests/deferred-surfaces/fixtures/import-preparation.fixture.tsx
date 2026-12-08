@@ -1,4 +1,4 @@
-import { EditorAILifecycle } from "@/lib/editor/editor-ai-lifecycle";
+import { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { SongLinkParser } from "../../../components/editor/SongLinkParser";

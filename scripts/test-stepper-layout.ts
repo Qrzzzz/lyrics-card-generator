@@ -4,7 +4,7 @@ import {
   __internalPreviewWorkbenchSplit,
   resolvePreviewWorkbenchSplit,
   resolvePreviewWorkbenchTrack
-} from "../components/editor/hooks/usePreviewWorkbenchSplit";
+} from "../components/editor/hooks/useResizableSplit";
 import { revokeReplacedBlobUrl } from "../lib/object-url-lifecycle";
 
 const { chooseStepperLayout } = __internalStepperLayout;

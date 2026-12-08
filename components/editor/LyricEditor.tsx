@@ -37,9 +37,11 @@ import { useEditorAutosave } from "@/components/editor/hooks/useEditorAutosave";
 import { AppMotionProvider } from "@/components/motion/AppMotionProvider";
 import { MotionPanel } from "@/components/motion/MotionPanel";
 import { PreviewPane, useDesktopPreviewViewport } from "@/components/editor/PreviewPane";
-import { ExportCardHost } from "@/components/editor/ExportCardHost";
-import { AutoWidthMeasurementHost } from "@/components/editor/AutoWidthMeasurementHost";
-import { LandscapeLayoutMeasurementHost } from "@/components/editor/LandscapeLayoutMeasurementHost";
+import {
+  AutoWidthMeasurementHost,
+  ExportCardHost,
+  LandscapeLayoutMeasurementHost
+} from "@/components/editor/CardOffscreenHosts";
 import { SettingsStepper, type SettingsStep } from "@/components/editor/SettingsStepper";
 import type { SettingsTabId } from "@/components/settings/settings-model";
 import {
@@ -49,8 +51,8 @@ import {
   useSyncedCoverProxy
 } from "@/components/editor/hooks/useLyricEditorEffects";
 import { resolveEditorThemeTokens } from "@/components/editor/resolveEditorThemeTokens";
-import { useMeasuredAutoCanvasWidth } from "@/components/editor/hooks/useMeasuredAutoCanvasWidth";
-import { useMeasuredLandscapeLayout } from "@/components/editor/hooks/useMeasuredLandscapeLayout";
+import { useMeasuredAutoCanvasWidth } from "@/components/editor/hooks/useMeasuredCardLayout";
+import { useMeasuredLandscapeLayout } from "@/components/editor/hooks/useMeasuredCardLayout";
 import {
   getLiveExportCardValidation,
   useExportCardReadiness,
@@ -79,7 +81,7 @@ import { resolveExportSafetyMessage } from "@/lib/export-safety";
 import { getExportLyricLineStatus } from "@/lib/lyrics-document";
 import { cloneLyricDocument, reconcileLyricDocumentV2 } from "@/lib/lyrics-document-v2";
 import { hasCurrentLandscapePlan } from "@/lib/landscape-measurement-key";
-import { EditorAILifecycle } from "@/lib/editor/editor-ai-lifecycle";
+import { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";
 import type { AISettingsSummary } from "@/lib/ai/types";
 import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";

@@ -1,9 +1,18 @@
+import type { CardSizeSnapshot, CardStyle, AppState, CardLayoutMode, CardRatio } from "@/lib/types";
 import { PRESET_CARD_SIZES } from "@/lib/card-size";
 import { normalizeCardStyle } from "@/lib/card-style-normalize";
-import { sizeSnapshot } from "@/lib/editor/size-snapshot";
 import { normalizeLandscapeLayoutSettings } from "@/lib/landscape-plan";
 import { withLyricDocument, withLyricPlainText } from "@/lib/lyrics-document-state";
-import type { AppState, CardLayoutMode, CardRatio, CardSizeSnapshot, CardStyle } from "@/lib/types";
+
+export function sizeSnapshot(style: CardStyle): Required<CardSizeSnapshot> {
+  return {
+    ratio: style.ratio,
+    width: style.width,
+    height: style.height,
+    autoWidth: style.autoWidth === true,
+    autoHeight: style.autoHeight
+  };
+}
 
 export const DEFAULT_PORTRAIT_SIZE: Required<CardSizeSnapshot> = {
   ratio: "custom",

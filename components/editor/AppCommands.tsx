@@ -5,7 +5,7 @@ import { getLyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-cop
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { separatorCopy } from "@/lib/lyric-separator-copy";
 import { createT } from "@/lib/i18n";
-import { useOptionalExportCardReadinessSnapshot, type ExportCardReadinessStore } from "@/components/editor/hooks/export-card-readiness-store";
+import { useOptionalExportCardReadinessSnapshot, type ExportCardReadinessStore } from "@/components/editor/hooks/useExportCardReadiness";
 import type { Locale } from "@/lib/types";
 import type { UiTextSize } from "@/lib/settings/types";
 import { resolveExportSafetyMessage } from "@/lib/export-safety";

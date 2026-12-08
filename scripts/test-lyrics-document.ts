@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { defaultState } from "../components/editor/editor-defaults";
-import { measureAutoCanvasHeight } from "../components/editor/hooks/useMeasuredAutoCanvasHeight";
+import { measureAutoCanvasHeight } from "../components/editor/hooks/useMeasuredCardLayout";
 import {
   detectExportCardOverflow,
   EXPORT_CARD_OVERFLOW_TOLERANCE

@@ -8,11 +8,11 @@ import { useBalancedStepperLayout } from "@/components/editor/hooks/useBalancedS
 import {
   useOptionalExportCardReadinessSnapshot,
   type ExportCardReadinessStore
-} from "@/components/editor/hooks/export-card-readiness-store";
+} from "@/components/editor/hooks/useExportCardReadiness";
 import {
   resolvePreviewWorkbenchTrack,
   usePreviewWorkbenchSplit
-} from "@/components/editor/hooks/usePreviewWorkbenchSplit";
+} from "@/components/editor/hooks/useResizableSplit";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { MotionPresence } from "@/components/motion/MotionPresence";
 import { getReadableForegroundColor } from "@/lib/contrast-color";
