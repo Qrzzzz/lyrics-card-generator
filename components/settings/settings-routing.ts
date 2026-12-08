@@ -1,6 +1,6 @@
 import { getAISettingsRouteBreadcrumbs, normalizeAISettingsPath } from "@/components/settings/ai-settings-routing";
 import type { SettingsDestination, SettingsTabId } from "@/components/settings/settings-model";
-import type { AISettings } from "@/lib/ai/types";
+import type { AISettings } from "@/lib/ai/client";
 import type { Locale } from "@/lib/types";
 import { settingsCopy } from "@/lib/settings/copy";
 

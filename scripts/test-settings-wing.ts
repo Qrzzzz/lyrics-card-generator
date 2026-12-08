@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { getAIUiCopy } from "../lib/ai/ui-copy";
 import { getAIPromptUiCopy } from "../lib/ai/prompt-ui-copy";
-import { DEFAULT_AI_SETTINGS } from "../lib/ai/types";
+import { DEFAULT_AI_SETTINGS } from "../lib/ai/client";
 import { isExistingPage, resetPromptLibraryToInitial } from "../components/settings/AiSettingsSection";
 import { resolveAISettingsPage } from "../components/settings/ai-settings-routing";
 import {

@@ -13,7 +13,7 @@ import {
   type AutoWidthLineKind,
   type AutoWidthLineMetrics
 } from "../lib/auto-width";
-import { segmentTextUnits } from "../lib/auto-width-dom";
+import { segmentTextUnits } from "../lib/auto-width";
 import { normalizeCardStyle } from "../lib/card-style-normalize";
 import { applyEditorStyleChange } from "../lib/editor/apply-style-change";
 

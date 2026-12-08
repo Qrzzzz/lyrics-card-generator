@@ -7,7 +7,7 @@ import { CardBackground } from "../components/preview/CardBackground";
 import { LyricCard } from "../components/preview/LyricCard";
 import { LandscapeSongMetadata } from "../components/preview/LandscapeSongMetadata";
 import { load } from "cheerio";
-import { solidCandidates, resolveSolidColor, resolveCardTextColor } from "../lib/solid-background";
+import { solidCandidates, resolveSolidColor, resolveCardTextColor } from "../lib/palette-background";
 import { analyzePalettePixels } from "../lib/palette-extraction";
 import { createEditorDraftSnapshot, restoreEditorDraft } from "../lib/editor-draft";
 import { FONT_SCHEME_PRESETS } from "../lib/font-schemes";

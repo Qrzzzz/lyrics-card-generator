@@ -3,9 +3,9 @@ import type {
   AITranslationRequest,
   DesktopAIStreamEvent,
   SaveAISettingsInput
-} from "@/lib/ai/types";
+} from "@/lib/ai/client";
 import type { EffectiveUiThemeId } from "@/lib/settings/types";
-import type { DesktopUpdateState } from "@/lib/desktop-update";
+import type { DesktopUpdateState } from "@/lib/github-update";
 import type { EditorDraftLease, EditorDraftLoad } from "@/lib/editor-draft";
 import type { AppPreferencesRecord } from "@/lib/settings/app-preferences-reconciliation";
 import type {

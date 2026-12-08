@@ -6,7 +6,7 @@ import { LyricsBlock } from "../components/preview/LyricsBlock";
 import { LandscapeLyricsContent } from "../components/preview/LandscapeLyricsContent";
 import { LyricTextLines } from "../components/preview/LyricTextLines";
 import { createLyricDocumentV2, mergeUnits, serializeLyricDocument } from "../lib/lyrics-document-v2";
-import { getLyricLineSpacing, normalizeLyricLineHeight } from "../lib/lyric-typography";
+import { getLyricLineSpacing, normalizeLyricLineHeight } from "../lib/card-layout-engine";
 import { LYRIC_SEPARATOR } from "../lib/lyric-separator";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;

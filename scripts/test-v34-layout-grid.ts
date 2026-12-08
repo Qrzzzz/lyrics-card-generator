@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { defaultState } from "../components/editor/editor-defaults";
-import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "../lib/background-grid";
+import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "../lib/palette-background";
 import { AUTO_HEIGHT_MIN, getCardSize, PRESET_CARD_SIZES } from "../lib/card-size";
 import {
   FIXED_COVER_CROP_SCALE,
@@ -9,7 +9,7 @@ import {
   normalizeInstrumentalLayout
 } from "../lib/card-style-normalize";
 import { applyEditorStyleChange } from "../lib/editor/apply-style-change";
-import { createExportSnapshot } from "../lib/export-snapshot";
+import { createExportSnapshot } from "../lib/export-transaction";
 import { messages } from "../lib/i18n";
 import { hasCurrentLandscapePlan } from "../lib/landscape-measurement-key";
 import {
@@ -17,7 +17,7 @@ import {
   LYRIC_LINE_HEIGHT_MAX,
   LYRIC_LINE_HEIGHT_MIN,
   LYRIC_LINE_HEIGHT_STEP
-} from "../lib/lyric-typography";
+} from "../lib/card-layout-engine";
 import type { AppState, CardStyle, Locale } from "../lib/types";
 import { ensureAllLocalesLoaded } from "../lib/locale-bundle";
 

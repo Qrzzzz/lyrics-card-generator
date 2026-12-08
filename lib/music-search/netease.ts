@@ -3,7 +3,7 @@ import { stripLrcTimestamps } from "@/lib/lyrics";
 import { REQUEST_HEADERS } from "@/lib/parsers/shared";
 import type { ParsedSongData } from "@/lib/types";
 import type { ResolvedSongSearchResult, SongSearchResult } from "@/lib/music-search/types";
-import { readResponseJsonBounded, ResponseBodyLimitExceededError } from "@/lib/bounded-response";
+import { readResponseJsonBounded, ResponseBodyLimitExceededError } from "@/lib/app-request";
 import {
   ClientRequestCancelledError,
   UpstreamTimeoutError,

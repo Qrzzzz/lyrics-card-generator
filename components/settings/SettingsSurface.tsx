@@ -26,7 +26,7 @@ import {
   sameSettingsDestination
 } from "@/components/settings/settings-routing";
 import { useSettingsWorkspace } from "@/components/settings/useSettingsWorkspace";
-import type { AISettingsSummary } from "@/lib/ai/types";
+import type { AISettingsSummary } from "@/lib/ai/client";
 import { getAIPromptUiCopy } from "@/lib/ai/prompt-ui-copy";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import { createT } from "@/lib/i18n";
@@ -35,7 +35,7 @@ import { settingsCopy } from "@/lib/settings/copy";
 import type { AppPreferencesPersistenceOptions } from "@/lib/settings/app-preferences";
 import type { UserSettings } from "@/lib/settings/types";
 import type { Locale } from "@/lib/types";
-import type { SettingsPersistenceIssueChange } from "@/lib/settings/persistence-issue";
+import type { SettingsPersistenceIssueChange } from "@/lib/settings/user-settings";
 
 type SettingsSurfaceProps = {
   isActive: boolean;

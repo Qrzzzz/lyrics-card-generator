@@ -1,17 +1,138 @@
-import {
-  DEFAULT_USER_SETTINGS,
-  getExportPixelRatio,
-  type ExportFormatId,
-  type ExportQualityId,
-  type EffectiveUiThemeId,
-  type UiAccentMode,
-  type UiAccentPresetId,
-  type UiThemeMode,
-  type UserSettings
-} from "@/lib/settings/types";
-import { normalizeHexColor, UI_ACCENT_PRESETS } from "@/lib/settings/accent";
-import { normalizeUiFontFamily } from "@/lib/settings/font-family";
+import methods from "@/shared/support-addresses.json";
+import { useSyncExternalStore } from "react";
+import { DEFAULT_PALETTE } from "@/lib/palette-background";
+import type { AppState } from "@/lib/types";
+import { DEFAULT_USER_SETTINGS, getExportPixelRatio, type ExportFormatId, type ExportQualityId, type EffectiveUiThemeId, type UiAccentMode, type UiAccentPresetId, type UiThemeMode, type UserSettings } from "@/lib/settings/types";
 import type { ImportHistoryLimit } from "@/lib/import-history";
+
+// Shared with the desktop copy boundary. Public addresses only, never secrets.
+export const SUPPORT_METHODS = methods;
+
+export type SettingsPersistenceSource = "preferences" | "ai";
+
+export type SettingsPersistenceIssue = {
+  message: string;
+  retryLabel: string;
+  retry: () => Promise<void>;
+};
+
+export type SettingsPersistenceIssueChange = (
+  source: SettingsPersistenceSource,
+  issue: SettingsPersistenceIssue | null
+) => void;
+
+const query = "(prefers-color-scheme: dark)";
+export function getSystemDarkAppearance(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(query).matches : false;
+}
+function subscribe(listener: () => void) {
+  const media = window.matchMedia(query);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+const serverSnapshot = () => false;
+export function useSystemDarkAppearance() {
+  return useSyncExternalStore(subscribe, getSystemDarkAppearance, serverSnapshot);
+}
+
+type FireAndForgetSaveCallbacks = {
+  onSuccess: () => void;
+  onError: (error: unknown) => void;
+};
+
+/**
+ * Starts a UI persistence action without making the event handler async while
+ * still consuming both synchronous throws and asynchronous rejections.
+ */
+export function runFireAndForgetSave(
+  operation: () => void | Promise<void>,
+  { onSuccess, onError }: FireAndForgetSaveCallbacks
+) {
+  try {
+    void Promise.resolve(operation())
+      .then(onSuccess)
+      .catch(onError);
+  } catch (error) {
+    onError(error);
+  }
+}
+
+export const UI_ACCENT_PRESETS = {
+  red: "#EF4444",
+  orange: "#F97316",
+  yellow: "#EAB308",
+  green: "#22C55E",
+  blue: "#3B82F6",
+  purple: "#7C3AED"
+} as const;
+
+export function normalizeHexColor(value: unknown, fallback: string): string {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+
+  const trimmed = value.trim();
+  const match = trimmed.match(/^#?([0-9a-f]{6})$/i);
+  return match ? `#${match[1].toUpperCase()}` : fallback;
+}
+
+export function resolveUiAccentColor(input: {
+  settings: UserSettings;
+  palette?: AppState["palette"];
+}): string {
+  if (input.settings.uiAccentMode === "preset") {
+    return UI_ACCENT_PRESETS[input.settings.uiAccentPreset];
+  }
+
+  if (input.settings.uiAccentMode === "custom") {
+    return normalizeHexColor(input.settings.uiCustomAccentColor, UI_ACCENT_PRESETS.purple);
+  }
+
+  return input.palette?.primary ?? DEFAULT_PALETTE.primary;
+}
+
+export const UI_FONT_FAMILY_MAX_LENGTH = 160;
+
+export type UiFontFamilyValidation =
+  | { valid: true; value: string }
+  | { valid: false; value: "" };
+
+/**
+ * Accepts a conservative CSS font-family list without accepting arbitrary CSS.
+ * The result is safe to assign as a style value and remains human-editable.
+ */
+export function validateUiFontFamily(input: unknown): UiFontFamilyValidation {
+  if (typeof input !== "string") return { valid: false, value: "" };
+  const trimmed = input.trim();
+  if (!trimmed) return { valid: true, value: "" };
+  if (trimmed.length > UI_FONT_FAMILY_MAX_LENGTH) return { valid: false, value: "" };
+  if (/[\u0000-\u001F\u007F;{}<>\\]/u.test(trimmed)) return { valid: false, value: "" };
+  if (/\b(?:url|var|expression)\s*\(/iu.test(trimmed) || /[()]/u.test(trimmed)) {
+    return { valid: false, value: "" };
+  }
+
+  const families = trimmed.split(",");
+  if (families.some((family) => !family.trim())) return { valid: false, value: "" };
+  const normalized: string[] = [];
+  for (const family of families) {
+    const value = family.trim();
+    const quote = value[0] === "\"" || value[0] === "'" ? value[0] : "";
+    const content = quote ? value.slice(1, -1) : value;
+    if (quote && value.at(-1) !== quote) return { valid: false, value: "" };
+    if (!content || !/^[\p{L}\p{M}\p{N}\s_-]+$/u.test(content)) {
+      return { valid: false, value: "" };
+    }
+    const compact = content.replace(/\s+/gu, " ").trim();
+    normalized.push(quote ? `${quote}${compact}${quote}` : compact);
+  }
+  return { valid: true, value: normalized.join(", ") };
+}
+
+export function normalizeUiFontFamily(input: unknown) {
+  const result = validateUiFontFamily(input);
+  return result.valid ? result.value : "";
+}
 
 export const USER_SETTINGS_STORAGE_KEY = "lyric-card-generator-user-settings";
 

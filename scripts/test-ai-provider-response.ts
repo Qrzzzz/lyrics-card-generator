@@ -18,7 +18,7 @@ import {
   getChatCompletionMessage,
   getProviderErrorMessage,
   readProviderResponseBody
-} from "../lib/ai/provider-response";
+} from "../lib/ai/client";
 
 type ProviderRequestOptions = {
   baseUrl: string;

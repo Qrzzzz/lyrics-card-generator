@@ -4,7 +4,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { defaultState } from "../components/editor/editor-defaults";
 import { CardFooter } from "../components/preview/CardFooter";
-import { LandscapeAccessories } from "../components/preview/LandscapeAccessories";
+import { LandscapeAccessories } from "../components/preview/CardFooter";
 import { ProjectSignature } from "../components/preview/ProjectSignature";
 import { LyricCard } from "../components/preview/LyricCard";
 import { messages } from "../lib/i18n";

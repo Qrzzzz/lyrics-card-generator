@@ -34,9 +34,9 @@ import { SettingsPageHeading } from "@/components/settings/SettingsLayout";
 import { getAISettingsPath, resolveAISettingsPage, type AIPage } from "@/components/settings/ai-settings-routing";
 import { getDefaultFormatRules, getDefaultStylePrompt } from "@/lib/ai/prompt";
 import { formatAIPromptUiText, getAIPromptUiCopy } from "@/lib/ai/prompt-ui-copy";
-import { getLocalePromptOverrides, isValidCustomPreset, setLocalePromptOverrides } from "@/lib/ai/settings-normalize";
+import { getLocalePromptOverrides, isValidCustomPreset, setLocalePromptOverrides } from "@/lib/ai/client";
 import { EDITABLE_STYLE_ORDER, getTranslationPresets, getTranslationStyles, isEditableTranslationStyle, isTranslationStyle } from "@/lib/ai/styles";
-import type { AICustomPreset, AIPromptLibrary, AISettings, EditableTranslationStyle } from "@/lib/ai/types";
+import type { AICustomPreset, AIPromptLibrary, AISettings, EditableTranslationStyle } from "@/lib/ai/client";
 import type { getAIUiCopy } from "@/lib/ai/ui-copy";
 import type { Locale } from "@/lib/types";
 

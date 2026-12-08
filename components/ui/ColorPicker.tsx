@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FieldLabel, Input, TextInput } from "@/components/ui/controls";
 import { getReadableForegroundColor } from "@/lib/contrast-color";
-import { normalizeHexColor } from "@/lib/settings/accent";
+import { normalizeHexColor } from "@/lib/settings/user-settings";
 import { cn } from "@/lib/utils";
 
 export function ColorSwatches<T extends string>({ value, options, label, onChange }: {

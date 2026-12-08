@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { defaultState } from "../components/editor/editor-defaults";
 import { withLyricSource } from "../lib/lyrics-document-state";
 import { createEditorDraftSnapshot, restoreEditorDraft } from "../lib/editor-draft";
-import { normalizeAISettings as rendererAISettings } from "../lib/ai/settings-normalize";
+import { normalizeAISettings as rendererAISettings } from "../lib/ai/client";
 import { normalizeDraftStyle } from "../shared/card-style-contract";
 const require = createRequire(import.meta.url);
 const { normalizeAISettings } = require("../shared/ai-settings");

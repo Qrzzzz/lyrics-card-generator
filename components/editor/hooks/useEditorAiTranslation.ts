@@ -5,7 +5,7 @@ import { normalizeAIErrorMessage } from "@/components/editor/utils/normalizeAIEr
 import type { ToastNotifier } from "@/components/feedback/AppToast";
 import { systemDialogCopy } from "@/lib/system-dialog-copy";
 import { showSystemConfirm } from "@/lib/system-dialog";
-import { cleanStructuredAITranslation } from "@/lib/ai/clean";
+import { cleanStructuredAITranslation } from "@/lib/ai/client";
 import {
   AITranslationError,
   loadAISettings,
@@ -22,7 +22,7 @@ import {
   DEFAULT_AI_SETTINGS,
   type AISettingsSummary,
   type AITranslationPhase
-} from "@/lib/ai/types";
+} from "@/lib/ai/client";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import type { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import type {

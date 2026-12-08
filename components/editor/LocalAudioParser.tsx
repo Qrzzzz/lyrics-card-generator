@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Section } from "@/components/ui/controls";
 import { createAppRequestHeaders } from "@/lib/app-request";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
-import { getLocalizedAppApiError, type AppApiErrorCode } from "@/lib/app-api-errors";
+import { getLocalizedAppApiError, type AppApiErrorCode } from "@/lib/app-request";
 import type { createT } from "@/lib/i18n";
 import { isLocalAudioFileTooLarge } from "@/lib/local-audio-limits";
 import type { ParsedSongData } from "@/lib/types";

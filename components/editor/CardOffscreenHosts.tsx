@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { LandscapeAccessories, hasLandscapeAccessories } from "@/components/preview/LandscapeAccessories";
+import { LandscapeAccessories, hasLandscapeAccessories } from "@/components/preview/CardFooter";
 import { LandscapeLyricsContent } from "@/components/preview/LandscapeLyricsContent";
 import { LandscapeSongMetadata } from "@/components/preview/LandscapeSongMetadata";
 import { LyricCard } from "@/components/preview/LyricCard";

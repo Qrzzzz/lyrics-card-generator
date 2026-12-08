@@ -1,6 +1,6 @@
 import { parseFromTokenizer } from "music-metadata";
 import { fromBlob } from "strtok3/core";
-import { appApiErrorResponse } from "@/lib/app-api-errors";
+import { appApiErrorResponse } from "@/lib/app-request";
 import { stripLrcTimestamps } from "@/lib/lyrics";
 import { appMutationRejectionResponse, validateAppMutationRequest } from "@/lib/app-request";
 import {

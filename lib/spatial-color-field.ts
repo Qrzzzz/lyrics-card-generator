@@ -1,6 +1,6 @@
 import { linearChannelToSrgb, oklabToRgb, rgbToOklab, srgbChannelToLinear, type OklabColor } from "@/lib/color/oklab";
 import type { ExtractedPalette } from "@/lib/types";
-import { normalizeGradientLayoutSeed } from "@/lib/gradient-layout";
+import { normalizeGradientLayoutSeed } from "@/lib/palette-background";
 import {
   DEFAULT_PALETTE,
   hexToRgb,

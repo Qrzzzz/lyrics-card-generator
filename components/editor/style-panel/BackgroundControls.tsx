@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ActionButton, SegmentedControl } from "@/components/ui/controls";
 import { ColorSwatches, CustomColorInput } from "@/components/ui/ColorPicker";
 import { colorPickerCopy } from "@/lib/color-picker-copy";
-import { resolveSolidColor, solidCandidates, SOLID_PRESETS } from "@/lib/solid-background";
+import { resolveSolidColor, solidCandidates, SOLID_PRESETS } from "@/lib/palette-background";
 import type { CardStyle, Locale } from "@/lib/types";
 import { SettingsGroup } from "./SettingsLayout";
 import { GradientLayoutControls } from "./GradientLayoutControls";

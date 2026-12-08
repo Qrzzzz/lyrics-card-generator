@@ -4,7 +4,7 @@ import { Copy, Heart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ActionButton } from "@/components/ui/controls";
 import { SettingsPageHeading } from "@/components/settings/SettingsLayout";
-import { SUPPORT_METHODS } from "@/lib/settings/support-addresses";
+import { SUPPORT_METHODS } from "@/lib/settings/user-settings";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import type { settingsCopy } from "@/lib/settings/copy";
 import type { Locale } from "@/lib/types";

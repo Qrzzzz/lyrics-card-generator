@@ -11,12 +11,12 @@ import { POST as translate } from "../app/api/ai/translate/route";
 import { POST as testConnection } from "../app/api/ai/test-connection/route";
 import { POST as parseLocalAudio } from "../app/api/parse-local-audio/route";
 import { checkGitHubUpdate } from "../lib/github-update";
-import { readLimitedJson } from "../lib/json-request";
+import { readLimitedJson } from "../lib/app-request";
 import {
   readResponseJsonBounded,
   readResponseTextBounded,
   ResponseBodyLimitExceededError
-} from "../lib/bounded-response";
+} from "../lib/app-request";
 import {
   ClientRequestCancelledError,
   UpstreamTimeoutError,
@@ -39,7 +39,7 @@ import {
   consumeOpenAICompatibleSSE,
   resourceBudgets
 } from "../shared/ai-stream";
-import { readProviderResponseBody } from "../lib/ai/provider-response";
+import { readProviderResponseBody } from "../lib/ai/client";
 import { APP_REQUEST_HEADER_NAME, APP_REQUEST_HEADER_VALUE } from "../lib/app-request";
 
 const APP_ORIGIN = "http://127.0.0.1:3000";

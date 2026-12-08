@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { prepareInstrumentalCoverBackground } from "@/lib/instrumental-cover-background";
+import { prepareInstrumentalCoverBackground } from "@/lib/palette-background";
 
 export function InstrumentalCoverBackground({
   sourceUrl, width, height, onError

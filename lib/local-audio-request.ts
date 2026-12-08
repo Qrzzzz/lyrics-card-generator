@@ -1,4 +1,4 @@
-import { appApiErrorResponse } from "@/lib/app-api-errors";
+import { appApiErrorResponse } from "@/lib/app-request";
 import {
   isLocalAudioFileTooLarge,
   MAX_LOCAL_AUDIO_BYTES,
@@ -14,7 +14,7 @@ import {
   contentLengthExceedsLimit,
   limitRequestBody,
   RequestBodyLimitExceededError
-} from "@/lib/request-body-limit";
+} from "@/lib/app-request";
 
 export type LocalAudioMultipartResult =
   | { ok: true; file: File }

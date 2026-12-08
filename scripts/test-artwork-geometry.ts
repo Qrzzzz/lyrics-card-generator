@@ -6,8 +6,8 @@ import {
   resolveAdaptiveArtworkSize
 } from "../lib/artwork-geometry";
 import { getPortraitLayout } from "../lib/card-layout-engine";
-import { getInstrumentalCoverGeometry } from "../lib/instrumental-cover-background";
-import { getInstrumentalDesign, INSTRUMENTAL_CARD_SIZE } from "../lib/instrumental-layout";
+import { getInstrumentalCoverGeometry } from "../lib/palette-background";
+import { getInstrumentalDesign, INSTRUMENTAL_CARD_SIZE } from "../lib/card-layout-engine";
 import { createLandscapeLayoutPlan } from "../lib/landscape-plan";
 import { COVER_IMAGE_ANALYSIS_TIMEOUT_MS } from "../lib/palette-extraction";
 import type { CoverArtworkAnalysis } from "../lib/types";

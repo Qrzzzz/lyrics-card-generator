@@ -2,16 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { AdaptiveAlbumArtwork } from "@/components/preview/AdaptiveAlbumArtwork";
-import { LandscapeAccessories } from "@/components/preview/LandscapeAccessories";
+import { LandscapeAccessories } from "@/components/preview/CardFooter";
 import { LandscapeLyricsContent } from "@/components/preview/LandscapeLyricsContent";
 import { LandscapeSongMetadata } from "@/components/preview/LandscapeSongMetadata";
 import { CardBackground } from "@/components/preview/CardBackground";
-import { resolveCardTextColor } from "@/lib/solid-background";
+import { resolveCardTextColor } from "@/lib/palette-background";
 import {
   CARD_ARTWORK_BOX_SHADOW,
   CARD_ARTWORK_DROP_SHADOW,
   resolveCardContentTextShadow
-} from "@/lib/card-content-depth";
+} from "@/lib/card-layout-engine";
 import { getCardSize } from "@/lib/card-size";
 import { cardFontStyle, fontClassName } from "@/lib/fonts";
 import { proxiedImageUrl } from "@/lib/image-utils";

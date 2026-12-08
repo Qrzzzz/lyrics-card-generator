@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo } from "react";
-import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "@/lib/background-grid";
+import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "@/lib/palette-background";
 import { DEFAULT_PALETTE } from "@/lib/palette-background";
 import {
   createColorFieldMesh,

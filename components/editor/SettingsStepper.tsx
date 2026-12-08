@@ -14,7 +14,7 @@ import {
   usePreviewWorkbenchSplit
 } from "@/components/editor/hooks/useResizableSplit";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
-import { MotionPresence } from "@/components/motion/MotionPresence";
+import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { getReadableForegroundColor } from "@/lib/contrast-color";
 import { StarBorder } from "@/components/ui/StarBorder";
 import {

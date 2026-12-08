@@ -1,4 +1,281 @@
-import type { ExportSnapshot } from "@/lib/export-snapshot";
+import resourceBudgets from "@/shared/resource-budgets.json";
+import { getExportLyricLineStatus, type ExportLyricLineStatus, MAX_EXPORT_LYRIC_LINES } from "@/lib/lyrics-document";
+import type { AppState, CardStyle, CoverArtworkAnalysis, Locale, SongInfo } from "@/lib/types";
+import type { createT } from "@/lib/i18n";
+import { getCardSize } from "@/lib/card-size";
+import { EXPORT_FORMAT_OPTIONS, type ExportFormatId } from "@/lib/settings/types";
+import { cloneLyricDocument, serializeLyricDocumentSource, type LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import { withLyricDocument } from "@/lib/lyrics-document-state";
+import { sanitizeFilePart } from "@/lib/utils";
+import { createLandscapeMeasurementKey } from "@/lib/landscape-measurement-key";
+
+export const EXPORT_CANVAS_DIMENSION_LIMIT = resourceBudgets.clipboardImage.maxDimension;
+export const CLIPBOARD_IMAGE_PIXEL_LIMIT = resourceBudgets.clipboardImage.decodedPixels;
+
+export type ExportRasterSize = Readonly<{
+  width: number;
+  height: number;
+}>;
+
+export type ExportRasterSizeIssue = Readonly<{
+  expected: ExportRasterSize;
+  limit: number;
+}>;
+
+export type ClipboardRasterSizeIssue = Readonly<{
+  expected: ExportRasterSize;
+  dimensionLimit: number;
+  pixelLimit: number;
+  reason: "dimension" | "area";
+}>;
+
+export function getExpectedExportRasterSize(
+  width: number,
+  height: number,
+  pixelRatio: number
+): ExportRasterSize {
+  return {
+    // HTMLCanvasElement converts assigned dimensions to integers.
+    width: Math.floor(width * pixelRatio),
+    height: Math.floor(height * pixelRatio)
+  };
+}
+
+export function getExportRasterSizeIssue(
+  width: number,
+  height: number,
+  pixelRatio: number
+): ExportRasterSizeIssue | null {
+  const expected = getExpectedExportRasterSize(width, height, pixelRatio);
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    !Number.isFinite(pixelRatio) ||
+    width <= 0 ||
+    height <= 0 ||
+    pixelRatio <= 0 ||
+    !Number.isFinite(expected.width) ||
+    !Number.isFinite(expected.height) ||
+    expected.width <= 0 ||
+    expected.height <= 0 ||
+    expected.width > EXPORT_CANVAS_DIMENSION_LIMIT ||
+    expected.height > EXPORT_CANVAS_DIMENSION_LIMIT
+  ) {
+    return { expected, limit: EXPORT_CANVAS_DIMENSION_LIMIT };
+  }
+  return null;
+}
+
+export function getClipboardRasterSizeIssue(
+  width: number,
+  height: number,
+  pixelRatio: number
+): ClipboardRasterSizeIssue | null {
+  const expected = getExpectedExportRasterSize(width, height, pixelRatio);
+  if (getExportRasterSizeIssue(width, height, pixelRatio)) {
+    return {
+      expected,
+      dimensionLimit: resourceBudgets.clipboardImage.maxDimension,
+      pixelLimit: CLIPBOARD_IMAGE_PIXEL_LIMIT,
+      reason: "dimension"
+    };
+  }
+  if (expected.width > Math.floor(CLIPBOARD_IMAGE_PIXEL_LIMIT / expected.height)) {
+    return {
+      expected,
+      dimensionLimit: resourceBudgets.clipboardImage.maxDimension,
+      pixelLimit: CLIPBOARD_IMAGE_PIXEL_LIMIT,
+      reason: "area"
+    };
+  }
+  return null;
+}
+
+export class ExportRasterSizeLimitError extends Error {
+  readonly issue: ExportRasterSizeIssue;
+
+  constructor(issue: ExportRasterSizeIssue) {
+    super(
+      `The requested export size ${issue.expected.width} x ${issue.expected.height} exceeds the supported ${issue.limit}px canvas limit.`
+    );
+    this.name = "ExportRasterSizeLimitError";
+    this.issue = issue;
+  }
+}
+
+export class ExportRasterSizeMismatchError extends Error {
+  readonly expected: ExportRasterSize;
+  readonly actual: ExportRasterSize;
+
+  constructor(expected: ExportRasterSize, actual: ExportRasterSize) {
+    super(
+      `The rendered image size ${actual.width} x ${actual.height} does not match the requested ${expected.width} x ${expected.height}.`
+    );
+    this.name = "ExportRasterSizeMismatchError";
+    this.expected = expected;
+    this.actual = actual;
+  }
+}
+
+export class ClipboardRasterSizeLimitError extends Error {
+  readonly issue: ClipboardRasterSizeIssue;
+
+  constructor(issue: ClipboardRasterSizeIssue) {
+    super(
+      issue.reason === "area"
+        ? `The clipboard image would contain ${issue.expected.width * issue.expected.height} pixels, exceeding the supported ${issue.pixelLimit}-pixel clipboard limit.`
+        : `The requested clipboard image size ${issue.expected.width} x ${issue.expected.height} exceeds the supported ${issue.dimensionLimit}px canvas limit.`
+    );
+    this.name = "ClipboardRasterSizeLimitError";
+    this.issue = issue;
+  }
+}
+
+export type ExportSafetyBlockingReason =
+  | "lyrics-limit"
+  | "card-unavailable"
+  | "fonts-loading"
+  | "card-measuring"
+  | "content-overflow";
+
+export type ExportDomSafety = {
+  isCardMounted: boolean;
+  areFontsReady: boolean;
+  isCardSizeStable: boolean;
+  isArtworkReady: boolean;
+  isAutoWidthStable: boolean;
+  isAutoHeightStable: boolean;
+  hasContentOverflow: boolean;
+};
+
+export function evaluateMinimumExportSafety(state: AppState, dom: ExportDomSafety) {
+  const lineStatus = getExportLyricLineStatus({
+    lyricDocument: state.lyricDocument,
+    translationEnabled: state.style.translationEnabled,
+    contentMode: state.style.contentMode,
+    layoutMode: state.style.layoutMode
+  });
+  return {
+    lineStatus,
+    blockingReason: resolveBlockingReason(lineStatus, dom)
+  };
+}
+
+function resolveBlockingReason(
+  lineStatus: ExportLyricLineStatus,
+  readiness: ExportDomSafety
+): ExportSafetyBlockingReason | null {
+  // The order is user-facing precedence: document policy first, then readiness,
+  // measurement stability, and finally content geometry.
+  if (!lineStatus.canExport) return "lyrics-limit";
+  if (!readiness.isCardMounted) return "card-unavailable";
+  if (!readiness.areFontsReady) return "fonts-loading";
+  if (!readiness.isCardSizeStable || !readiness.isArtworkReady || !readiness.isAutoWidthStable || !readiness.isAutoHeightStable) return "card-measuring";
+  if (readiness.hasContentOverflow) return "content-overflow";
+  return null;
+}
+
+export function resolveExportSafetyMessage(
+  reason: ExportSafetyBlockingReason,
+  totalLineCount: number,
+  t: ReturnType<typeof createT>,
+  maxLineCount = MAX_EXPORT_LYRIC_LINES
+) {
+  switch (reason) {
+    case "lyrics-limit":
+      return t("lyricsLineLimitExceeded", { total: totalLineCount, max: maxLineCount });
+    case "fonts-loading":
+      return t("exportFontsLoading");
+    case "card-measuring":
+      return t("exportCardMeasuring");
+    case "content-overflow":
+      return t("exportContentOverflow");
+    case "card-unavailable":
+    default:
+      return t("exportCardUnavailable");
+  }
+}
+
+export type ExportSnapshot = Readonly<{
+  id: string;
+  revision: number;
+  documentRevision: number;
+  song: Readonly<SongInfo>;
+  lyricDocument: Readonly<LyricDocumentV2>;
+  /** @deprecated Compatibility projection; renderers consume lyricDocument. */
+  lyrics: string;
+  style: Readonly<CardStyle>;
+  coverArtwork?: Readonly<CoverArtworkAnalysis>;
+  locale: Locale;
+  pixelRatio: number;
+  format: ExportFormatId;
+  width: number;
+  height: number;
+  fileName: string;
+  landscapeMeasurementKey?: string;
+}>;
+
+let nextSnapshotId = 0;
+
+/**
+ * Clones and freezes all render inputs so edits made while an asynchronous
+ * export is mounting cannot change the pixels or filename mid-transaction.
+ */
+export function createExportSnapshot(
+  state: AppState,
+  pixelRatio: number,
+  revision: number,
+  format: ExportFormatId = "png"
+): ExportSnapshot {
+  const song = structuredClone(state.song);
+  const lyricDocument = cloneLyricDocument(state.lyricDocument);
+  const style = structuredClone(state.style);
+  const coverArtwork = state.coverArtwork ? structuredClone(state.coverArtwork) : undefined;
+  const landscapeMeasurementKey = (style.layoutMode ?? "portrait") === "landscape"
+    ? createLandscapeMeasurementKey(state)
+    : undefined;
+  if (landscapeMeasurementKey && style.landscapePlan?.measurementKey !== landscapeMeasurementKey) {
+    throw new Error("Landscape layout measurement is stale.");
+  }
+  const size = getCardSize(style);
+  const extension = EXPORT_FORMAT_OPTIONS.find((option) => option.id === format)?.extension ?? "png";
+  return deepFreeze({
+    id: `export-${++nextSnapshotId}`,
+    revision,
+    documentRevision: lyricDocument.revision,
+    song,
+    lyricDocument,
+    lyrics: serializeLyricDocumentSource(lyricDocument),
+    style,
+    coverArtwork,
+    locale: state.locale,
+    pixelRatio,
+    format,
+    width: size.width,
+    height: size.height,
+    fileName: `lyric-card-${sanitizeFilePart(song.title)}.${extension}`,
+    landscapeMeasurementKey
+  });
+}
+
+export function snapshotAsAppState(snapshot: ExportSnapshot, fallback: AppState): AppState {
+  return withLyricDocument({
+    ...fallback,
+    locale: snapshot.locale,
+    song: snapshot.song as SongInfo,
+    style: snapshot.style as CardStyle,
+    coverArtwork: snapshot.coverArtwork as CoverArtworkAnalysis | undefined
+  }, snapshot.lyricDocument as LyricDocumentV2, snapshot.style.translationEnabled);
+}
+
+function deepFreeze<T>(value: T): T {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  // The snapshot is cloned before reaching this helper, so recursive freezing
+  // cannot mutate live editor state; already-frozen nodes also terminate cycles.
+  Object.freeze(value);
+  for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
+  return value;
+}
 
 export class ExportTransactionMutex {
   private locked = false;

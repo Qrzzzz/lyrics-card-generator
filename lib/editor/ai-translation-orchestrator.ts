@@ -1,5 +1,5 @@
 import type { TranslationValue } from "@/lib/editor/editor-document-state-adapter";
-import type { AITranslationPhase } from "@/lib/ai/types";
+import type { AITranslationPhase } from "@/lib/ai/client";
 
 export type AITranslationDocumentIntent<T> = {
   id: number;

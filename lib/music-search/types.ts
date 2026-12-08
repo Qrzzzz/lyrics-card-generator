@@ -1,5 +1,5 @@
 import type { ParsedSongData } from "@/lib/types";
-import type { AppApiErrorCode } from "@/lib/app-api-errors";
+import type { AppApiErrorCode } from "@/lib/app-request";
 
 export type MusicSearchSource = "netease";
 

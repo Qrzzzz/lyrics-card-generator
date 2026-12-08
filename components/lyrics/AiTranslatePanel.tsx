@@ -13,11 +13,11 @@ import {
   useState
 } from "react";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
-import { MotionPanel } from "@/components/motion/MotionPanel";
-import { MotionPresence } from "@/components/motion/MotionPresence";
+import { MotionPanel } from "@/components/motion/AppMotionProvider";
+import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { ActionButton, OptionCardGroup, ToggleRow } from "@/components/ui/controls";
 import { getTranslationPresets } from "@/lib/ai/styles";
-import type { AIPromptLibrary, AITranslationPhase } from "@/lib/ai/types";
+import type { AIPromptLibrary, AITranslationPhase } from "@/lib/ai/client";
 import { getAIPromptUiCopy } from "@/lib/ai/prompt-ui-copy";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import {

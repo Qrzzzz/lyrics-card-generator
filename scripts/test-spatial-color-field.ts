@@ -14,7 +14,7 @@ import {
 } from "../lib/spatial-color-field";
 import { DEFAULT_PALETTE, hexToRgb, relativeLuminance, rgbToHsl } from "../lib/palette-background";
 import type { ExtractedPalette } from "../lib/types";
-import { nextGradientLayoutSeed, normalizeGradientLayoutSeed } from "../lib/gradient-layout";
+import { nextGradientLayoutSeed, normalizeGradientLayoutSeed } from "../lib/palette-background";
 import { analyzePalettePixels } from "../lib/palette-extraction";
 
 const oceanPalette: ExtractedPalette = {

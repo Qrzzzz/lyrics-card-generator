@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import { MotionPresence } from "@/components/motion/MotionPresence";
+import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { ActionButton } from "@/components/ui/controls";
 

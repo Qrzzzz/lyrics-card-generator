@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { ActionButton, FieldLabel, TextInput } from "@/components/ui/controls";
-import { MAX_GRADIENT_LAYOUT_SEED, nextGradientLayoutSeed, normalizeGradientLayoutSeed } from "@/lib/gradient-layout";
+import { MAX_GRADIENT_LAYOUT_SEED, nextGradientLayoutSeed, normalizeGradientLayoutSeed } from "@/lib/palette-background";
 import type { Locale } from "@/lib/types";
 
 const copy: Record<Locale, { label: string; shuffle: string; reset: string; hint: string; invalid: string }> = {

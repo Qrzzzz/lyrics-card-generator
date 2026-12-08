@@ -25,7 +25,7 @@ import {
   LYRIC_LINE_HEIGHT_MAX,
   LYRIC_LINE_HEIGHT_MIN,
   LYRIC_LINE_HEIGHT_STEP
-} from "@/lib/lyric-typography";
+} from "@/lib/card-layout-engine";
 import type {
   CardAlign,
   CardLayoutMode,

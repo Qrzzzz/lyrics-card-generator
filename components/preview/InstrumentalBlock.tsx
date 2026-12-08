@@ -4,8 +4,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { InstrumentalCoverBackground } from "@/components/preview/InstrumentalCoverBackground";
 import { CardFooter } from "@/components/preview/CardFooter";
 import { getArtworkAspectRatio } from "@/lib/artwork-geometry";
-import { resolveCardCoverTextShadow } from "@/lib/card-content-depth";
-import { getInstrumentalDesign } from "@/lib/instrumental-layout";
+import { resolveCardCoverTextShadow } from "@/lib/card-layout-engine";
+import { getInstrumentalDesign } from "@/lib/card-layout-engine";
 import type { CardAlign, CoverArtworkAnalysis, SongInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
 

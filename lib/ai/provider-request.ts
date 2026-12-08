@@ -1,4 +1,4 @@
-import type { AISettings } from "./types";
+import type { AISettings } from "./client";
 import {
   INVALID_BASE_URL_ERROR_CODE,
   INSECURE_BASE_URL_ERROR_CODE,

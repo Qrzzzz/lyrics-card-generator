@@ -1,6 +1,6 @@
 "use client";
 
-import { INSTRUMENTAL_TYPOGRAPHY } from "@/lib/instrumental-layout";
+import { INSTRUMENTAL_TYPOGRAPHY } from "@/lib/card-layout-engine";
 
 import {
   PROJECT_SIGNATURE_OWNER,

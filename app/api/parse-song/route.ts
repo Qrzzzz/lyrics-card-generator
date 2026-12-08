@@ -1,7 +1,7 @@
 import { parseSong, SongParseError } from "@/lib/song-parser";
-import { appApiErrorResponse, appLimitedJsonErrorResponse } from "@/lib/app-api-errors";
+import { appApiErrorResponse, appLimitedJsonErrorResponse } from "@/lib/app-request";
 import { appMutationRejectionResponse, validateAppMutationRequest } from "@/lib/app-request";
-import { readLimitedJson } from "@/lib/json-request";
+import { readLimitedJson } from "@/lib/app-request";
 import { SafeFetchError } from "@/lib/safe-fetch";
 import resourceBudgets from "@/shared/resource-budgets.json";
 import { z } from "zod";

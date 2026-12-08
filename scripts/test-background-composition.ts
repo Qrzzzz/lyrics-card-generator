@@ -6,7 +6,7 @@ import { LyricCard } from "../components/preview/LyricCard";
 import { getCardSize } from "../lib/card-size";
 import { createLandscapeLayoutPlan } from "../lib/landscape-plan";
 import { normalizeCardStyle } from "../lib/card-style-normalize";
-import { resolveSolidColor } from "../lib/solid-background";
+import { resolveSolidColor } from "../lib/palette-background";
 import { defaultState } from "../components/editor/editor-defaults";
 import { DEFAULT_PALETTE } from "../lib/palette-background";
 import { createColorFieldPlan } from "../lib/spatial-color-field";

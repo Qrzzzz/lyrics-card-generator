@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { defaultState } from "../components/editor/editor-defaults";
-import { runImageOutputController, type ImageOutputFailure } from "../lib/image-output-controller";
+import { runImageOutputController, type ImageOutputFailure } from "../lib/export-image";
 import { ExportTransactionMutex } from "../lib/export-transaction";
-import type { ExportSnapshot } from "../lib/export-snapshot";
+import type { ExportSnapshot } from "../lib/export-transaction";
 
 async function main() {
   for (const platform of ["desktop"] as const) {
