@@ -219,7 +219,7 @@ export async function assertLyricsWorkspace(width, height) {
     Math.abs(result.tools.x - result.documentColumn.right - expandedGap) <= 1,
     `${width}x${height} places the tools after one fixed 8px gutter: ${JSON.stringify({ document: result.documentColumn, tools: result.tools })}`
   );
-  assert.equal(result.resizerCount, 0, `${width}x${height} exposes no adjustable column separator`);
+  assert.equal(result.resizerCount, 1, `${width}x${height} exposes the adjustable column separator`);
   assert.equal(result.sidebarToggleCount, 1, `${width}x${height} exposes a desktop collapse control`);
   assert.equal(result.statusInsideCommandBar, true, `${width}x${height} keeps cursor and scope status inside the top command bar`);
   assert.equal(result.editor.scrollHeight, result.editor.clientHeight, `${width}x${height} prevents editor-root scrolling`);
