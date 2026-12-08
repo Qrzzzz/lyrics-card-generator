@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { prepareEditorLanguage, withDesktopSession } from "./desktop-e2e-fixture.mjs";
+import { closeElectronApplication, prepareEditorLanguage, withDesktopSession } from "./desktop-e2e-fixture.mjs";
 import {
   ctx,
   rendererDialogs,
@@ -148,6 +148,10 @@ await withDesktopSession(
       process.stderr.write(`[desktop-regression-dialogs] ${JSON.stringify({ nativeDialogState, rendererDialogs })}\n`);
       await ctx.page.screenshot({ path: path.join(reportDirectory, "settings-interaction-failure.png"), fullPage: false }).catch(() => {});
       throw error;
+    } finally {
+      if (ctx.electronApp && ctx.electronApp !== session.app) {
+        await closeElectronApplication(ctx.electronApp, { label: "desktop-regression" });
+      }
     }
   }
 );
