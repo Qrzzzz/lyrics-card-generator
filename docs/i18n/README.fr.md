@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.10.9.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.10.10.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.9.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.10.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.10.9 · Notes de version
+### v6.10.10 · Notes de version
 
 **2026-12-08**
 
-Correction de la barre d’étapes en mode compactChrome qui forçait 6 colonnes au lieu de suivre useBalancedStepperLayout ; unification du libellé et du style de l’entrée des commandes globales entre l’en-tête et les réglages, avec suppression du bouton de recherche en double et du conflit Ctrl+K ; la navigation inter-étapes vers le séparateur localise désormais l’outil sans modifier immédiatement la première ligne ; l’historique d’annulation est conservé lors du basculement de la traduction ; ajout d’une explication et d’un retour en un clic au mode Paroles depuis le mode Instrumental ; mise à jour des six langues pour la prise en charge M4A et les raisons de désactivation de la récupération des paroles.
+Amélioration complète de l’espace de travail Paroles (étape 2) : ajout du compteur de lignes, d’un raccourci « Ajouter une traduction » en mode monolingue et d’un badge cliquable d’écart de lignes dans les en-têtes de colonnes ; affichage d’une pastille de budget de lignes d’export dans la barre de commandes avec abaissement du seuil des libellés à 960 px ; déplacement de la bannière de retour d’opération et d’annulation au-dessus du panneau scindé avec bouton de fermeture pour rester visible même barre repliée ; allègement de l’onglet Nettoyage en masquant le sélecteur synchronisé en mode monolingue et en repliant les outils spécialisés avec ouverture automatique ; ajout d’un séparateur redimensionnable à la souris et au clavier entre l’éditeur et la barre d’outils.
 
-[简体中文](../releases/v6.10.9.zh-CN.md) · [繁體中文](../releases/v6.10.9.zh-TW.md) · [English](../releases/v6.10.9.en.md) · [Français](../releases/v6.10.9.fr.md) · [日本語](../releases/v6.10.9.ja.md) · [Español](../releases/v6.10.9.es.md)
+[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
 
 <a id="fonctionnalités-principales"></a>
 
