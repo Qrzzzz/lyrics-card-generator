@@ -79,7 +79,7 @@ import { cn } from "@/lib/utils";
 import { snapshotAsAppState } from "@/lib/export-transaction";
 import { resolveExportSafetyMessage } from "@/lib/export-transaction";
 import { getExportLyricLineStatus } from "@/lib/lyrics-document";
-import { cloneLyricDocument, reconcileLyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import { cloneLyricDocument, reconcileLyricDocumentV2 } from "@/lib/lyrics-document";
 import { hasCurrentLandscapePlan } from "@/lib/landscape-measurement-key";
 import { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";

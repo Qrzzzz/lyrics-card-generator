@@ -8,7 +8,7 @@ import type {
   LyricsDocumentAnalysis,
   LyricsIssue,
   LyricsWorkbenchEditor
-} from "@/lib/lyrics-workbench";
+} from "@/lib/lyrics-document";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 

@@ -26,7 +26,7 @@ import {
   type EditorDocumentStateMutation,
   type TranslationValue
 } from "@/lib/editor/editor-document-state-adapter";
-import type { LyricsDocumentSnapshot } from "@/lib/lyrics-workbench";
+import type { LyricsDocumentSnapshot } from "@/lib/lyrics-document";
 import {
   withLyricDocument,
   withLyricPlainText,

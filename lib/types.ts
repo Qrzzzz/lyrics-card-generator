@@ -179,7 +179,7 @@ export type AppState = {
   url: string;
   song: SongInfo;
   /** v6 content source of truth. Legacy text fields below are derived projections. */
-  lyricDocument: import("@/lib/lyrics-document-v2").LyricDocumentV2;
+  lyricDocument: import("@/lib/lyrics-document").LyricDocumentV2;
   /** @deprecated Read-only compatibility projection of lyricDocument. */
   lyrics: string;
   /** @deprecated Read-only compatibility projection of lyricDocument. */

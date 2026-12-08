@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { LyricsCommandIntent } from "@/components/editor/LyricsCommandBar";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
-import type { LyricsSidebarTab } from "@/lib/lyrics-workbench";
+import type { LyricsSidebarTab } from "@/lib/lyrics-document";
 
 export const LYRICS_SIDEBAR_TABS: LyricsSidebarTab[] = ["cleanup", "translation", "review"];
 

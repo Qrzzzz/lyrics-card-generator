@@ -20,7 +20,7 @@ import { getPortraitLayout } from "@/lib/card-layout-engine";
 import { normalizeCardStyle } from "@/lib/card-style-normalize";
 import { cardFontStyle, fontClassName } from "@/lib/fonts";
 import { proxiedImageUrl } from "@/lib/image-utils";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 import type { CardStyle, CoverArtworkAnalysis, Locale, SongInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
 

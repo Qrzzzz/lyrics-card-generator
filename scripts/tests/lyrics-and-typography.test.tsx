@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { applyUnitTranslations, createLyricDocumentV2, getLyricDocumentRows, isLyricDocumentV2, insertUnit, mergeUnits, moveUnit, reconcileLyricDocumentV2, serializeLyricDocument, splitUnit, updateUnit, cloneLyricDocument, countLyricDocumentLines, hasAuthoredLyrics, swapLyricDocumentColumns } from "../../lib/lyrics-document-v2";
+import { applyUnitTranslations, createLyricDocumentV2, getLyricDocumentRows, isLyricDocumentV2, insertUnit, mergeUnits, moveUnit, reconcileLyricDocumentV2, serializeLyricDocument, splitUnit, updateUnit, cloneLyricDocument, countLyricDocumentLines, hasAuthoredLyrics, swapLyricDocumentColumns } from "../../lib/lyrics-document";
 import { buildStructuredLyricsTranslationPrompt } from "../../lib/ai/prompt";
 import { parseStructuredTranslation, redactStructuredTranslationDiagnostics } from "../../lib/ai/structured-translation";
 import { serializeImportHistoryManualSave } from "../../lib/import-history";
@@ -13,7 +13,7 @@ import { countNonEmptyLogicalLines, getExportLyricLineStatus, MAX_EXPORT_LYRIC_L
 import { LYRICS_TOOLS, searchLyricsTools } from "../../lib/lyrics-tool-registry";
 import { getLyricsWorkspaceCopy } from "../../components/editor/lyrics-workspace-copy";
 import { getLyricsToolsCopy } from "../../lib/lyrics-tools-copy";
-import { analyzeLyricsDocument, cleanPastedLyrics, cleanSynchronizedBlankRows, collapseConsecutiveBlankLines, createLyricsOperationHistory, getLyricsLineSelection, keepSelectedLyricsText, mergeSelectedLyricsLines, previewParagraphTags, recordLyricsOperation, redoLyricsOperation, removeAllBlankLines, removeParagraphTags, resolveLyricsTextScope, snapshotsEqual, stripLrcTimeline, swapLyricsColumns, trimBoundaryBlankLines, undoLyricsOperation, type LyricsHistoryEntry } from "../../lib/lyrics-workbench";
+import { analyzeLyricsDocument, cleanPastedLyrics, cleanSynchronizedBlankRows, collapseConsecutiveBlankLines, createLyricsOperationHistory, getLyricsLineSelection, keepSelectedLyricsText, mergeSelectedLyricsLines, previewParagraphTags, recordLyricsOperation, redoLyricsOperation, removeAllBlankLines, removeParagraphTags, resolveLyricsTextScope, snapshotsEqual, stripLrcTimeline, swapLyricsColumns, trimBoundaryBlankLines, undoLyricsOperation, type LyricsHistoryEntry } from "../../lib/lyrics-document";
 import { ensureAllLocalesLoaded } from "../../lib/locale-bundle";
 import { __internalLyricsViewportSession } from "../../components/editor/hooks/useLyricsViewportSession";
 import { __internalLyricsWorkspaceLayout, resolveLyricsWorkspaceSplit } from "../../lib/lyrics-workspace-layout";
@@ -24,7 +24,7 @@ import { LYRIC_SEPARATOR as token, adjacentSeparator, expandSeparatorSelection, 
 import { LyricsBlock } from "../../components/preview/LyricsBlock";
 import { LandscapeLyricsContent } from "../../components/preview/LandscapeLyricsContent";
 import { normalizeCardStyle } from "../../lib/card-style-normalize";
-import { splitAlternatingLyrics } from "../../lib/lyric-format";
+import { splitAlternatingLyrics } from "../../lib/lyrics-document";
 import { separatorCopy } from "../../lib/lyric-separator-copy";
 import { LyricTextLines } from "../../components/preview/LyricTextLines";
 import { getLyricLineSpacing, normalizeLyricLineHeight, getPortraitLayout } from "../../lib/card-layout-engine";

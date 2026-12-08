@@ -24,7 +24,7 @@ import {
   useLyricsSidebarNavigation
 } from "@/components/editor/hooks/useLyricsSidebarNavigation";
 import type { LyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
-import type { LyricsSidebarTab } from "@/lib/lyrics-workbench";
+import type { LyricsSidebarTab } from "@/lib/lyrics-document";
 import {
   reducedMotionTransition,
   sidebarPageTransition

@@ -1,6 +1,6 @@
 import { getHighResolutionCoverUrl } from "@/lib/cover-url";
 import { proxiedImageUrl } from "@/lib/image-utils";
-import { createLyricDocumentV2, hasAuthoredLyrics } from "@/lib/lyrics-document-v2";
+import { createLyricDocumentV2, hasAuthoredLyrics } from "@/lib/lyrics-document";
 import { withLyricDocument } from "@/lib/lyrics-document-state";
 import type { AppState, ParsedSongData, SongInfo } from "@/lib/types";
 

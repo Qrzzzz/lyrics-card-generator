@@ -15,7 +15,7 @@ import {
 import { getCardSize } from "@/lib/card-size";
 import { cardFontStyle, fontClassName } from "@/lib/fonts";
 import { proxiedImageUrl } from "@/lib/image-utils";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 import type { CardStyle, CoverArtworkAnalysis, SongInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
 

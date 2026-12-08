@@ -4,7 +4,7 @@ import {
 } from "@/lib/editor/document-transactions";
 import type { AppState } from "@/lib/types";
 import { withLyricDocument } from "@/lib/lyrics-document-state";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 
 export type TranslationValue = {
   text: string;

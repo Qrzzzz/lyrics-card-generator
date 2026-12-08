@@ -1,7 +1,7 @@
 import { PRESET_CARD_SIZES } from "@/lib/card-size";
 import { DEFAULT_FONT_SCHEME } from "@/lib/font-schemes";
 import { DEFAULT_LYRIC_LINE_HEIGHT } from "@/lib/card-layout-engine";
-import { createEmptyLyricDocument } from "@/lib/lyrics-document-v2";
+import { createEmptyLyricDocument } from "@/lib/lyrics-document";
 import { DEFAULT_LANDSCAPE_LAYOUT_SETTINGS } from "@/lib/landscape-plan";
 import { DEFAULT_PALETTE } from "@/lib/palette-background";
 import { PROJECT_SIGNATURE_TEXT } from "@/lib/project-signature";

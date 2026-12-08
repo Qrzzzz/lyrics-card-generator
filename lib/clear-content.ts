@@ -1,5 +1,5 @@
 import { DEFAULT_PALETTE } from "@/lib/palette-background";
-import { createEmptyLyricDocument, hasAuthoredLyrics } from "@/lib/lyrics-document-v2";
+import { createEmptyLyricDocument, hasAuthoredLyrics } from "@/lib/lyrics-document";
 import { withLyricDocument } from "@/lib/lyrics-document-state";
 import type { AppState } from "@/lib/types";
 

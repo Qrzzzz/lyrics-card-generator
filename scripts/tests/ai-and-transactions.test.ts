@@ -9,7 +9,7 @@ import { clearLyricContent } from "../../lib/clear-content";
 import { AITranslationOrchestrator, type AITranslationRunOptions, type AITranslationStreamEvents } from "../../lib/editor/ai-translation-orchestrator";
 import { EditorDocumentStateAdapter, type TranslationValue as DocumentTranslationValue } from "../../lib/editor/editor-document-state-adapter";
 import { applyEditorStyleChange, isDocumentSemanticStyleChange } from "../../lib/editor/apply-style-change";
-import { createLyricDocumentV2, reconcileLyricDocumentV2, serializeLyricDocumentTranslation } from "../../lib/lyrics-document-v2";
+import { createLyricDocumentV2, reconcileLyricDocumentV2, serializeLyricDocumentTranslation } from "../../lib/lyrics-document";
 import { streamAITranslation, AITranslationError, testAIConnection, getChatCompletionMessage, getProviderErrorMessage, readProviderResponseBody, type DesktopAIStreamEvent } from "../../lib/ai/client";
 import type { LyricsCardDesktopApi } from "../../lib/desktop-api";
 import { AI_ERROR_CODES, getAIErrorMessage, parseSerializedAIError } from "../../lib/ai/error-copy";

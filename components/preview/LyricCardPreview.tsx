@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { LyricCard, getCardSize } from "@/components/preview/LyricCard";
 import type { createT } from "@/lib/i18n";
-import type { LyricDocumentV2 } from "@/lib/lyrics-document-v2";
+import type { LyricDocumentV2 } from "@/lib/lyrics-document";
 import type { CardStyle, CoverArtworkAnalysis, Locale, SongInfo } from "@/lib/types";
 
 export function LyricCardPreview({

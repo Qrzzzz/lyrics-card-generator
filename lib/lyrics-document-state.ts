@@ -2,7 +2,7 @@ import {
   reconcileLyricDocumentV2,
   serializeLyricDocument,
   type LyricDocumentV2
-} from "@/lib/lyrics-document-v2";
+} from "@/lib/lyrics-document";
 import type { AppState } from "@/lib/types";
 
 /**
