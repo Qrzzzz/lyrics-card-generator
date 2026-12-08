@@ -493,6 +493,7 @@ export function LyricsWorkspace({
                   <AtomicLyricsTextarea
                     ref={lyricsRef}
                     separatorHint={separatorLabels.tooltip}
+                              onUndo={documentController.undoOperation}
                               onRedo={documentController.redoOperation}
                     canUndo={documentController.canUndo}
                     canRedo={documentController.canRedo}
@@ -628,7 +629,6 @@ export function LyricsWorkspace({
           onTabChange={(tab) => { setTranslationHome(false); onSidebarTabChange(tab); }}
           onCloseDrawer={closeMobileSidebar}
           onIntentHandled={() => setFocusIntent(null)}
-          onUndo={documentController.undoOperation}
           onBlankCleanup={documentController.blankCleanup}
           onKeepSelection={documentController.keepSelection}
           onInsertSeparator={documentController.insertSeparatorAtCursor}
