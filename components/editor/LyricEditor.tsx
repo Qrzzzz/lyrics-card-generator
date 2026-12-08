@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion, type Transition } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
+import { createEditorStore, EditorStoreContext, useEditorSelector, type DeferredSurface } from "@/components/editor/editor-store";
 import { AppCommands, focusCommandDestination, shouldLocateLyricsToolOnly, type CommandDestination } from "@/components/editor/AppCommands";
 import { useInterfaceTextSize } from "@/components/settings/useInterfaceTextSize";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
@@ -21,16 +22,14 @@ import { importHistoryCopy } from "@/lib/import-history-copy";
 import { useToastQueue } from "@/components/feedback/useToastQueue";
 import {
   DEFAULT_INSTRUMENTAL_TEXT,
-  applyNewCardFooterDefaults,
-  defaultState
+  applyNewCardFooterDefaults
 } from "@/components/editor/editor-defaults";
 import { useEditorSteps } from "@/components/editor/useEditorSteps";
 import {
   useEditorAiTranslation
 } from "@/components/editor/hooks/useEditorAiTranslation";
 import {
-  useEditorActions,
-  type SongLinkAutoParseVisitIntent
+  useEditorActions
 } from "@/components/editor/hooks/useEditorActions";
 import { useEditorPreferences } from "@/components/editor/hooks/useEditorPreferences";
 import { useEditorAutosave } from "@/components/editor/hooks/useEditorAutosave";
@@ -67,19 +66,14 @@ import { settingsCopy } from "@/lib/settings/copy";
 import { systemDialogCopy } from "@/lib/system-dialog-copy";
 import { showSystemConfirm } from "@/lib/system-dialog";
 import { resolveUiAccentColor } from "@/lib/settings/user-settings";
-import {
-  DEFAULT_USER_SETTINGS,
-  getExportPixelRatio,
-  type ExportFormatId,
-  type ExportQualityId
-} from "@/lib/settings/types";
+import { getExportPixelRatio } from "@/lib/settings/types";
 import { resolveEffectiveUiThemeId } from "@/lib/settings/user-settings";
-import type { AppState, FontScheme, Locale, SongInfo } from "@/lib/types";
+import type { AppState, Locale } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { snapshotAsAppState } from "@/lib/export-transaction";
 import { resolveExportSafetyMessage } from "@/lib/export-transaction";
 import { getExportLyricLineStatus } from "@/lib/lyrics-document";
-import { cloneLyricDocument, reconcileLyricDocumentV2 } from "@/lib/lyrics-document";
+import { reconcileLyricDocumentV2 } from "@/lib/lyrics-document";
 import { hasCurrentLandscapePlan } from "@/lib/landscape-measurement-key";
 import { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";
@@ -90,9 +84,6 @@ import type {
   SettingsPersistenceIssue,
   SettingsPersistenceSource
 } from "@/lib/settings/user-settings";
-
-type ActiveSurface = "editor" | "examples" | "history" | "settings";
-type DeferredSurface = Exclude<ActiveSurface, "editor">;
 
 const surfaceTransition: Transition = {
   type: "spring",
@@ -108,35 +99,30 @@ const reducedSurfaceTransition: Transition = {
 
 export function LyricEditor() {
   recordRenderBoundary("LyricEditor");
-  const [state, setState] = useState<AppState>(() => ({
-    ...defaultState,
-    locale: "en",
-    lyricDocument: cloneLyricDocument(defaultState.lyricDocument)
-  }));
+  const [store] = useState(createEditorStore);
+  const storeState = useEditorSelector(store, (s) => s);
+  const {
+    doc: state,
+    currentStep,
+    activeSurface,
+    mountedSurfaces,
+    requestedSettingsTab,
+    fontSchemePreview,
+    isPreviewVisible,
+    landscapeLineLimitNoticeRevision,
+    songLinkAutoParseVisitIntent,
+    previewMeasurementKey,
+    exportFormat,
+    exportQuality,
+    songInfoDraft,
+    restoredSongInfoDraft,
+    settingsPersistenceIssues,
+    historyRecoveryMessage
+  } = storeState;
+  const setState = useCallback((updater: SetStateAction<AppState>) => {
+    store.dispatch({ type: "SET_DOC", updater });
+  }, [store]);
   const newCardDefaultsAppliedRef = useRef(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [landscapeLineLimitNoticeRevision, setLandscapeLineLimitNoticeRevision] = useState<number | null>(null);
-  const [songLinkAutoParseVisitIntent, setSongLinkAutoParseVisitIntent] = useState<SongLinkAutoParseVisitIntent>({
-    id: 0,
-    allowAutoParse: true
-  });
-  const [fontSchemePreview, setFontSchemePreview] = useState<FontScheme | null>(null);
-  const [isPreviewVisible, setIsPreviewVisible] = useState(true);
-  const [activeSurface, setActiveSurface] = useState<ActiveSurface>("editor");
-  const [mountedSurfaces, setMountedSurfaces] = useState<Record<DeferredSurface, boolean>>({
-    examples: false,
-    history: false,
-    settings: false
-  });
-  const [requestedSettingsTab, setRequestedSettingsTab] = useState<SettingsTabId>();
-  const [previewMeasurementKey, setPreviewMeasurementKey] = useState(0);
-  const [exportFormat, setExportFormat] = useState<ExportFormatId>(DEFAULT_USER_SETTINGS.defaultExportFormat);
-  const [exportQuality, setExportQuality] = useState<ExportQualityId>(DEFAULT_USER_SETTINGS.defaultExportQuality);
-  const [songInfoDraft, setSongInfoDraft] = useState<SongInfo>();
-  const [restoredSongInfoDraft, setRestoredSongInfoDraft] = useState<{ song: SongInfo; generation: number } | null>(null);
-  const [settingsPersistenceIssues, setSettingsPersistenceIssues] = useState<
-    Partial<Record<SettingsPersistenceSource, SettingsPersistenceIssue>>
-  >({});
   const {
     notices: toastNotices,
     announcement: toastAnnouncement,
@@ -146,14 +132,8 @@ export function LyricEditor() {
     source: SettingsPersistenceSource,
     issue: SettingsPersistenceIssue | null
   ) => {
-    setSettingsPersistenceIssues((current) => {
-      if (issue) return { ...current, [source]: issue };
-      if (!(source in current)) return current;
-      const next = { ...current };
-      delete next[source];
-      return next;
-    });
-  }, []);
+    store.dispatch({ type: "SET_PERSISTENCE_ISSUE", source, issue });
+  }, [store]);
   const exportCardRef = useRef<HTMLElement | null>(null);
   const autoWidthMeasurementRef = useRef<HTMLDivElement | null>(null);
   const landscapeMeasurementRef = useRef<HTMLDivElement | null>(null);
@@ -228,37 +208,23 @@ export function LyricEditor() {
     });
   }, []);
 
-  const openSurface = useCallback((surface: DeferredSurface) => {
-    setMountedSurfaces((current) => current[surface]
-      ? current
-      : { ...current, [surface]: true });
-    setActiveSurface(surface);
-  }, []);
-
+  const openSurface = useCallback((surface: DeferredSurface, settingsTab?: SettingsTabId) => {
+    store.dispatch({ type: "OPEN_SURFACE", surface, settingsTab });
+  }, [store]);
   const openExamples = useCallback(() => openSurface("examples"), [openSurface]);
   const openHistory = useCallback(() => openSurface("history"), [openSurface]);
-  const openSettings = useCallback((tab?: SettingsTabId) => {
-    setRequestedSettingsTab(tab);
-    openSurface("settings");
-  }, [openSurface]);
+  const openSettings = useCallback((tab?: SettingsTabId) => openSurface("settings", tab), [openSurface]);
 
-  const closeExamples = useCallback(() => {
-    surfaceReturnFocusRef.current = examplesButtonRef.current;
-    setActiveSurface("editor");
-  }, []);
-
-  const closeHistory = useCallback(() => {
-    surfaceReturnFocusRef.current = historyButtonRef.current;
-    setActiveSurface("editor");
-  }, []);
-
-  const closeSettings = useCallback(() => {
-    surfaceReturnFocusRef.current = settingsButtonRef.current;
-    setActiveSurface("editor");
-  }, []);
+  const closeSurface = useCallback((button: HTMLButtonElement | null) => {
+    surfaceReturnFocusRef.current = button;
+    store.dispatch({ type: "CLOSE_SURFACE" });
+  }, [store]);
+  const closeExamples = useCallback(() => closeSurface(examplesButtonRef.current), [closeSurface]);
+  const closeHistory = useCallback(() => closeSurface(historyButtonRef.current), [closeSurface]);
+  const closeSettings = useCallback(() => closeSurface(settingsButtonRef.current), [closeSurface]);
   const dismissLandscapeLineLimitNotice = useCallback(() => {
-    setLandscapeLineLimitNoticeRevision(null);
-  }, []);
+    store.dispatch({ type: "DISMISS_LANDSCAPE_NOTICE" });
+  }, [store]);
 
   useSyncedCoverProxy(state, setState);
   useCoverPalette(coverForPalette, setState);
@@ -276,7 +242,7 @@ export function LyricEditor() {
   });
   useEffect(() => {
     if (landscapeLineLimitNoticeRevision !== null && landscapeCandidateLineStatus.canExport) {
-      setLandscapeLineLimitNoticeRevision(null);
+      store.dispatch({ type: "DISMISS_LANDSCAPE_NOTICE" });
     }
   }, [landscapeCandidateLineStatus.canExport, landscapeLineLimitNoticeRevision]);
   const {
@@ -316,17 +282,17 @@ export function LyricEditor() {
     enabled: preferencesLoaded ? isDesktopShell && userSettings.importHistoryLimit !== "none" : undefined,
     onRestore: (restored, view) => {
       newCardDefaultsAppliedRef.current = true;
-      setState(restored);
-      setCurrentStep(view.step);
-      setExportFormat(view.exportFormat);
-      setExportQuality(view.exportQuality);
-      setSongInfoDraft(view.songInfoDraft);
-      setRestoredSongInfoDraft(view.songInfoDraft ? { song: view.songInfoDraft, generation: Date.now() } : null);
-      setSongLinkAutoParseVisitIntent({ id: 0, allowAutoParse: false });
+      store.dispatch({
+        type: "RESTORE_AUTOSAVE",
+        doc: restored,
+        step: view.step,
+        exportFormat: view.exportFormat,
+        exportQuality: view.exportQuality,
+        songInfoDraft: view.songInfoDraft
+      });
     }
   });
 
-  const [historyRecoveryMessage, setHistoryRecoveryMessage] = useState("");
   const noticeCopy = notificationCopy[state.locale];
   const importantNotices: AppNotification[] = Object.entries(settingsPersistenceIssues).map(([source, issue]) => ({
     id: `settings-${source}`, title: noticeCopy.settingsFailed,
@@ -343,7 +309,7 @@ export function LyricEditor() {
   });
   if (historyRecoveryMessage) importantNotices.push({
     id: "history-recovered", title: noticeCopy.historyRecovered, message: importHistoryCopy[state.locale].corruptRecovered,
-    tone: "warning", action: { label: noticeCopy.history, run: () => { openHistory(); setHistoryRecoveryMessage(""); } }
+    tone: "warning", action: { label: noticeCopy.history, run: () => { openHistory(); store.dispatch({ type: "SET_HISTORY_RECOVERY_MESSAGE", message: "" }); } }
   });
   if (autosave.restoredDraft) importantNotices.push({
     id: `restored-${autosave.restoredDraft.recordId}`, title: noticeCopy.restored,
@@ -433,7 +399,7 @@ export function LyricEditor() {
     onNotify: showToast,
     onCloseExamples: closeExamples,
     onCloseHistory: closeHistory,
-    onClearTransientState: () => { setFontSchemePreview(null); setSongInfoDraft(undefined); },
+    onClearTransientState: () => store.dispatch({ type: "CLEAR_TRANSIENT" }),
     aiLifecycle
   });
 
@@ -443,11 +409,11 @@ export function LyricEditor() {
   );
 
   useEffect(() => {
-    setExportFormat(userSettings.defaultExportFormat);
+    store.dispatch({ type: "SET_EXPORT_FORMAT", format: userSettings.defaultExportFormat });
   }, [userSettings.defaultExportFormat]);
 
   useEffect(() => {
-    setExportQuality(userSettings.defaultExportQuality);
+    store.dispatch({ type: "SET_EXPORT_QUALITY", quality: userSettings.defaultExportQuality });
   }, [userSettings.defaultExportQuality]);
 
   useEffect(() => {
@@ -458,7 +424,7 @@ export function LyricEditor() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         surfaceReturnFocusRef.current = examplesButtonRef.current;
-        setActiveSurface("editor");
+        store.dispatch({ type: "CLOSE_SURFACE" });
       }
     };
 
@@ -471,7 +437,7 @@ export function LyricEditor() {
     // Return focus only after the editor surface is interactive again.
     const returnFocus = surfaceReturnFocusRef.current;
     surfaceReturnFocusRef.current = null;
-    setRequestedSettingsTab(undefined);
+    store.dispatch({ type: "RESET_REQUESTED_SETTINGS_TAB" });
     const frame = window.requestAnimationFrame(() => returnFocus.focus({ preventScroll: true }));
     return () => window.cancelAnimationFrame(frame);
   }, [isEditorSurfaceActive]);
@@ -518,8 +484,8 @@ export function LyricEditor() {
         layoutMode: "landscape"
       });
       if (!nextLandscapeStatus.canExport) {
-        setLandscapeLineLimitNoticeRevision((current) => (current ?? 0) + 1);
-        setCurrentStep(1);
+        store.dispatch({ type: "BUMP_LANDSCAPE_NOTICE" });
+        store.dispatch({ type: "CHANGE_STEP", step: 1 });
         window.requestAnimationFrame(() => {
           document.querySelector<HTMLTextAreaElement>("[data-testid='lyrics-editor-original']")?.focus({ preventScroll: true });
         });
@@ -530,15 +496,16 @@ export function LyricEditor() {
   }
 
   function changeEditorStep(nextStep: number) {
-    if (nextStep === 0 && currentStep !== 0) {
-      setSongLinkAutoParseVisitIntent(createSongLinkAutoParseVisitIntent());
-    }
-    setCurrentStep(nextStep);
+    store.dispatch({
+      type: "CHANGE_STEP",
+      step: nextStep,
+      autoParseVisitIntent: nextStep === 0 && currentStep !== 0 ? createSongLinkAutoParseVisitIntent() : undefined
+    });
   }
 
   const settingsSteps: SettingsStep[] = useEditorSteps({
     restoredSongInfoDraft,
-    onSongInfoDraftChange: setSongInfoDraft,
+    onSongInfoDraftChange: (draft) => store.dispatch({ type: "SET_SONG_INFO_DRAFT", draft }),
     state,
     t,
     canFetchLyrics,
@@ -585,9 +552,9 @@ export function LyricEditor() {
       onCancelAiTranslate: cancelAITranslation,
       onConfirmAiTranslate: translateWithAI,
       onStyleChange: handleStyleChange,
-      onFontSchemePreviewChange: setFontSchemePreview,
-      onExportFormatChange: setExportFormat,
-      onExportQualityChange: setExportQuality,
+      onFontSchemePreviewChange: (preview) => store.dispatch({ type: "SET_FONT_SCHEME_PREVIEW", preview }),
+      onExportFormatChange: (format) => store.dispatch({ type: "SET_EXPORT_FORMAT", format }),
+      onExportQualityChange: (quality) => store.dispatch({ type: "SET_EXPORT_QUALITY", quality }),
       onExport: completeAndExport,
       onCopyImage: copyImageToClipboard,
       onRetryOutput: retryOutput
@@ -632,13 +599,14 @@ export function LyricEditor() {
     if (!Number.isInteger(destination.step) || destination.step < 0 || destination.step >= settingsSteps.length || !prepareAppCommand()) return false;
     const locateOnly = shouldLocateLyricsToolOnly(destination, currentStep, isEditorSurfaceActive);
     surfaceReturnFocusRef.current = null;
-    setActiveSurface("editor");
+    store.dispatch({ type: "CLOSE_SURFACE" });
     changeEditorStep(destination.step);
     focusCommandDestination(locateOnly ? { ...destination, locateOnly: true } : destination);
     return true;
   }
 
   return (
+    <EditorStoreContext.Provider value={store}>
     <AppMotionProvider reduceMotion={userSettings.reduceMotionEnabled} ready={preferencesLoaded}>
       <div
         className="app-shell min-h-screen"
@@ -660,9 +628,9 @@ export function LyricEditor() {
       <AppCommands locale={state.locale} titles={settingsSteps.map(step => step.title)} onNavigate={navigateCommand}
         onSettings={() => { if (prepareAppCommand()) openSettings(); }}
         onHistory={isDesktopShell ? () => { if (prepareAppCommand()) openHistory(); } : undefined}
-        onExport={() => { if (prepareAppCommand()) { setActiveSurface("editor"); changeEditorStep(5); void completeAndExport(); } }}
-        onCopy={() => { if (prepareAppCommand()) { setActiveSurface("editor"); changeEditorStep(5); void copyImageToClipboard(); } }}
-        onTogglePreview={() => { if (isPreviewCommandAvailable && !isDesktopPreview && prepareAppCommand()) setIsPreviewVisible(value => !value); }}
+        onExport={() => { if (prepareAppCommand()) { store.dispatch({ type: "CLOSE_SURFACE" }); store.dispatch({ type: "CHANGE_STEP", step: 5 }); void completeAndExport(); } }}
+        onCopy={() => { if (prepareAppCommand()) { store.dispatch({ type: "CLOSE_SURFACE" }); store.dispatch({ type: "CHANGE_STEP", step: 5 }); void copyImageToClipboard(); } }}
+        onTogglePreview={() => { if (isPreviewCommandAvailable && !isDesktopPreview && prepareAppCommand()) store.dispatch({ type: "SET_PREVIEW_VISIBLE", updater: (value) => !value }); }}
         guarded={activeSettingsStep?.navigationGuard?.active ? productivityCopy[state.locale].guarded : undefined}
         busy={isCompleteExporting} readinessStore={exportReadinessStore} lyricsAvailable={state.style.contentMode === "lyrics"} translationEnabled={state.style.translationEnabled} canFetchLyrics={canFetchLyrics}
         previewAvailable={isPreviewCommandAvailable} previewAlwaysVisible={isDesktopPreview} previewVisible={isPreviewVisible} />
@@ -682,7 +650,7 @@ export function LyricEditor() {
             />
             {isDesktopShell ? (
               <DeferredHistorySurface
-                onRecoveryNotice={setHistoryRecoveryMessage}
+                onRecoveryNotice={(message) => store.dispatch({ type: "SET_HISTORY_RECOVERY_MESSAGE", message })}
                 mounted={mountedSurfaces.history}
                 isActive={isHistorySurfaceOpen}
                 locale={state.locale}
@@ -723,7 +691,7 @@ export function LyricEditor() {
                 if (isEditorSurfaceActive) {
                   editorSurfaceRef.current?.setAttribute("data-surface-work", "running");
                   // A returning preview must remeasure after its sliding surface reaches final geometry.
-                  setPreviewMeasurementKey((key) => key + 1);
+                  store.dispatch({ type: "BUMP_PREVIEW_MEASUREMENT" });
                 } else {
                   // Decorative work is paused only after the editor is fully offscreen,
                   // so the existing exit pixels and timing remain unchanged.
@@ -775,7 +743,7 @@ export function LyricEditor() {
                         showVisiblePreview ? (
                           <PreviewPane
                             isPreviewVisible={isPreviewVisible}
-                            onPreviewVisibleChange={setIsPreviewVisible}
+                            onPreviewVisibleChange={(updater) => store.dispatch({ type: "SET_PREVIEW_VISIBLE", updater })}
                             song={parsedState.song}
                             lyricDocument={parsedState.lyricDocument}
                             style={parsedState.style}
@@ -843,5 +811,6 @@ export function LyricEditor() {
         <ExportCelebration burstKey={celebrationKey} accentColor={resolvedAccentColor} />
       </div>
     </AppMotionProvider>
+    </EditorStoreContext.Provider>
   );
 }
