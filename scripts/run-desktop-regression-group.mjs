@@ -29,8 +29,9 @@ await lock.writeFile(JSON.stringify({ pid: process.pid, group, startedAt: report
     process.stdout.write(`[desktop-group] ${group}/${entry.id} started\n`);
     let child;
     let timedOut = false;
+    const nodeArgs = [...(entry.tsx ? ['--import', 'tsx'] : []), entry.script, ...(entry.args ?? [])];
     const exitCode = await new Promise((resolve, reject) => {
-      child = spawn(process.execPath, [process.env.npm_execpath, 'run', entry.command, ...(entry.args ? ['--', ...entry.args] : [])], {
+      child = spawn(process.execPath, nodeArgs, {
         env: { ...process.env, TEMP: temporary, TMP: temporary, TMPDIR: temporary }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe']
       });
       child.stdout.pipe(log, { end: false }); child.stderr.pipe(log, { end: false });

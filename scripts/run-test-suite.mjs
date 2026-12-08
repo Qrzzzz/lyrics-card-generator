@@ -2,94 +2,26 @@ import { spawn } from "node:child_process";
 import os from "node:os";
 
 const P0_TESTS = [
-  "scripts/test-image-url-policy.ts",
-  "scripts/test-safe-fetch.ts",
-  "scripts/test-ai-provider-redirects.ts",
-  "scripts/test-image-proxy-cancellation.ts",
-  "scripts/test-app-api-request-boundary.ts",
-  "scripts/test-resource-budgets.ts",
-  "scripts/test-distribution-budgets.mjs",
-  "scripts/test-document-transactions.ts",
-  "scripts/test-ai-translation-transactions.ts",
-  "scripts/test-ai-desktop-cancellation.ts",
-  "scripts/test-ai-desktop-errors.ts",
-  "scripts/test-export-transactions.ts",
-  "scripts/test-image-output-controller.ts",
-  "scripts/test-image-download-monitor.cjs",
-  "scripts/test-export-card-readiness.ts"
+  "scripts/tests/security-and-network.test.ts",
+  "scripts/tests/ai-and-transactions.test.ts",
+  "scripts/tests/export-and-output.test.ts"
 ];
 
 const CORE_ONLY_TESTS = [
-  "scripts/test-lyrics-document-v2.ts",
-  "scripts/test-lyric-separator.tsx",
-  "scripts/test-lyric-typography.tsx",
-  "scripts/test-palette-extraction.ts",
-  "scripts/test-palette-image-cache.ts",
-  "scripts/test-solid-background.tsx",
-  "scripts/test-spatial-color-field.ts",
-  "scripts/test-background-composition.ts",
-  "scripts/test-electron-startup-orchestration.cjs",
-  "scripts/test-static-cache-policy.mjs",
-  "scripts/test-static-asset-equivalence.cjs",
-  "scripts/test-editor-autosave.ts",
-  "scripts/test-draft-lifecycle.ts",
-  "scripts/test-v2-core.ts",
-  "scripts/test-v32-settings.ts",
-  "scripts/test-electron-system-appearance.cjs",
-  "scripts/test-light-acrylic-contrast.ts",
-  "scripts/test-project-signature.tsx",
-  "scripts/test-v34-layout-grid.ts",
-  "scripts/test-artwork-geometry.ts",
-  "scripts/test-auto-width.ts",
-  "scripts/test-landscape-plan.ts",
-  "scripts/test-stepper-layout.ts",
-  "scripts/test-window-geometry.cjs",
-  "scripts/test-editor-productivity.ts",
-  "scripts/test-lyrics-workspace-layout.ts",
-  "scripts/test-lyrics-workbench.ts",
-  "scripts/test-lyrics-document.ts",
-  "scripts/test-lyrics-viewport.ts",
-  "scripts/test-examples.ts",
-  "scripts/test-settings-wing.ts",
-  "scripts/test-support-addresses.ts",
-  "scripts/test-ai-settings-save-controller.ts",
+  "scripts/tests/lyrics-and-typography.test.tsx",
+  "scripts/tests/visual-and-layout.test.tsx",
+  "scripts/tests/editor-and-settings.test.ts",
+  "scripts/tests/contracts-and-history.test.ts",
+  "scripts/tests/electron-core.test.mjs",
   "scripts/test-release-consistency.ts",
-  "scripts/test-click-spark-animation.ts",
-  "scripts/test-toast-queue.ts",
-  "scripts/test-motion-system.ts",
-  "scripts/test-ai-provider-response.ts",
-  "scripts/test-netease-search-normalize.ts",
-  "scripts/test-electron-ai-prompt-settings.cjs",
-  "scripts/test-electron-ai-settings-store.cjs",
-  "scripts/test-electron-font-options.cjs",
-  "scripts/test-electron-font-directory-service.cjs",
-  "scripts/test-shared-contracts.ts",
-  "scripts/test-domain-services.cjs",
-  "scripts/test-history-scale.ts"
+  "scripts/test-static-asset-equivalence.cjs"
 ];
 
 const STABILITY_TESTS = [
-  "scripts/test-app-preferences-reconciliation.ts",
-  "scripts/test-app-preferences-behavior.ts",
-  "scripts/test-app-preference-save-coordinator.ts",
-  "scripts/test-shutdown-coordinator.ts",
-  "scripts/test-ai-error-localization.ts",
-  "scripts/test-locale-completeness.ts",
-  "scripts/test-electron-single-instance.cjs",
-  "scripts/test-installer-theme.mjs",
-  "scripts/test-release-source-policy.mjs",
-  "scripts/test-release-state-resolver.mjs",
-  "scripts/test-release-powershell-syntax.cjs",
-  "scripts/test-release-state-store.mjs",
-  "scripts/test-release-cli.mjs",
-  "scripts/test-release-candidate.mjs",
-  "scripts/test-release-main-runtime.mjs",
-  "scripts/test-release-workflow.cjs",
-  "scripts/test-ci-workflow.cjs",
-  "scripts/test-app-updater.cjs",
-  "scripts/test-ci-browser-runtime.mjs",
-  "scripts/test-desktop-artifact.mjs",
-  "scripts/test-desktop-regression-governance.mjs"
+  "scripts/tests/preferences-and-lifecycle.test.ts",
+  "scripts/tests/electron-stability.test.mjs",
+  "scripts/tests/release-tooling.test.mjs",
+  "scripts/tests/ci-and-governance.test.mjs"
 ];
 
 const SUITES = {
@@ -114,66 +46,88 @@ function parseArgs(argv) {
 }
 
 function runTestFile(file) {
-  const args = /\.(?:ts|tsx)$/.test(file) ? ["--import", "tsx", file] : [file];
+  const isNodeTest = /\.test\.(?:ts|tsx|mjs|cjs)$/.test(file);
+  const isTs = /\.(?:ts|tsx)$/.test(file);
+  const args = isNodeTest
+    ? [...(isTs ? ["--import", "tsx"] : []), "--test", file]
+    : [...(isTs ? ["--import", "tsx"] : []), file];
   const startedAt = Date.now();
   return new Promise((resolve) => {
     const child = spawn(process.execPath, args, {
       stdio: ["ignore", "pipe", "pipe"],
-      windowsHide: true
+      env: process.env
     });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (chunk) => { stdout += chunk; });
-    child.stderr.on("data", (chunk) => { stderr += chunk; });
-    child.once("error", (error) => {
-      resolve({ file, exitCode: 1, elapsedMs: Date.now() - startedAt, stdout, stderr: `${stderr}\n${error.message}`.trim() });
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
     });
-    child.once("exit", (code, signal) => {
-      const exitCode = code ?? (signal ? 1 : 0);
-      resolve({ file, exitCode, elapsedMs: Date.now() - startedAt, stdout, stderr });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.on("close", (code, signal) => {
+      resolve({
+        file,
+        ok: code === 0,
+        code,
+        signal,
+        elapsedMs: Date.now() - startedAt,
+        stdout,
+        stderr
+      });
+    });
+    child.on("error", (error) => {
+      resolve({
+        file,
+        ok: false,
+        code: 1,
+        signal: null,
+        elapsedMs: Date.now() - startedAt,
+        stdout,
+        stderr: `${stderr}\n${error.stack || error.message}`
+      });
     });
   });
 }
 
 async function main() {
   const { suite, filter, concurrency } = parseArgs(process.argv.slice(2));
-  const files = filter ? SUITES[suite].filter((file) => file.includes(filter)) : SUITES[suite];
+  const files = SUITES[suite].filter((file) => !filter || file.includes(filter));
   if (files.length === 0) {
-    throw new Error(`No tests matched suite=${suite} filter=${filter}`);
+    throw new Error(`No test files matched suite=${suite} filter=${filter}`);
   }
 
   const startedAt = Date.now();
   const results = new Array(files.length);
-  let nextIndex = 0;
+  let cursor = 0;
 
   async function worker() {
-    while (nextIndex < files.length) {
-      const current = nextIndex;
-      nextIndex += 1;
-      results[current] = await runTestFile(files[current]);
+    while (cursor < files.length) {
+      const index = cursor++;
+      results[index] = await runTestFile(files[index]);
     }
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, files.length) }, () => worker()));
 
-  const failed = results.filter((result) => result.exitCode !== 0);
-  if (failed.length > 0) {
-    for (const item of failed) {
-      process.stderr.write(`\n[FAIL] ${item.file} (exit ${item.exitCode}, ${item.elapsedMs}ms)\n`);
-      if (item.stdout.trim()) process.stderr.write(`${item.stdout.trim()}\n`);
-      if (item.stderr.trim()) process.stderr.write(`${item.stderr.trim()}\n`);
+  const failures = results.filter((result) => !result.ok);
+  const totalElapsedMs = Date.now() - startedAt;
+
+  if (failures.length > 0) {
+    for (const failure of failures) {
+      console.error(`\n[FAIL] ${failure.file} (exit=${failure.code ?? failure.signal}, ${failure.elapsedMs}ms)`);
+      if (failure.stdout.trim()) console.error(failure.stdout.trim());
+      if (failure.stderr.trim()) console.error(failure.stderr.trim());
     }
-    process.stderr.write(`\nSuite "${suite}" failed: ${failed.length}/${results.length} test(s) failed in ${Date.now() - startedAt}ms.\n`);
+    console.error(`\nSuite "${suite}" failed: ${failures.length}/${files.length} files failed in ${totalElapsedMs}ms.`);
     process.exitCode = 1;
     return;
   }
 
-  console.log(
-    `Suite "${suite}" passed: ${results.length}/${results.length} tests in ${Date.now() - startedAt}ms (concurrency=${Math.min(concurrency, files.length)}).`
-  );
+  console.log(`Suite "${suite}" passed: ${files.length}/${files.length} suites in ${totalElapsedMs}ms (concurrency=${concurrency}).`);
 }
 
 main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(error instanceof Error ? error.stack || error.message : String(error));
   process.exitCode = 1;
 });

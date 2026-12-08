@@ -1,13 +1,27 @@
 // Isolated scenarios own feature details; settings groups cover state handoff.
 export const desktopGroups = Object.freeze({
   ui: [
-    ...['search', 'song-import', 'examples', 'fonts', 'titlebar', 'lyrics-input'].map(scenario => ({ id: `scenario-${scenario}`, command: 'desktop:scenario-test', args: [`--scenario=${scenario}`] })),
-    { id: 'settings-preferences', command: 'desktop:settings-preferences-test' },
-    { id: 'settings-workspace', command: 'desktop:settings-workspace-test' }
+    ...['search', 'song-import', 'examples', 'fonts', 'titlebar', 'lyrics-input'].map(scenario => ({
+      id: `scenario-${scenario}`,
+      script: 'scripts/test-desktop-isolated-scenarios.mjs',
+      args: [`--scenario=${scenario}`]
+    })),
+    { id: 'settings-preferences', script: 'scripts/test-desktop-settings-interactions.mjs', args: ['--settings-part=preferences'] },
+    { id: 'settings-workspace', script: 'scripts/test-desktop-settings-interactions.mjs', args: ['--settings-part=workspace'] }
   ],
   system: [
-    ...['support', 'import-history', 'autosave', 'history-transfer', 'history-budget'].map(id => ({ id, command: `desktop:${id}-test` })),
-    ...['single-instance', 'startup-origin', 'language', 'clipboard', 'ai-errors', 'updater', 'image-output'].map(id => ({ id, command: `desktop:${id}-test` }))
+    { id: 'support', script: 'scripts/test-desktop-support-interactions.mjs' },
+    { id: 'import-history', script: 'scripts/test-desktop-import-history-interactions.mjs' },
+    { id: 'autosave', script: 'scripts/test-desktop-editor-autosave-interactions.mjs' },
+    { id: 'history-transfer', script: 'scripts/test-desktop-remote-history-interactions.mjs' },
+    { id: 'history-budget', script: 'scripts/test-desktop-history-budget.mjs' },
+    { id: 'single-instance', script: 'scripts/test-desktop-single-instance-interactions.mjs' },
+    { id: 'startup-origin', script: 'scripts/test-desktop-startup-origin-interactions.mjs' },
+    { id: 'language', script: 'scripts/test-desktop-language-startup.mjs', tsx: true },
+    { id: 'clipboard', script: 'scripts/test-desktop-clipboard-interactions.mjs' },
+    { id: 'ai-errors', script: 'scripts/test-desktop-ai-errors.mjs' },
+    { id: 'updater', script: 'scripts/test-desktop-updater.mjs' },
+    { id: 'image-output', script: 'scripts/test-desktop-image-output.mjs' }
   ]
 });
 
