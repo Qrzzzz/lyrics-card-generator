@@ -1,6 +1,6 @@
 import { LIGHT_ACRYLIC_TEXT_TOKENS, resolveControlAccentTokens, resolveReadableTextTokens } from "@/lib/color/contrast";
 import type { UserSettings } from "@/lib/settings/types";
-import { resolveUiAccentColor } from "@/lib/settings/accent";
+import { resolveUiAccentColor } from "@/lib/settings/user-settings";
 import { resolveEffectiveAppBackgroundColor, resolveEffectiveUiThemeId } from "@/lib/settings/user-settings";
 import type { AppState } from "@/lib/types";
 

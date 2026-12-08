@@ -1,4 +1,4 @@
-import type { AIPromptLibrary, EditableTranslationStyle, TranslationStyle } from "@/lib/ai/types";
+import type { AIPromptLibrary, EditableTranslationStyle, TranslationStyle } from "@/lib/ai/client";
 import type { Locale } from "@/lib/types";
 
 export type TranslationStyleOption = {

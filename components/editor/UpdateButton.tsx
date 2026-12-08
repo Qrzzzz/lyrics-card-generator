@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import type { UpdateResult } from "@/lib/github-update";
 import type { createT } from "@/lib/i18n";
-import { getUpdateLink } from "@/lib/update-link";
+import { getUpdateLink } from "@/lib/github-update";
 import { DesktopUpdateButton } from "@/components/editor/DesktopUpdateButton";
 import type { Locale } from "@/lib/types";
 

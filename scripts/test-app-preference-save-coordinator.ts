@@ -4,7 +4,7 @@ import {
   type AppPreferenceSaveValue
 } from "../lib/settings/app-preference-save-coordinator";
 import { DEFAULT_USER_SETTINGS, type UserSettings } from "../lib/settings/types";
-import { runFireAndForgetSave } from "../lib/settings/fire-and-forget-save";
+import { runFireAndForgetSave } from "../lib/settings/user-settings";
 
 type Deferred = {
   promise: Promise<void>;

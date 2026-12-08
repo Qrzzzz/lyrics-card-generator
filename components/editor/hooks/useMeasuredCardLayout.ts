@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { AUTO_WIDTH_DEBOUNCE_MS, AUTO_WIDTH_SETTLE_TOLERANCE, chooseAutoWidth, isAutoWidthMeasurementEnabled } from "@/lib/auto-width";
-import { measureAutoWidthCandidates } from "@/lib/auto-width-dom";
+import { measureAutoWidthCandidates } from "@/lib/auto-width";
 import { applyEditorStyleChange } from "@/lib/editor/apply-style-change";
 import type { AppState, LandscapeLayoutPlan } from "@/lib/types";
 import { AUTO_HEIGHT_MAX, AUTO_HEIGHT_MIN, getCardSize } from "@/lib/card-size";
 import { getPortraitLayout } from "@/lib/card-layout-engine";
 import { proxiedImageUrl } from "@/lib/image-utils";
 import { createLandscapeLayoutPlan, normalizeLandscapeLayoutSettings } from "@/lib/landscape-plan";
-import { measureLandscapeLayoutHost } from "@/lib/landscape-plan-dom";
+import { measureLandscapeLayoutHost } from "@/lib/landscape-plan";
 import { createLandscapeMeasurementKey } from "@/lib/landscape-measurement-key";
 
 type AppStateSetter = Dispatch<SetStateAction<AppState>>;

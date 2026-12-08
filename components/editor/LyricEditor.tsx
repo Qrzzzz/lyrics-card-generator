@@ -35,7 +35,7 @@ import {
 import { useEditorPreferences } from "@/components/editor/hooks/useEditorPreferences";
 import { useEditorAutosave } from "@/components/editor/hooks/useEditorAutosave";
 import { AppMotionProvider } from "@/components/motion/AppMotionProvider";
-import { MotionPanel } from "@/components/motion/MotionPanel";
+import { MotionPanel } from "@/components/motion/AppMotionProvider";
 import { PreviewPane, useDesktopPreviewViewport } from "@/components/editor/PreviewPane";
 import {
   AutoWidthMeasurementHost,
@@ -66,7 +66,7 @@ import { DEFAULT_PALETTE } from "@/lib/palette-background";
 import { settingsCopy } from "@/lib/settings/copy";
 import { systemDialogCopy } from "@/lib/system-dialog-copy";
 import { showSystemConfirm } from "@/lib/system-dialog";
-import { resolveUiAccentColor } from "@/lib/settings/accent";
+import { resolveUiAccentColor } from "@/lib/settings/user-settings";
 import {
   DEFAULT_USER_SETTINGS,
   getExportPixelRatio,
@@ -76,20 +76,20 @@ import {
 import { resolveEffectiveUiThemeId } from "@/lib/settings/user-settings";
 import type { AppState, FontScheme, Locale, SongInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { snapshotAsAppState } from "@/lib/export-snapshot";
-import { resolveExportSafetyMessage } from "@/lib/export-safety";
+import { snapshotAsAppState } from "@/lib/export-transaction";
+import { resolveExportSafetyMessage } from "@/lib/export-transaction";
 import { getExportLyricLineStatus } from "@/lib/lyrics-document";
 import { cloneLyricDocument, reconcileLyricDocumentV2 } from "@/lib/lyrics-document-v2";
 import { hasCurrentLandscapePlan } from "@/lib/landscape-measurement-key";
 import { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";
-import type { AISettingsSummary } from "@/lib/ai/types";
+import type { AISettingsSummary } from "@/lib/ai/client";
 import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { hasAuthoredDocument } from "@/lib/editor/document-transactions";
 import type {
   SettingsPersistenceIssue,
   SettingsPersistenceSource
-} from "@/lib/settings/persistence-issue";
+} from "@/lib/settings/user-settings";
 
 type ActiveSurface = "editor" | "examples" | "history" | "settings";
 type DeferredSurface = Exclude<ActiveSurface, "editor">;

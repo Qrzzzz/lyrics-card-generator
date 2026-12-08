@@ -1,5 +1,5 @@
 import { PaletteBackground } from "./PaletteBackground";
-import { resolveSolidColor } from "@/lib/solid-background";
+import { resolveSolidColor } from "@/lib/palette-background";
 import type { CardStyle } from "@/lib/types";
 
 export function CardBackground({ style, width, height }: { style: CardStyle; width: number; height: number }) {

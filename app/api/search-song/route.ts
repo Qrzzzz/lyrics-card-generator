@@ -1,7 +1,7 @@
 import { searchNeteaseSongs } from "@/lib/music-search/netease";
-import { appApiErrorResponse, appLimitedJsonErrorResponse, appUpstreamErrorResponse } from "@/lib/app-api-errors";
+import { appApiErrorResponse, appLimitedJsonErrorResponse, appUpstreamErrorResponse } from "@/lib/app-request";
 import { appMutationRejectionResponse, validateAppMutationRequest } from "@/lib/app-request";
-import { readLimitedJson } from "@/lib/json-request";
+import { readLimitedJson } from "@/lib/app-request";
 import resourceBudgets from "@/shared/resource-budgets.json";
 import { z } from "zod";
 

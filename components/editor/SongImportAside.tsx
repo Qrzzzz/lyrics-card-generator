@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Music2, PencilLine, Save } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { MotionPresence } from "@/components/motion/MotionPresence";
+import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { AdaptiveAlbumArtwork } from "@/components/preview/AdaptiveAlbumArtwork";
 import { proxiedImageUrl } from "@/lib/image-utils";

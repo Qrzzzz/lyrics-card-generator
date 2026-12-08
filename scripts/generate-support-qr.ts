@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import qrcode from "qrcode-generator";
-import { SUPPORT_METHODS } from "../lib/settings/support-addresses";
+import { SUPPORT_METHODS } from "../lib/settings/user-settings";
 
 mkdirSync("public/support", { recursive: true });
 for (const method of SUPPORT_METHODS) {

@@ -17,7 +17,7 @@ import {
 } from "@/lib/settings/app-preference-save-coordinator";
 import { DEFAULT_USER_SETTINGS, type UserSettings } from "@/lib/settings/types";
 import { normalizeUserSettings, resolveEffectiveUiThemeId } from "@/lib/settings/user-settings";
-import { getSystemDarkAppearance, useSystemDarkAppearance } from "@/lib/settings/system-appearance";
+import { getSystemDarkAppearance, useSystemDarkAppearance } from "@/lib/settings/user-settings";
 import type { Locale } from "@/lib/types";
 
 type UseEditorPreferencesInput = {

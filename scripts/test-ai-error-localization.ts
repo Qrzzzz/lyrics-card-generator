@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AITranslationError, validateConfiguredSettings } from "../lib/ai/client";
 import { AI_ERROR_CODES, getAIErrorMessage, parseSerializedAIError } from "../lib/ai/error-copy";
-import { DEFAULT_AI_SETTINGS } from "../lib/ai/types";
+import { DEFAULT_AI_SETTINGS } from "../lib/ai/client";
 import type { Locale } from "../lib/types";
 
 const locales: Locale[] = ["zh", "zh-TW", "en", "fr", "ja", "es"];

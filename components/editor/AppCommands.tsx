@@ -8,7 +8,7 @@ import { createT } from "@/lib/i18n";
 import { useOptionalExportCardReadinessSnapshot, type ExportCardReadinessStore } from "@/components/editor/hooks/useExportCardReadiness";
 import type { Locale } from "@/lib/types";
 import type { UiTextSize } from "@/lib/settings/types";
-import { resolveExportSafetyMessage } from "@/lib/export-safety";
+import { resolveExportSafetyMessage } from "@/lib/export-transaction";
 
 export type CommandDestination = { step: number; field?: string; toolId?: string; locateOnly?: boolean };
 

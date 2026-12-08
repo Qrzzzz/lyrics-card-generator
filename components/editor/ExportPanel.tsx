@@ -10,9 +10,9 @@ import {
 import { SettingsGrid } from "@/components/ui/SettingsLayout";
 import { ActionButton, FieldLabel, Section, SegmentedControl } from "@/components/ui/controls";
 import { editorRecoveryCopy } from "@/lib/editor-recovery-copy";
-import type { ImageOutputFailure } from "@/lib/image-output-controller";
+import type { ImageOutputFailure } from "@/lib/export-image";
 import type { Locale } from "@/lib/types";
-import { resolveExportSafetyMessage } from "@/lib/export-safety";
+import { resolveExportSafetyMessage } from "@/lib/export-transaction";
 import { EXPORT_FORMAT_OPTIONS, type ExportFormatId, type ExportQualityId } from "@/lib/settings/types";
 import type { createT } from "@/lib/i18n";
 import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";

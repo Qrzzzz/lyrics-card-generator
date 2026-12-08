@@ -7,14 +7,14 @@ import { InstrumentalBlock } from "@/components/preview/InstrumentalBlock";
 import { LandscapeLyricCard } from "@/components/preview/LandscapeLyricCard";
 import { LyricsBlock } from "@/components/preview/LyricsBlock";
 import { CardBackground } from "@/components/preview/CardBackground";
-import { resolveCardTextColor } from "@/lib/solid-background";
-import { PortraitFooter } from "@/components/preview/PortraitFooter";
+import { resolveCardTextColor } from "@/lib/palette-background";
+import { PortraitFooter } from "@/components/preview/CardFooter";
 import { ExplicitBadge } from "@/components/preview/ExplicitBadge";
 import {
   CARD_ARTWORK_BOX_SHADOW,
   CARD_ARTWORK_DROP_SHADOW,
   resolveCardContentTextShadow
-} from "@/lib/card-content-depth";
+} from "@/lib/card-layout-engine";
 import { getCardSize as resolveCardSize } from "@/lib/card-size";
 import { getPortraitLayout } from "@/lib/card-layout-engine";
 import { normalizeCardStyle } from "@/lib/card-style-normalize";

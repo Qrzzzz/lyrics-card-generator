@@ -1,23 +1,85 @@
+import type { AICustomPreset, AILocalePromptOverrides, AIPromptLibrary, AISettings, AISettingsSummary, AITranslationStreamParams, SaveAISettingsInput } from "@/shared/ai-settings-types";
+import { DEFAULT_AI_SETTINGS, normalizeAISettings } from "@/shared/ai-settings";
+import { getChatCompletionMessage, getProviderErrorMessage, readProviderResponseBody } from "@/shared/provider-response";
+import type { ProviderResponseBody } from "@/shared/provider-response";
+import type { Locale } from "@/lib/types";
+import { z } from "zod";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
-import { createAppRequestHeaders } from "@/lib/app-request";
-import { getChatCompletionMessage, getProviderErrorMessage, readProviderResponseBody } from "@/lib/ai/provider-response";
-import { DEFAULT_AI_SETTINGS } from "@/lib/ai/types";
-import { normalizeAISettings } from "@/lib/ai/settings-normalize";
+import { createAppRequestHeaders, ResponseBodyLimitExceededError } from "@/lib/app-request";
 import { isAIErrorCode, parseSerializedAIError, type AIErrorCode } from "@/lib/ai/error-copy";
 import { sanitizeProviderDiagnostic } from "@/shared/provider-response-contract";
-import { ResponseBodyLimitExceededError } from "@/lib/bounded-response";
-import {
-  AIStreamError,
-  assertAICompletionBudgets,
-  consumeOpenAICompatibleSSE,
-  createAIStreamDeadline
-} from "@/shared/ai-stream";
-import type {
-  AISettings,
-  AISettingsSummary,
-  AITranslationStreamParams,
-  SaveAISettingsInput
-} from "@/lib/ai/types";
+import { AIStreamError, assertAICompletionBudgets, consumeOpenAICompatibleSSE, createAIStreamDeadline } from "@/shared/ai-stream";
+
+export type * from "@/shared/ai-settings-types";
+export { DEFAULT_AI_SETTINGS } from "@/shared/ai-settings";
+
+export type { ProviderResponseBody };
+export {
+  getChatCompletionMessage,
+  getProviderErrorMessage,
+  readProviderResponseBody
+} from "@/shared/provider-response";
+
+export { normalizePromptLibrary, normalizeAISettings } from "@/shared/ai-settings";
+
+export function getLocalePromptOverrides(library: AIPromptLibrary, locale: Locale): AILocalePromptOverrides {
+  const overrides = library.localeOverrides[locale];
+  return { formatRulesOverride: "", styleOverrides: overrides?.styleOverrides ?? [] };
+}
+export function setLocalePromptOverrides(library: AIPromptLibrary, locale: Locale, overrides: AILocalePromptOverrides): AIPromptLibrary {
+  const localeOverrides = { ...library.localeOverrides };
+  if (overrides.styleOverrides.length) localeOverrides[locale] = { ...overrides, formatRulesOverride: "" };
+  else delete localeOverrides[locale];
+  return { ...library, localeOverrides };
+}
+
+export function isValidCustomPreset(preset: Pick<AICustomPreset, "title" | "prompt">) {
+  return Boolean(preset.title.trim() && preset.prompt.trim());
+}
+
+// Only transport fields are consumed here. Saved prompt libraries and other
+// UI preferences are deliberately stripped before constructing provider work.
+const providerSettingsSchema = z.object({
+  baseUrl: z.string().max(2048).optional(),
+  model: z.string().max(256).optional(),
+  apiKey: z.string().max(8192).optional(),
+  temperature: z.number().finite().min(0).max(2).optional()
+});
+
+export const translateRequestSchema = z.object({
+  prompt: z.string().max(262144).optional(),
+  reasoning: z.boolean().optional(),
+  settings: providerSettingsSchema.optional()
+});
+
+export const connectionRequestSchema = z.object({
+  settings: providerSettingsSchema.optional()
+});
+
+/**
+ * Removes common provider wrappers while preserving the translated body. This
+ * is deliberately conservative: it strips only known fences and preambles.
+ */
+export function cleanAITranslation(text: string) {
+  return text
+    .trim()
+    .replace(/^```[a-zA-Z]*\n?/, "")
+    .replace(/```$/, "")
+    .trim()
+    .replace(/^下面是.*?[:：]\s*/i, "")
+    .replace(/^以下是.*?[:：]\s*/i, "")
+    .replace(/^译文如下[:：]\s*/i, "")
+    .replace(/^好的.*?[:：]\s*/i, "")
+    .trim();
+}
+
+export function cleanStructuredAITranslation(text: string) {
+  return text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/```\s*$/i, "")
+    .trim();
+}
 
 const BROWSER_SETTINGS_KEY = "lyric-card-generator-ai-settings";
 

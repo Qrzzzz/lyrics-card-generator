@@ -11,14 +11,14 @@ import {
   type SaveState
 } from "@/lib/ai/ai-settings-save-controller";
 import { clearAISettingsApiKey, loadAISettings, saveAISettings, testAIConnection } from "@/lib/ai/client";
-import { DEFAULT_AI_SETTINGS, type AISettings, type AISettingsSummary } from "@/lib/ai/types";
+import { DEFAULT_AI_SETTINGS, type AISettings, type AISettingsSummary } from "@/lib/ai/client";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import { shutdownCoordinator } from "@/lib/persistence/shutdown-coordinator";
-import { runFireAndForgetSave } from "@/lib/settings/fire-and-forget-save";
+import { runFireAndForgetSave } from "@/lib/settings/user-settings";
 import type { AppPreferencesPersistenceOptions } from "@/lib/settings/app-preferences";
 import type { UserSettings } from "@/lib/settings/types";
 import { settingsCopy } from "@/lib/settings/copy";
-import type { SettingsPersistenceIssueChange, SettingsPersistenceSource } from "@/lib/settings/persistence-issue";
+import type { SettingsPersistenceIssueChange, SettingsPersistenceSource } from "@/lib/settings/user-settings";
 import type { Locale } from "@/lib/types";
 
 export type { SaveState } from "@/lib/ai/ai-settings-save-controller";

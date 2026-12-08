@@ -4,9 +4,9 @@ import {
   AIProviderConnectionError,
   testAIProviderConnection
 } from "@/lib/ai/provider-request";
-import { connectionRequestSchema } from "@/lib/ai/request-schema";
+import { connectionRequestSchema } from "@/lib/ai/client";
 import { validateAppMutationRequest } from "@/lib/app-request";
-import { readLimitedJson } from "@/lib/json-request";
+import { readLimitedJson } from "@/lib/app-request";
 
 export const runtime = "nodejs";
 

@@ -1,8 +1,8 @@
 import { rankLyricsCandidate } from "@/lib/lyrics";
-import { appApiErrorResponse, appLimitedJsonErrorResponse, appUpstreamErrorResponse } from "@/lib/app-api-errors";
+import { appApiErrorResponse, appLimitedJsonErrorResponse, appUpstreamErrorResponse } from "@/lib/app-request";
 import { appMutationRejectionResponse, validateAppMutationRequest } from "@/lib/app-request";
-import { readLimitedJson } from "@/lib/json-request";
-import { readResponseJsonBounded } from "@/lib/bounded-response";
+import { readLimitedJson } from "@/lib/app-request";
+import { readResponseJsonBounded } from "@/lib/app-request";
 import { withUpstreamDeadline } from "@/lib/upstream-control";
 import resourceBudgets from "@/shared/resource-budgets.json";
 import { z } from "zod";

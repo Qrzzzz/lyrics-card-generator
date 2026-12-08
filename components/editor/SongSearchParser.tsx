@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AdaptiveAlbumArtwork } from "@/components/preview/AdaptiveAlbumArtwork";
 import { ActionButton, Input, Label, Section } from "@/components/ui/controls";
 import { createAppRequestHeaders } from "@/lib/app-request";
-import { getLocalizedAppApiError } from "@/lib/app-api-errors";
+import { getLocalizedAppApiError } from "@/lib/app-request";
 import type { createT } from "@/lib/i18n";
 import type {
   ResolveSearchedSongResponse,

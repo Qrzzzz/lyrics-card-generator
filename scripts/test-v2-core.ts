@@ -1,14 +1,14 @@
 import { getPortraitLayout } from "../lib/card-layout-engine";
 import { createLandscapeLayoutPlan } from "../lib/landscape-plan";
-import { cleanAITranslation } from "../lib/ai/clean";
+import { cleanAITranslation } from "../lib/ai/client";
 import { validateConfiguredSettings } from "../lib/ai/client";
 import { buildLyricsTranslationPrompt, getDefaultFormatRules, getDefaultStylePrompt, PROMPT_OUTPUT_RULES } from "../lib/ai/prompt";
 import { getTranslationPresets, getTranslationStyles } from "../lib/ai/styles";
-import { getLocalePromptOverrides, normalizeAISettings, normalizePromptLibrary, setLocalePromptOverrides } from "../lib/ai/settings-normalize";
-import { DEFAULT_AI_SETTINGS } from "../lib/ai/types";
+import { getLocalePromptOverrides, normalizeAISettings, normalizePromptLibrary, setLocalePromptOverrides } from "../lib/ai/client";
+import { DEFAULT_AI_SETTINGS } from "../lib/ai/client";
 import { getAIUiCopy } from "../lib/ai/ui-copy";
 import { buildUpdateResult } from "../lib/github-update";
-import { getUpdateLink } from "../lib/update-link";
+import { getUpdateLink } from "../lib/github-update";
 import { proxiedImageUrl } from "../lib/image-utils";
 import { clearLyricContent, hasClearableLyricContent } from "../lib/clear-content";
 import { defaultState } from "../components/editor/editor-defaults";

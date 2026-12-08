@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { getLyricLineSpacing } from "@/lib/lyric-typography";
+import { getLyricLineSpacing } from "@/lib/card-layout-engine";
 
 /** One text node per authored line also keeps width and ink measurements complete. */
 export function LyricTextLines({

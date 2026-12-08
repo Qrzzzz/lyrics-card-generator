@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import { resolveCardTextColor } from "@/lib/solid-background";
+import { resolveCardTextColor } from "@/lib/palette-background";
 import { proxiedImageUrl } from "@/lib/image-utils";
 import {
   createBlobUrlRetirementState,

@@ -1,5 +1,5 @@
 import type { CardRatio, CardStyle } from "@/lib/types";
-import { portraitLayoutConfig } from "@/lib/card-layout-config";
+import { portraitLayoutConfig } from "@/lib/card-layout-engine";
 
 export const PRESET_CARD_SIZES: Record<Exclude<CardRatio, "custom">, { width: number; height: number }> = {
   "1:1": { width: 1080, height: 1080 },

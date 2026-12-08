@@ -1,4 +1,4 @@
-import type { AIPromptLibrary, TranslationStyle } from "@/lib/ai/types";
+import type { AIPromptLibrary, TranslationStyle } from "@/lib/ai/client";
 import { isTranslationStyle } from "@/lib/ai/styles";
 import type { Locale } from "@/lib/types";
 import { getLyricDocumentRows, type LyricDocumentV2 } from "@/lib/lyrics-document-v2";

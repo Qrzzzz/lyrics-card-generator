@@ -6,7 +6,7 @@ import { findExportCard, AUTO_HEIGHT_SETTLE_TOLERANCE, autoCanvasHeightMeasureme
 import type { Dispatch, RefObject, SetStateAction } from "react";
 import { getCardSize } from "@/lib/card-size";
 import { isArtworkAnalysisSettled } from "@/lib/artwork-geometry";
-import { evaluateMinimumExportSafety, type ExportSafetyBlockingReason } from "@/lib/export-safety";
+import { evaluateMinimumExportSafety, type ExportSafetyBlockingReason } from "@/lib/export-transaction";
 import type { AppState } from "@/lib/types";
 import { proxiedImageUrl } from "@/lib/image-utils";
 

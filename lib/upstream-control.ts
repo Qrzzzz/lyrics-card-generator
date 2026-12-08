@@ -1,4 +1,4 @@
-import { ResponseBodyLimitExceededError } from "@/lib/bounded-response";
+import { ResponseBodyLimitExceededError } from "@/lib/app-request";
 
 export class ClientRequestCancelledError extends Error {
   constructor() {

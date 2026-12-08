@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
-import { MotionPresence } from "@/components/motion/MotionPresence";
+import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { motionDurations, motionEasings, reducedMotionTransition } from "@/lib/motion/tokens";
 import type { ToastAnnouncement, ToastNotice } from "@/components/feedback/toast-queue";
 

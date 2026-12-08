@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import type { LyricsCardDesktopApi } from "@/lib/desktop-api";
-import type { DesktopUpdateState } from "@/lib/desktop-update";
+import type { DesktopUpdateState } from "@/lib/github-update";
 import type { createT } from "@/lib/i18n";
 import type { Locale } from "@/lib/types";
 import { APP_VERSION } from "@/lib/app-version";
-import { updateUiCopy } from "@/lib/update-copy";
+import { updateUiCopy } from "@/lib/github-update";
 
 export function DesktopUpdateButton({ api, locale, t }: {
   api: LyricsCardDesktopApi; locale: Locale; t: ReturnType<typeof createT>;

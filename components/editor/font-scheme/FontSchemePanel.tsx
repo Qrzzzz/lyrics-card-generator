@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeftRight, Check, ChevronRight, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
-import { MotionPresence } from "@/components/motion/MotionPresence";
+import { MotionPresence } from "@/components/motion/AppMotionProvider";
 import { SettingsGrid } from "@/components/editor/style-panel/SettingsLayout";
 import { getLyricsCardDesktopApi, type SystemFontOption } from "@/lib/desktop-api";
 import {

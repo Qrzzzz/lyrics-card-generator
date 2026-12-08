@@ -3,8 +3,8 @@ import { applyNewCardFooterDefaults, defaultState } from "../components/editor/e
 import { clearLyricContent } from "../lib/clear-content";
 import { getContrastRatio, resolveReadableTextColor, resolveReadableTextTokens } from "../lib/color/contrast";
 import { DEFAULT_USER_SETTINGS, EXPORT_FORMAT_OPTIONS, EXPORT_QUALITY_OPTIONS } from "../lib/settings/types";
-import { validateUiFontFamily } from "../lib/settings/font-family";
-import { UI_ACCENT_PRESETS, resolveUiAccentColor } from "../lib/settings/accent";
+import { validateUiFontFamily } from "../lib/settings/user-settings";
+import { UI_ACCENT_PRESETS, resolveUiAccentColor } from "../lib/settings/user-settings";
 import { hasAuthoredDocument } from "../lib/editor/document-transactions";
 import {
   normalizeUserSettings,

@@ -1,7 +1,7 @@
-import { normalizeSolidHex, resolveCardTextColor } from "@/lib/solid-background";
-import { normalizeGradientLayoutSeed } from "@/lib/gradient-layout";
-import { INSTRUMENTAL_CARD_SIZE } from "@/lib/instrumental-layout";
-import { normalizeLyricLineHeight } from "@/lib/lyric-typography";
+import { normalizeSolidHex, resolveCardTextColor } from "@/lib/palette-background";
+import { normalizeGradientLayoutSeed } from "@/lib/palette-background";
+import { INSTRUMENTAL_CARD_SIZE } from "@/lib/card-layout-engine";
+import { normalizeLyricLineHeight } from "@/lib/card-layout-engine";
 import { normalizeLandscapeLayoutSettings } from "@/lib/landscape-plan";
 import type { CardStyle } from "@/lib/types";
 

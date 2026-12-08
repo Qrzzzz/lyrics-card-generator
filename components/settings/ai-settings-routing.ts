@@ -1,6 +1,6 @@
 import { getAIPromptUiCopy } from "@/lib/ai/prompt-ui-copy";
 import { getTranslationPresets } from "@/lib/ai/styles";
-import type { AISettings } from "@/lib/ai/types";
+import type { AISettings } from "@/lib/ai/client";
 import type { Locale } from "@/lib/types";
 
 export type AIPage =

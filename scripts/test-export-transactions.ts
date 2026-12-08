@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { defaultState } from "../components/editor/editor-defaults";
-import { evaluateMinimumExportSafety, type ExportDomSafety } from "../lib/export-safety";
+import { evaluateMinimumExportSafety, type ExportDomSafety } from "../lib/export-transaction";
 import {
   copyNodeAsPng,
   exportNodeAsImage,
@@ -17,8 +17,8 @@ import {
   getClipboardRasterSizeIssue,
   getExpectedExportRasterSize,
   getExportRasterSizeIssue
-} from "../lib/export-dimensions";
-import { createExportSnapshot } from "../lib/export-snapshot";
+} from "../lib/export-transaction";
+import { createExportSnapshot } from "../lib/export-transaction";
 import {
   ImageClipboardUnavailableError,
   getPngDataUrlEncodedByteLength,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { streamAITranslation } from "../lib/ai/client";
 import type { LyricsCardDesktopApi } from "../lib/desktop-api";
-import type { DesktopAIStreamEvent } from "../lib/ai/types";
+import type { DesktopAIStreamEvent } from "../lib/ai/client";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

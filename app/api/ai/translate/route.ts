@@ -10,17 +10,17 @@ import {
   getChatCompletionMessage,
   getProviderErrorMessage,
   readProviderResponseBody
-} from "@/lib/ai/provider-response";
+} from "@/lib/ai/client";
 import { validateAppMutationRequest } from "@/lib/app-request";
-import { readLimitedJson } from "@/lib/json-request";
-import { ResponseBodyLimitExceededError } from "@/lib/bounded-response";
+import { readLimitedJson } from "@/lib/app-request";
+import { ResponseBodyLimitExceededError } from "@/lib/app-request";
 import {
   AIStreamError,
   assertAICompletionBudgets,
   createAIStreamDeadline,
   resourceBudgets
 } from "@/shared/ai-stream";
-import { translateRequestSchema } from "@/lib/ai/request-schema";
+import { translateRequestSchema } from "@/lib/ai/client";
 
 export const runtime = "nodejs";
 
