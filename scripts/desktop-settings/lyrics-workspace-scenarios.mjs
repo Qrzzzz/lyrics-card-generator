@@ -547,14 +547,14 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   );
   await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
   assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-active").getAttribute("aria-pressed"),
-    "true",
-    "disabling translation resets cleanup to the explicit active-column scope"
+    await ctx.page.getByTestId("lyrics-cleanup-scope-synchronized").count(),
+    0,
+    "disabling translation hides the aligned-column scope switcher in single-column mode"
   );
-  assert.equal(
-    await ctx.page.getByTestId("lyrics-cleanup-scope-synchronized").getAttribute("aria-pressed"),
-    "false",
-    "a hidden translation column cannot leave synchronized cleanup selected"
+  assert.match(
+    await ctx.page.getByTestId("lyrics-cleanup-scope-summary").textContent(),
+    /原文全栏/,
+    "disabling translation resets cleanup summary to the visible original column"
   );
   await activateLyricsTool("paste");
   assert.equal(
