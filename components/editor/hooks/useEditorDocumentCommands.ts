@@ -11,7 +11,7 @@ import {
   applyEditorStyleChange,
   isDocumentSemanticStyleChange
 } from "@/lib/editor/apply-style-change";
-import type { UseEditorActionsInput } from "./editor-action-contracts";
+import type { UseEditorActionsInput } from "./useEditorActions";
 import {
   canApplyLyricsCandidate,
   canonicalSongInfo,

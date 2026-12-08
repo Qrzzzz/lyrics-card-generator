@@ -24,7 +24,7 @@ import {
   type AITranslationPhase
 } from "@/lib/ai/types";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
-import type { EditorAILifecycle } from "@/lib/editor/editor-ai-lifecycle";
+import type { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import type {
   EditorDocumentSnapshot,
   TranslationValue

@@ -9,7 +9,7 @@ import {
   DeferredAiTranslatePanel,
   DeferredExportPanel
 } from "../../../components/editor/DeferredEditorStepPanels";
-import { ExportCardReadinessStore } from "../../../components/editor/hooks/export-card-readiness-store";
+import { ExportCardReadinessStore } from "../../../components/editor/hooks/useExportCardReadiness";
 import { createT } from "../../../lib/i18n";
 
 const kinds = ["examples", "history", "settings", "ai", "export"] as const;

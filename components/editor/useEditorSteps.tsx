@@ -25,7 +25,7 @@ import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { ImageOutputFailure } from "@/lib/image-output-controller";
 import type { ExportFormatId, ExportQualityId } from "@/lib/settings/types";
 import type { ExportLyricLineStatus } from "@/lib/lyrics-document";
-import type { ExportCardReadinessStore } from "@/components/editor/hooks/export-card-readiness-store";
+import type { ExportCardReadinessStore } from "@/components/editor/hooks/useExportCardReadiness";
 import type { AISettingsSummary, AITranslationPhase } from "@/lib/ai/types";
 import type { createT } from "@/lib/i18n";
 import { revokeReplacedBlobUrl } from "@/lib/object-url-lifecycle";

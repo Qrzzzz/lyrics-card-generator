@@ -6,7 +6,7 @@ import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import {
   useOptionalExportCardReadinessSnapshot,
   type ExportCardReadinessStore
-} from "@/components/editor/hooks/export-card-readiness-store";
+} from "@/components/editor/hooks/useExportCardReadiness";
 import { SettingsGrid } from "@/components/ui/SettingsLayout";
 import { ActionButton, FieldLabel, Section, SegmentedControl } from "@/components/ui/controls";
 import { editorRecoveryCopy } from "@/lib/editor-recovery-copy";
