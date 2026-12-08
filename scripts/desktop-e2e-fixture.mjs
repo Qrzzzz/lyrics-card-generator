@@ -172,6 +172,6 @@ export async function withDesktopSession(options, fn) {
       path.resolve(tmpdir()).toLowerCase(),
       "cleanup stays inside the temporary profile directory"
     );
-    await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 }).catch(() => {});
   }
 }
