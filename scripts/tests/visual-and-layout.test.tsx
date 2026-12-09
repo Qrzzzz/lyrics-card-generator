@@ -235,7 +235,7 @@ test("palette-image-cache", async () => {
 test("solid-background", async () => {
   (globalThis as typeof globalThis & { React: typeof React }).React = React;
   const require = createRequire(import.meta.url);
-  const { normalizeEditorDraft } = require("../../electron/editor-draft");
+  const { normalizeEditorDraft } = require("../../dist-electron/electron/editor-draft");
   function stripes(colors: number[][]) {
     const data = new Uint8ClampedArray(40 * 40 * 4);
     for (let i = 0; i < 1600; i++) data.set(colors[Math.floor(i / (1600 / colors.length))], i * 4);

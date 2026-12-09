@@ -9,7 +9,7 @@ import path from "node:path";
 import { _electron as electron } from "playwright";
 import { expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import historyModule from "../electron/import-history.js";
+import historyModule from "../dist-electron/electron/import-history.js";
 import { closeElectronApplication } from "./electron-test-lifecycle.mjs";
 
 const executablePath = process.env.LYRICS_CARD_TEST_EXECUTABLE || path.resolve("release/win-unpacked/Lyrics Card Generator.exe");

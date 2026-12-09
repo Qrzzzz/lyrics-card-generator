@@ -9,7 +9,7 @@ const {
   createClipboardImageWriter,
   decodeAndInspectClipboardPngDataUrl,
   getClipboardPngEncodedByteLength
-} = require("../electron/clipboard-image");
+} = require("../dist-electron/electron/clipboard-image");
 
 const ordinaryPng = createPng(2, 2, deflateSync(Buffer.from([
   0, 255, 0, 0, 255, 0, 255, 0, 255,
@@ -28,7 +28,7 @@ assert.deepEqual(clipboardImageBudget, {
   decodedPixels: 48_000_000,
   decodedRgbaBytes: 192_000_000
 });
-const preloadSource = readFileSync("electron/preload.js", "utf8");
+const preloadSource = readFileSync("dist-electron/electron/preload.js", "utf8");
 const preloadEncodedBudget = preloadSource.match(/const MAX_CLIPBOARD_IMAGE_ENCODED_BYTES = (\d+);/);
 assert.ok(preloadEncodedBudget, "preload declares its sandbox-safe encoded-byte budget as a plain integer");
 assert.equal(

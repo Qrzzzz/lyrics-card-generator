@@ -16,7 +16,7 @@ const {
   readValidatedImportFile,
   validateImportFileDescriptor,
   withHistoryLimit
-} = require("../electron/import-history");
+} = require("../dist-electron/electron/import-history");
 
 const MAX_MANUAL_SNAPSHOT_BYTES = 512 * 1024;
 

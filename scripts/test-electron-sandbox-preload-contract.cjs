@@ -18,7 +18,7 @@ const electronMock = {
   }
 };
 
-const preloadSource = readFileSync("electron/preload.js", "utf8");
+const preloadSource = readFileSync("dist-electron/electron/preload.js", "utf8");
 const context = vm.createContext({
   Promise,
   Set,

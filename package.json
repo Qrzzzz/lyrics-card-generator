@@ -2,18 +2,18 @@
   "name": "lyric-card-generator",
   "version": "6.10.10",
   "private": true,
-  "main": "electron/main.js",
+  "main": "dist-electron/electron/main.js",
   "scripts": {
     "dev": "cross-env LYRICS_CARD_APP_ORIGIN=http://localhost:3000 LYRICS_CARD_TRUST_PROXY=0 next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit && tsc --project config/typescript/tsconfig.electron.json && node scripts/generate-shared-contracts.mjs --check && tsc --project config/typescript/tsconfig.contracts.json",
+    "typecheck": "tsc --noEmit && tsc --project config/typescript/tsconfig.electron.json && npm run electron:build",
     "lint": "eslint . --max-warnings=0",
     "core:test": "node scripts/run-test-suite.mjs --suite=core",
     "stability:test": "node scripts/run-test-suite.mjs --suite=stability",
     "coverage": "c8 --include=lib/settings/app-preferences-reconciliation.ts --include=lib/ai/error-copy.ts --check-coverage --lines 85 --functions 85 --branches 80 --statements 85 tsx scripts/test-stability-coverage.ts",
-    "preferences-writer:coverage": "c8 --clean --all --include=electron/app-preferences-writer.js --check-coverage --lines 90 --functions 90 --branches 80 --statements 90 node scripts/test-electron-user-preferences.cjs",
-    "electron-runtime:coverage": "c8 --clean --all --include=electron/preload.js --include=electron/ipc-security.js --include=electron/url-policy.js --include=electron/local-app-url.js --include=electron/local-server-origin.js --include=electron/manual-save-ipc.js --include=electron/import-history.js --include=electron/import-history-core.js --include=electron/import-file-capabilities.js --include=electron/packaged-server-readiness.js --include=electron/ai-request-registry.js --check-coverage --per-file --lines 70 --functions 75 --branches 60 --statements 70 node scripts/test-electron-runtime-coverage.cjs",
+    "preferences-writer:coverage": "c8 --clean --all --include=dist-electron/electron/app-preferences-writer.js --check-coverage --lines 90 --functions 90 --branches 80 --statements 90 node scripts/test-electron-user-preferences.cjs",
+    "electron-runtime:coverage": "c8 --clean --all --include=dist-electron/electron/preload.js --include=dist-electron/electron/ipc-security.js --include=dist-electron/electron/url-policy.js --include=dist-electron/electron/local-app-url.js --include=dist-electron/electron/local-server-origin.js --include=dist-electron/electron/manual-save-ipc.js --include=dist-electron/electron/import-history.js --include=dist-electron/electron/import-history-core.js --include=dist-electron/electron/import-file-capabilities.js --include=dist-electron/electron/packaged-server-readiness.js --include=dist-electron/electron/ai-request-registry.js --check-coverage --per-file --lines 70 --functions 75 --branches 60 --statements 70 node scripts/test-electron-runtime-coverage.cjs",
     "dependency-audit:check": "node scripts/check-production-audit.mjs",
     "dependency-audit:gate": "node scripts/test-dependency-docs.mjs && node scripts/test-production-audit-policy.mjs && node scripts/test-desktop-runtime-dependency-policy.mjs && node scripts/test-desktop-runtime-lock-audit.mjs && node scripts/check-production-audit.mjs && node scripts/check-desktop-runtime-lock-audit.mjs",
     "desktop-runtime-audit:prepare": "node scripts/prepare-desktop-runtime-audit-input.mjs",
@@ -37,7 +37,7 @@
     "desktop:group:ui": "node scripts/run-desktop-regression-group.mjs --group=ui",
     "desktop:group:system": "node scripts/run-desktop-regression-group.mjs --group=system",
     "fonts:version": "node scripts/version-fonts.mjs",
-    "contracts:generate": "node scripts/generate-shared-contracts.mjs"
+    "electron:build": "node scripts/build-electron.mjs"
   },
   "dependencies": {
     "cheerio": "^1.0.0",

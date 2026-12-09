@@ -10,22 +10,18 @@ const nextConfigs = compat
   .extends("next/core-web-vitals", "next/typescript")
   .map((entry) => ({
     ...entry,
-    ignores: [...(entry.ignores ?? []), "electron/**", "shared/**"]
+    ignores: [...(entry.ignores ?? []), "electron/**"]
   }));
-const electronRules = {
-  ...js.configs.recommended.rules,
-  "@typescript-eslint/no-require-imports": "off",
-  "@typescript-eslint/no-unused-vars": "off",
-  "no-unused-vars": ["error", { argsIgnorePattern: "^_", caughtErrors: "none" }]
-};
+const nextTsPluginConfig = compat.extends("next/typescript").find((entry) => entry.plugins?.["@typescript-eslint"]);
+const tsParser = nextTsPluginConfig?.languageOptions?.parser;
+const tsPlugin = nextTsPluginConfig?.plugins?.["@typescript-eslint"];
 
 const config = [
-  // Script harnesses stay out of the product lint surface. Electron production
-  // code is checked below with Node/CommonJS semantics instead of browser rules.
-  { ignores: [".next/**", "output/**", "coverage/**", "dist-desktop/**", "release/**", "playwright-report/**", "scripts/**", "tmp/**", "next-env.d.ts"] },
+  // Script harnesses and build outputs stay out of the product lint surface.
+  { ignores: [".next/**", "output/**", "coverage/**", "dist-desktop/**", "dist-electron/**", "release/**", "playwright-report/**", "scripts/**", "tmp/**", "next-env.d.ts"] },
   ...nextConfigs,
   {
-    ignores: ["electron/**", "shared/**"],
+    ignores: ["electron/**"],
     linterOptions: { reportUnusedDisableDirectives: "off" },
     rules: {
       "@next/next/no-img-element": "off",
@@ -33,24 +29,22 @@ const config = [
     }
   },
   {
-    files: ["electron/**/*.{cjs,js}", "shared/**/*.js"],
-    ...js.configs.recommended,
-    languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "commonjs",
-      globals: globals.node
-    },
-    rules: electronRules
-  },
-  {
-    files: ["electron/**/*.mjs"],
-    ...js.configs.recommended,
+    files: ["electron/**/*.ts"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
+      parser: tsParser,
       globals: globals.node
     },
-    rules: electronRules
+    plugins: tsPlugin ? { "@typescript-eslint": tsPlugin } : {},
+    rules: {
+      ...js.configs.recommended.rules,
+      "no-undef": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", caughtErrors: "none" }]
+    }
   }
 ];
 

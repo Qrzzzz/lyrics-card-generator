@@ -3,12 +3,14 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { stageUpdaterRuntime } from "./stage-updater-runtime.mjs";
+import { buildElectron } from "./build-electron.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
 const standaloneDir = path.join(projectRoot, ".next", "standalone");
 const nextStaticDir = path.join(projectRoot, ".next", "static");
 const publicDir = path.join(projectRoot, "public");
+const electronDistDir = path.join(projectRoot, "dist-electron");
 const outputRoot = path.join(projectRoot, "dist-desktop");
 const appOutputDir = path.join(outputRoot, "app");
 const serverOutputDir = path.join(outputRoot, "server");
@@ -28,7 +30,8 @@ const electronAppFiles = [
   "shared/ai-prompt-settings.js",
   "shared/ai-settings.js",
   "shared/ai-request-contract.js",
-  "shared/card-style-schema.json",
+  "shared/_zod.js",
+  "shared/support-addresses.json",
   "shared/card-style-contract.js",
   "electron/history-budget.js",
   "electron/main.js",
@@ -41,11 +44,9 @@ const electronAppFiles = [
   "electron/update-copy.json",
   "electron/clipboard-image.js",
   "electron/support-addresses.js",
-  "electron/support-addresses.json",
   "electron/ai-translation.js",
   "electron/app-preferences-writer.js",
   "electron/app-preferences-service.js",
-  "electron/resource-budgets.json",
   "electron/ai-request-registry.js",
   "electron/ai-settings-store.js",
   "electron/font-directory-service.js",
@@ -102,6 +103,7 @@ assertExists(nextStaticDir, "Next static assets");
 }
 assertExists(publicDir, "Public assets");
 
+await buildElectron();
 if (path.dirname(path.resolve(outputRoot)) !== projectRoot || path.basename(outputRoot) !== 'dist-desktop') throw Error('Unexpected desktop staging directory');
 await rm(outputRoot, { recursive: true, force: true });
 await mkdir(serverOutputDir, { recursive: true });
@@ -119,7 +121,7 @@ if (existsSync(path.join(serverOutputDir, "node_modules"))) {
 }
 await cp(nextStaticDir, path.join(serverOutputDir, ".next", "static"), { recursive: true });
 await cp(publicDir, path.join(serverOutputDir, "public"), { recursive: true });
-await cp(path.join(projectRoot, "electron", "packaged-next-server.js"), path.join(serverOutputDir, "desktop-server-launcher.cjs"));
+await cp(path.join(electronDistDir, "electron", "packaged-next-server.js"), path.join(serverOutputDir, "desktop-server-launcher.cjs"));
 await cleanServerOutput();
 }
 await prepareMinimalElectronApp();
@@ -196,7 +198,7 @@ async function prepareMinimalElectronApp() {
 
   for (const relativePath of electronAppFiles) {
     await mkdir(path.dirname(path.join(appOutputDir, relativePath)), { recursive: true });
-    await cp(path.join(projectRoot, relativePath), path.join(appOutputDir, relativePath));
+    await cp(path.join(electronDistDir, relativePath), path.join(appOutputDir, relativePath));
   }
   await writeFile(path.join(appOutputDir, "package.json"), `${JSON.stringify(desktopPackage, null, 2)}\n`);
 }

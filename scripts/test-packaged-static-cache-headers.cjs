@@ -6,7 +6,7 @@ const http = require("node:http");
 const path = require("node:path");
 const {
   findAvailableLoopbackPort
-} = require("../electron/local-server-origin");
+} = require("../dist-electron/electron/local-server-origin");
 const {
   DESKTOP_READY_CHALLENGE_HEADER,
   DESKTOP_READY_PATH,
@@ -14,7 +14,7 @@ const {
   createPackagedServerProof,
   createPackagedServerStartupSecret,
   waitForPackagedServerReady
-} = require("../electron/packaged-server-readiness");
+} = require("../dist-electron/electron/packaged-server-readiness");
 
 const root = path.resolve(__dirname, "..");
 const executablePath = path.join(root, "release", "win-unpacked", "Lyrics Card Generator.exe");

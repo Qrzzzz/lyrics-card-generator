@@ -2,6 +2,7 @@ node_modules/
 .next/
 dist/
 dist-desktop/
+dist-electron/
 release/
 backups/
 output/

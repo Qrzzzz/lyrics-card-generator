@@ -7,8 +7,8 @@ const vm = require("node:vm");
 const {
   FontDirectoryService,
   createWindowsFontScanner
-} = require("../electron/font-directory-service");
-const { normalizeFontOptions } = require("../electron/font-options");
+} = require("../dist-electron/electron/font-directory-service");
+const { normalizeFontOptions } = require("../dist-electron/electron/font-options");
 
 const BASE_COMMIT = "389a63fd14331a1f2b1094a0bc862999af68e17b";
 const captureBaseline = process.argv.includes("--capture-baseline");

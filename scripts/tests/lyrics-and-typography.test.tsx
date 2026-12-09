@@ -37,7 +37,7 @@ import { settingsCopy } from "../../lib/settings/copy";
 
 test("lyrics-document-v2", async () => {
   const require = createRequire(import.meta.url);
-  const { isCanonicalManualSaveEnvelope } = require("../../electron/import-history.js") as {
+  const { isCanonicalManualSaveEnvelope } = require("../../dist-electron/electron/import-history.js") as {
     isCanonicalManualSaveEnvelope: (value: string) => boolean;
   };
 
@@ -915,7 +915,7 @@ test("lyric-separator", async () => {
   assert.equal(normalizeCardStyle({ ...defaultState.style, separatorStyle: undefined }).separatorStyle, "dot");
   assert.equal(normalizeCardStyle({ ...defaultState.style, separatorStyle: "line" }).separatorStyle, "line");
   const require = createRequire(import.meta.url);
-  const { normalizeEditorDraft } = require("../../electron/editor-draft.js");
+  const { normalizeEditorDraft } = require("../../dist-electron/electron/editor-draft.js");
   const draft = normalizeEditorDraft({ version: 1, content: { lyricDocument: document },
     style: { ...defaultState.style, separatorStyle: "line" }, view: { step: 4, exportFormat: "png", exportQuality: "high" }
   }, (content: unknown) => content);

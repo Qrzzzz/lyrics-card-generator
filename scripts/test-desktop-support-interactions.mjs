@@ -10,7 +10,7 @@ import {
   withDesktopSession
 } from "./desktop-e2e-fixture.mjs";
 
-const methods = JSON.parse(await readFile(new URL("../electron/support-addresses.json", import.meta.url), "utf8"));
+const methods = JSON.parse(await readFile(new URL("../shared/support-addresses.json", import.meta.url), "utf8"));
 const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 
 await withDesktopSession(

@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { _electron as electron } from "playwright";
 import { closeElectronApplication } from "./electron-test-lifecycle.mjs";
-import originModule from "../electron/local-server-origin.js";
+import originModule from "../dist-electron/electron/local-server-origin.js";
 
 const { deriveStableLoopbackPort, writeCachedLoopbackPort } = originModule;
 const execFileAsync = promisify(execFile);

@@ -1,6 +1,6 @@
 const { app, net } = require("electron");
-const { createAppUpdater } = require("../electron/app-updater");
-const { resolveUpdateReleaseUrl } = require("../electron/update-release-url");
+const { createAppUpdater } = require("../dist-electron/electron/app-updater");
+const { resolveUpdateReleaseUrl } = require("../dist-electron/electron/update-release-url");
 
 app.whenReady().then(async () => {
   try {
