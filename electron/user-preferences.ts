@@ -1,16 +1,23 @@
-const SUPPORTED_LOCALES = new Set(["zh", "zh-TW", "en", "fr", "ja", "es"]);
+const { z } = require("zod");
+
+const StoredPreferencesSchema = z.object({
+  locale: z.enum(["zh", "zh-TW", "en", "fr", "ja", "es"]),
+  userSettings: z.record(z.string(), z.unknown()),
+  revision: z.unknown().optional(),
+  updatedAt: z.unknown().optional()
+});
 
 function normalizeStoredPreferences(input) {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
-  if (!SUPPORTED_LOCALES.has(input.locale)) return null;
-  if (!input.userSettings || typeof input.userSettings !== "object" || Array.isArray(input.userSettings)) return null;
+  const parsed = StoredPreferencesSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const { locale, userSettings, revision, updatedAt } = parsed.data;
   // Rebuild the persisted envelope so callers never retain unknown top-level metadata.
   return {
     schemaVersion: 2,
-    revision: Number.isSafeInteger(input.revision) && input.revision >= 0 ? input.revision : 0,
-    updatedAt: Number.isFinite(input.updatedAt) && input.updatedAt >= 0 ? input.updatedAt : 0,
-    locale: input.locale,
-    userSettings: input.userSettings
+    revision: typeof revision === "number" && Number.isSafeInteger(revision) && revision >= 0 ? revision : 0,
+    updatedAt: typeof updatedAt === "number" && Number.isFinite(updatedAt) && updatedAt >= 0 ? updatedAt : 0,
+    locale,
+    userSettings
   };
 }
 

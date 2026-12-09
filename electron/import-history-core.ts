@@ -3,6 +3,7 @@ const { MAX_DRAFT_BYTES, normalizeEditorDraft } = require("./editor-draft");
 const defaultPath = require("node:path");
 const crypto = require("node:crypto");
 const defaultFs = require("node:fs/promises");
+const { z } = require("zod");
 const { isCanonicalLyricDocumentV2, serializeLyricDocumentTrack } = require("../shared/lyrics-document-v2-contract");
 
 // --- Primitives & Budgets ---
@@ -42,17 +43,53 @@ const MANUAL_SAVE_SNAPSHOT_FIELDS = Object.freeze([
   ...LEGACY_MANUAL_SAVE_SNAPSHOT_FIELDS,
   "lyricDocument"
 ]);
-const MANUAL_SAVE_STRING_LIMITS = Object.freeze({
-  title: 512,
-  artist: 512,
-  album: 512,
-  originalCoverUrl: 8192,
-  coverUrl: 8192,
-  originalUrl: 8192,
-  finalUrl: 8192,
-  parseMethod: 128,
-  lyrics: 120_000,
-  translationText: 120_000
+const SONG_SOURCE_VALUES = ["qq", "netease", "apple", "spotify", "unknown"] as const;
+const SongSourceSchema = z.enum(SONG_SOURCE_VALUES);
+const ManualSaveSnapshotFieldsSchema = z.object({
+  source: SongSourceSchema,
+  title: z.string().max(512),
+  artist: z.string().max(512),
+  album: z.string().max(512),
+  explicit: z.boolean(),
+  originalCoverUrl: z.string().max(8192),
+  coverUrl: z.string().max(8192),
+  originalUrl: z.string().max(8192),
+  finalUrl: z.string().max(8192),
+  parseMethod: z.string().max(128),
+  lyrics: z.string().max(120_000),
+  translationText: z.string().max(120_000),
+  translationEnabled: z.boolean()
+});
+const DraftSnapshotInputSchema = z.object({
+  title: z.string().max(512),
+  artist: z.string().max(1024),
+  album: z.string().max(512).optional(),
+  source: SongSourceSchema,
+  translationEnabled: z.boolean(),
+  lyrics: z.string().max(120_000),
+  translationText: z.string().max(120_000)
+});
+const RemoteLyricsSnapshotInputSchema = z.object({
+  lyrics: z.string().max(120_000),
+  translationText: z.string().max(120_000),
+  translationEnabled: z.boolean(),
+  lyricDocument: z.object({
+    schemaVersion: z.unknown(),
+    id: z.unknown(),
+    revision: z.unknown(),
+    formatting: z.unknown().optional(),
+    blocks: z.array(z.unknown())
+  })
+});
+const ImportHistoryDocumentInputSchema = z.object({
+  schemaVersion: z.union([z.literal(LEGACY_IMPORT_HISTORY_SCHEMA_VERSION), z.literal(IMPORT_HISTORY_SCHEMA_VERSION)]),
+  records: z.array(z.unknown()),
+  activeDraftId: z.string().optional()
+});
+const RemoteHistoryTransferSchema = z.object({
+  format: z.literal("lyrics-card-remote-history"),
+  version: z.literal(1),
+  records: z.array(z.unknown()).min(1).max(MAX_HISTORY_TRANSFER_RECORDS)
 });
 const NETEASE_MANUAL_IDENTITY_HOSTS = new Set(["music.163.com", "y.music.163.com"]);
 const APPLE_MANUAL_IDENTITY_HOSTS = new Set(["music.apple.com"]);
@@ -241,7 +278,7 @@ function normalizeManualHttpUrlDetails(value) {
   }
   if (identity.pathname) url.pathname = identity.pathname;
   const sanitized = url.toString();
-  return sanitized.length <= MANUAL_SAVE_STRING_LIMITS.originalUrl
+  return sanitized.length <= 8192
     ? { url: sanitized, identityKey: identity.key, identityState: identity.state }
     : { url: "", identityKey: "", identityState: "absent" };
 }
@@ -807,14 +844,12 @@ async function preserveCorruptHistoryFile({ filePath, fs = defaultFs, path = def
 
 // --- Manual Save Envelopes ---
 function normalizeRemoteLyricsSnapshot(input) {
-  if (!jsonLikeTreeFitsWithinByteLimit(input, MAX_MANUAL_SAVE_V2_BYTES, MAX_MANUAL_SAVE_JSON_DEPTH) ||
-      !isObject(input) || typeof input.lyrics !== "string" || input.lyrics.length > 120_000 ||
-      typeof input.translationText !== "string" || input.translationText.length > 120_000 ||
-      typeof input.translationEnabled !== "boolean") return null;
+  if (!jsonLikeTreeFitsWithinByteLimit(input, MAX_MANUAL_SAVE_V2_BYTES, MAX_MANUAL_SAVE_JSON_DEPTH)) return null;
+  const parsed = RemoteLyricsSnapshotInputSchema.safeParse(input);
+  if (!parsed.success) return null;
   // JSON member order is not significant in the public transfer format. Canonicalize
   // only structure; never trim, split, truncate or infer the authored text.
-  const doc = input.lyricDocument;
-  if (!isObject(doc) || !Array.isArray(doc.blocks)) return null;
+  const doc = parsed.data.lyricDocument;
   const formatting = (value) => isObject(value) ? {
     sourcePresent: value.sourcePresent, translationPresent: value.translationPresent,
     sourceSeparatorAfter: value.sourceSeparatorAfter, translationSeparatorAfter: value.translationSeparatorAfter
@@ -842,10 +877,7 @@ function normalizeRemoteLyricsSnapshot(input) {
 function normalizeManualSnapshot(input, kind = "manual-cover") {
   if (!isObject(input)) return null;
   if (kind === "draft" && (!jsonLikeTreeFitsWithinByteLimit(input, MAX_DRAFT_BYTES, MAX_MANUAL_SAVE_JSON_DEPTH) ||
-    typeof input.title !== "string" || input.title.length > 512 || typeof input.artist !== "string" || input.artist.length > 1024 ||
-    (input.album !== undefined && (typeof input.album !== "string" || input.album.length > 512)) ||
-    !SONG_SOURCES.has(input.source) || typeof input.translationEnabled !== "boolean" ||
-    typeof input.lyrics !== "string" || input.lyrics.length > 120_000 || typeof input.translationText !== "string" || input.translationText.length > 120_000)) return null;
+    !DraftSnapshotInputSchema.safeParse(input).success)) return null;
   const title = boundedString(input.title, 512);
   const artist = boundedString(input.artist, 512);
   const source = SONG_SOURCES.has(input.source) ? input.source : "unknown";
@@ -934,11 +966,7 @@ function manualSaveSnapshotFieldsFit(input, version = MANUAL_SAVE_ENVELOPE_VERSI
   if (!jsonLikeTreeFitsWithinByteLimit(input, maximumBytes, MAX_MANUAL_SAVE_JSON_DEPTH) || !isObject(input)) return false;
   const keys = Object.keys(input);
   if (keys.length !== expectedFields.length || keys.some((key, index) => key !== expectedFields[index])) return false;
-  const fieldsFit = Object.entries(MANUAL_SAVE_STRING_LIMITS).every(([field, limit]) => (
-    typeof input[field] === "string" && input[field].length <= limit
-  ));
-  if (!fieldsFit || !SONG_SOURCES.has(input.source) || typeof input.explicit !== "boolean" ||
-      typeof input.translationEnabled !== "boolean") return false;
+  if (!ManualSaveSnapshotFieldsSchema.safeParse(input).success) return false;
   if (version === LEGACY_MANUAL_SAVE_ENVELOPE_VERSION) return true;
   return isCanonicalLyricDocumentV2(input.lyricDocument) &&
     serializeLyricDocumentTrack(input.lyricDocument, "source") === input.lyrics &&
@@ -1039,13 +1067,8 @@ function emptyHistoryDocument() {
 }
 
 function normalizeImportHistoryDocument(input, path = defaultPath) {
-  if (
-    !isObject(input) ||
-    (input.schemaVersion !== LEGACY_IMPORT_HISTORY_SCHEMA_VERSION && input.schemaVersion !== IMPORT_HISTORY_SCHEMA_VERSION) ||
-    !Array.isArray(input.records)
-  ) {
-    return null;
-  }
+  const parsed = ImportHistoryDocumentInputSchema.safeParse(input);
+  if (!parsed.success) return null;
   const records = [];
   const recordIds = new Set();
   for (const candidate of input.records) {
@@ -1279,8 +1302,7 @@ function parseRemoteHistoryTransfer(text, path) {
   let input;
   try { input = JSON.parse(text); } catch { throw historyError("invalid_transfer"); }
   if (!jsonLikeTreeFitsWithinByteLimit(input, MAX_HISTORY_TRANSFER_BYTES, MAX_MANUAL_SAVE_JSON_DEPTH) ||
-      !isObject(input) || input.format !== "lyrics-card-remote-history" || input.version !== 1 ||
-      !Array.isArray(input.records) || input.records.length === 0 || input.records.length > MAX_HISTORY_TRANSFER_RECORDS) {
+      !RemoteHistoryTransferSchema.safeParse(input).success) {
     throw historyError("invalid_transfer");
   }
   return input.records.map((candidate, index) => {

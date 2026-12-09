@@ -2,44 +2,64 @@ const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
+const { z } = require("zod");
+
 const MAX_DRAFT_BYTES = 4 * 1024 * 1024;
 const MAX_COVER_BYTES = 20 * 1024 * 1024;
 const ASSET_ID = /^[a-f0-9]{64}\.(png|jpg|webp|gif)$/;
 const ORPHAN_RETENTION_MS = 24 * 60 * 60 * 1000;
 const { CARD_RATIO_VALUES, normalizeDraftStyle } = require("../shared/card-style-contract");
 
-function object(value) { return value && typeof value === "object" && !Array.isArray(value); }
-function number(value) { return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100_000; }
+const BoundedDimensionSchema = z.number().finite().min(0).max(100_000);
+const EditorDraftSizeSchema = z.object({
+  ratio: z.enum(CARD_RATIO_VALUES),
+  width: BoundedDimensionSchema,
+  height: BoundedDimensionSchema,
+  autoWidth: z.boolean().optional(),
+  autoHeight: z.boolean().optional()
+});
+const AssetIdSchema = z.string().regex(ASSET_ID);
+const EditorDraftSchema = z.object({
+  version: z.literal(1),
+  content: z.unknown(),
+  style: z.unknown(),
+  view: z.object({
+    step: z.number().int().min(0).max(5),
+    exportFormat: z.enum(["png", "jpg", "webp"]),
+    exportQuality: z.enum(["low", "medium", "high"]),
+    songInfoDraft: z.unknown().optional()
+  }),
+  lastPortraitSize: EditorDraftSizeSchema.optional(),
+  lastPortraitCustomSize: EditorDraftSizeSchema.optional(),
+  lastLandscapeSize: EditorDraftSizeSchema.optional(),
+  coverAsset: AssetIdSchema.optional(),
+  formCoverAsset: AssetIdSchema.optional()
+});
 
 function normalizeEditorDraft(input, normalizeContent) {
-  if (!object(input) || input.version !== 1 || !object(input.view)) return null;
-  const content = normalizeContent(input.content);
-  const style = normalizeDraftStyle(input.style);
-  if (!content?.lyricDocument || !style || !Number.isInteger(input.view.step) || input.view.step < 0 || input.view.step > 5 ||
-    !["png", "jpg", "webp"].includes(input.view.exportFormat) || !["low", "medium", "high"].includes(input.view.exportQuality)) return null;
-  const view: Record<string, any> = { step: input.view.step, exportFormat: input.view.exportFormat, exportQuality: input.view.exportQuality };
-  if (input.view.songInfoDraft !== undefined) {
-    const form = normalizeContent({ ...content, ...input.view.songInfoDraft });
+  const parsed = EditorDraftSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const data = parsed.data;
+  const content = normalizeContent(data.content);
+  const style = normalizeDraftStyle(data.style);
+  if (!content?.lyricDocument || !style) return null;
+  const view: Record<string, any> = {
+    step: data.view.step,
+    exportFormat: data.view.exportFormat,
+    exportQuality: data.view.exportQuality
+  };
+  if (data.view.songInfoDraft !== undefined) {
+    const form = normalizeContent({ ...content, ...(data.view.songInfoDraft as Record<string, unknown>) });
     if (!form) return null;
-    view.songInfoDraft = { title: form.title, artist: form.artist, album: form.album, source: form.source,
+    view.songInfoDraft = {
+      title: form.title, artist: form.artist, album: form.album, source: form.source,
       explicit: form.explicit, coverUrl: form.coverUrl, originalCoverUrl: form.originalCoverUrl,
-      originalUrl: form.originalUrl, finalUrl: form.finalUrl, parseMethod: form.parseMethod };
+      originalUrl: form.originalUrl, finalUrl: form.finalUrl, parseMethod: form.parseMethod
+    };
   }
-  const result = { version: 1, content, style, view };
-  for (const key of ["lastPortraitSize", "lastPortraitCustomSize", "lastLandscapeSize"]) {
-    const size = input[key];
-    if (size === undefined) continue;
-    if (!object(size) || !CARD_RATIO_VALUES.includes(size.ratio) || !number(size.width) || !number(size.height) ||
-      (size.autoWidth !== undefined && typeof size.autoWidth !== "boolean") ||
-      (size.autoHeight !== undefined && typeof size.autoHeight !== "boolean")) return null;
-    result[key] = { ratio: size.ratio, width: size.width, height: size.height,
-      ...(size.autoWidth !== undefined ? { autoWidth: size.autoWidth } : {}),
-      ...(size.autoHeight !== undefined ? { autoHeight: size.autoHeight } : {}) };
-  }
-  for (const key of ["coverAsset", "formCoverAsset"]) {
-    if (input[key] === undefined) continue;
-    if (typeof input[key] !== "string" || !ASSET_ID.test(input[key])) return null;
-    result[key] = input[key];
+  const result: Record<string, any> = { version: 1, content, style, view };
+  for (const key of ["lastPortraitSize", "lastPortraitCustomSize", "lastLandscapeSize", "coverAsset", "formCoverAsset"] as const) {
+    if (data[key] !== undefined) result[key] = data[key];
   }
   return result;
 }
