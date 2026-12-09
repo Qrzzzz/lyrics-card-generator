@@ -55,54 +55,49 @@ function registerImportHistoryIpc({
 
   handle("lyrics-card:import-history-stats", () => importHistoryStore.stats());
 
-  handle("lyrics-card:draft-begin", (_event, recordId) => trackImportHistoryMutation(async () => {
-    try {
-      if (await readImportHistoryLimit() === "none") return { ok: false, code: "autosave_disabled" };
-      return { ok: true, data: await importHistoryStore.beginEditorDraft(recordId) };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
+  const guard = async (operation) => {
+    try { return await operation(); }
+    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
+  };
+  const guardMutation = (operation) => trackImportHistoryMutation(() => guard(operation));
+
+  handle("lyrics-card:draft-begin", (_event, recordId) => guardMutation(async () => (
+    await readImportHistoryLimit() === "none"
+      ? { ok: false, code: "autosave_disabled" }
+      : { ok: true, data: await importHistoryStore.beginEditorDraft(recordId) }
+  )));
+  handle("lyrics-card:draft-write", (_event, recordId, token, revision, envelope) => guardMutation(async () => (
+    await readImportHistoryLimit() === "none"
+      ? { ok: false, code: "autosave_disabled" }
+      : { ok: true, record: await importHistoryStore.saveEditorDraft(recordId, token, revision, envelope) }
+  )));
+  handle("lyrics-card:draft-load-active", () => guard(async () => {
+    const record = await importHistoryStore.getActiveEditorDraft();
+    return { ok: true, data: record ? await getEditorDraftAssets().hydrate(record.id, record.editorDraft) : null };
   }));
-  handle("lyrics-card:draft-write", (_event, recordId, token, revision, envelope) => trackImportHistoryMutation(async () => {
-    try {
-      if (await readImportHistoryLimit() === "none") return { ok: false, code: "autosave_disabled" };
-      return { ok: true, record: await importHistoryStore.saveEditorDraft(recordId, token, revision, envelope) };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
-  handle("lyrics-card:draft-load-active", async () => {
-    try {
-      const record = await importHistoryStore.getActiveEditorDraft();
-      return { ok: true, data: record ? await getEditorDraftAssets().hydrate(record.id, record.editorDraft) : null };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  });
   handle("lyrics-card:draft-activate", (_event, recordId) => trackImportHistoryMutation(
     () => importHistoryStore.activateEditorDraft(recordId)
   ));
-  handle("lyrics-card:draft-cover", (_event, dataUrl) => trackImportHistoryMutation(async () => {
-    try { return { ok: true, data: await importHistoryStore.saveEditorDraftCover(dataUrl) }; }
-    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  }));
+  handle("lyrics-card:draft-cover", (_event, dataUrl) => guardMutation(async () => (
+    { ok: true, data: await importHistoryStore.saveEditorDraftCover(dataUrl) }
+  )));
 
-  handle("lyrics-card:remote-history-lyrics", (_event, recordId, snapshot) => trackImportHistoryMutation(async () => {
-    try { return { ok: true, record: await importHistoryStore.updateRemoteLyrics(recordId, snapshot) }; }
-    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
+  handle("lyrics-card:remote-history-lyrics", (_event, recordId, snapshot) => guardMutation(async () => (
+    { ok: true, record: await importHistoryStore.updateRemoteLyrics(recordId, snapshot) }
+  )));
+  handle("lyrics-card:remote-history-copy", (_event, recordId) => guard(async () => {
+    await waitForImportHistoryMutationQueue();
+    const { json, count, skipped } = await importHistoryStore.exportRemoteHistory(recordId);
+    clipboard.writeText(json);
+    return { ok: true, data: { count, skipped } };
   }));
-  handle("lyrics-card:remote-history-copy", async (_event, recordId) => {
-    try {
-      await waitForImportHistoryMutationQueue();
-      const { json, count, skipped } = await importHistoryStore.exportRemoteHistory(recordId);
-      clipboard.writeText(json);
-      return { ok: true, data: { count, skipped } };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  });
-  handle("lyrics-card:remote-history-preview", async (_event, json) => {
-    try {
-      await waitForImportHistoryMutationQueue();
-      return { ok: true, data: await importHistoryStore.previewRemoteHistory(json, await readImportHistoryLimit()) };
-    } catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
-  });
-  handle("lyrics-card:remote-history-import", (_event, json, expectedVersion) => trackImportHistoryMutation(async () => {
-    try { return { ok: true, data: await importHistoryStore.importRemoteHistory(json, expectedVersion, await readImportHistoryLimit()) }; }
-    catch (error) { return { ok: false, code: importHistoryErrorCode(error) }; }
+  handle("lyrics-card:remote-history-preview", (_event, json) => guard(async () => {
+    await waitForImportHistoryMutationQueue();
+    return { ok: true, data: await importHistoryStore.previewRemoteHistory(json, await readImportHistoryLimit()) };
   }));
+  handle("lyrics-card:remote-history-import", (_event, json, expectedVersion) => guardMutation(async () => (
+    { ok: true, data: await importHistoryStore.importRemoteHistory(json, expectedVersion, await readImportHistoryLimit()) }
+  )));
 
   handle("lyrics-card:import-history-record", (event, input) => trackImportHistoryMutation(async () => {
     try {

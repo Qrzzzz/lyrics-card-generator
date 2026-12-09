@@ -6,43 +6,41 @@ const { MAX_DRAFT_BYTES, normalizeEditorDraft } = require("./editor-draft");
 const { MAX_HISTORY_DOCUMENT_BYTES, historyBudgetError, readHistoryJson, hasRemovedHistoryRecords } = require("./history-budget");
 const P = require("./import-history-core");
 const {
-  renameHistoryFile,
-  writeHistoryRecoveryCopy,
-  emptyHistoryDocument,
-  normalizeFileSource,
-  normalizeImportHistoryDocument,
-  normalizeImportHistoryRecord,
-  normalizeManualSaveWriteRecord,
-  normalizeManualSnapshot,
-  normalizeManualSaveDisplay,
-  parseManualSaveEnvelope,
-  jsonLikeTreeFitsWithinByteLimit,
-  normalizeRemoteLyricsSnapshot,
-  parseRemoteHistoryTransfer,
-  remoteHistoryImportPlan,
-  importHistoryDedupeKey,
-  importHistoryDocumentVersion,
-  normalizeImportHistoryLimit,
-  toPublicImportHistoryRecord,
-  withHistoryLimit,
-  cleanupImportHistoryTemporaryFiles,
-  preserveCorruptHistoryFile
-} = P;
-const {
   DEFAULT_IMPORT_HISTORY_LIMIT,
+  HISTORY_KINDS,
   IMPORT_HISTORY_SCHEMA_VERSION,
   MAX_HISTORY_TRANSFER_BYTES,
   MAX_HISTORY_TRANSFER_RECORDS,
   MAX_MANUAL_SAVE_JSON_DEPTH,
-  HISTORY_KINDS,
   boundedInteger,
   boundedString,
+  cleanupImportHistoryTemporaryFiles,
+  emptyHistoryDocument,
   historyError,
   historySearchText,
+  importHistoryDedupeKey,
+  importHistoryDocumentVersion,
   isObject,
   isRemoteHistoryRecord,
+  jsonLikeTreeFitsWithinByteLimit,
+  normalizeFileSource,
   normalizeId,
-  normalizeSearchText
+  normalizeImportHistoryDocument,
+  normalizeImportHistoryLimit,
+  normalizeImportHistoryRecord,
+  normalizeManualSaveDisplay,
+  normalizeManualSaveWriteRecord,
+  normalizeManualSnapshot,
+  normalizeRemoteLyricsSnapshot,
+  normalizeSearchText,
+  parseManualSaveEnvelope,
+  parseRemoteHistoryTransfer,
+  preserveCorruptHistoryFile,
+  remoteHistoryImportPlan,
+  renameHistoryFile,
+  toPublicImportHistoryRecord,
+  withHistoryLimit,
+  writeHistoryRecoveryCopy
 } = P;
 
 class ImportHistoryStore {
@@ -98,9 +96,12 @@ class ImportHistoryStore {
     this.dedupeKeyCache = new WeakMap();
   }
 
+  #read(operation) {
+    return this.#enqueue(async () => operation(await this.#ensureLoaded()));
+  }
+
   list(options: Record<string, any> = {}) {
-    return this.#enqueue(async () => {
-      const document = await this.#ensureLoaded();
+    return this.#read((document) => {
       const offset = boundedInteger(options.offset, 0, 1_000_000, 0);
       const limit = boundedInteger(options.limit, 1, 50, 24);
       const query = normalizeSearchText(options.query);
@@ -121,8 +122,7 @@ class ImportHistoryStore {
   }
 
   stats() {
-    return this.#enqueue(async () => {
-      const document = await this.#ensureLoaded();
+    return this.#read((document) => {
       const manualTotal = document.records.filter((record) => record.kind === "manual-save" || record.editorDraft).length;
       return {
         total: document.records.length,
@@ -178,8 +178,7 @@ class ImportHistoryStore {
   }
 
   beginEditorDraft(recordId) {
-    return this.#enqueue(async () => {
-      const document = await this.#ensureLoaded();
+    return this.#read((document) => {
       if (recordId !== undefined && !document.records.some((record) => record.id === normalizeId(recordId))) {
         throw historyError("not_found");
       }
@@ -230,8 +229,7 @@ class ImportHistoryStore {
   }
 
   getActiveEditorDraft() {
-    return this.#enqueue(async () => {
-      const document = await this.#ensureLoaded();
+    return this.#read((document) => {
       return document.records.find((record) => record.id === document.activeDraftId && record.editorDraft) ?? null;
     });
   }
@@ -247,8 +245,7 @@ class ImportHistoryStore {
   }
 
   get(recordId) {
-    return this.#enqueue(async () => {
-      const document = await this.#ensureLoaded();
+    return this.#read((document) => {
       const id = normalizeId(recordId);
       if (!id) return null;
       return document.records.find((record) => record.id === id) ?? null;
@@ -309,8 +306,7 @@ class ImportHistoryStore {
   }
 
   exportRemoteHistory(recordId) {
-    return this.#enqueue(async () => {
-      const document = await this.#ensureLoaded();
+    return this.#read((document) => {
       const candidates = document.records.filter((record) => isRemoteHistoryRecord(record) &&
         (recordId === undefined || record.id === normalizeId(recordId)));
       const records = candidates.filter((record) => record.lyricsSnapshot).map((record) => ({
@@ -340,7 +336,7 @@ class ImportHistoryStore {
 
   previewRemoteHistory(text, limit = DEFAULT_IMPORT_HISTORY_LIMIT) {
     const records = parseRemoteHistoryTransfer(text, this.path);
-    return this.#enqueue(async () => remoteHistoryImportPlan(await this.#ensureLoaded(), records, limit, this.path).preview);
+    return this.#read((document) => remoteHistoryImportPlan(document, records, limit, this.path).preview);
   }
 
   importRemoteHistory(text, expectedVersion, limit = DEFAULT_IMPORT_HISTORY_LIMIT) {
