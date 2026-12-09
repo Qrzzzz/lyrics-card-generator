@@ -7,7 +7,7 @@ import { defaultState } from "../../components/editor/editor-defaults";
 import { withLyricSource } from "../../lib/lyrics-document-state";
 import { createEditorDraftSnapshot, restoreEditorDraft, editorDraftChangeKey } from "../../lib/editor-draft";
 import { normalizeAISettings as rendererAISettings } from "../../lib/ai/client";
-import { normalizeDraftStyle } from "../../shared/card-style-contract";
+import { CardStyleInputsSchema, normalizeDraftStyle } from "../../shared/card-style-contract";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { performance } from "node:perf_hooks";
@@ -15,9 +15,9 @@ import { EditorAutosave } from "../../lib/persistence/editor-autosave";
 
 test("shared-contracts", async () => {
   const require = createRequire(import.meta.url);
-  const { normalizeAISettings } = require("../../shared/ai-settings");
-  const { normalizeEditorDraft } = require("../../electron/editor-draft");
-  const { normalizeImportHistoryRecord } = require("../../electron/import-history");
+  const { normalizeAISettings } = require("../../dist-electron/shared/ai-settings");
+  const { normalizeEditorDraft } = require("../../dist-electron/electron/editor-draft");
+  const { normalizeImportHistoryRecord } = require("../../dist-electron/electron/import-history");
 
   async function main() {
     const snapshot = createEditorDraftSnapshot(withLyricSource(defaultState, "contract lyric"), { step: 2, exportFormat: "webp", exportQuality: "high" });
@@ -25,13 +25,15 @@ test("shared-contracts", async () => {
     snapshot.style.landscapeLayout = { autoHeight: false, requestedHeight: 1700, autoLyricsWidth: true, lyricsWidth: 550 };
     snapshot.style.separatorStyle = "line";
     snapshot.style.gradientLayoutSeed = 731;
-    const schema = JSON.parse(await readFile("shared/card-style-schema.json", "utf8"));
+    const shape = CardStyleInputsSchema.shape;
     // Every declared authored key is tested at the actual main-process read gate.
     const normalized = normalizeDraftStyle(JSON.parse(JSON.stringify(snapshot.style)))!;
     assert.ok(normalized);
-    for (const key of Object.keys(snapshot.style)) assert.ok(key in schema.definitions.CardStyleInputs.fields, key);
-    for (const [key, field] of Object.entries(schema.definitions.CardStyleInputs.fields) as [string, { type?: string; values?: string[]; ref?: string }][]) {
-      const supplied = { ...snapshot.style, [key]: field.values?.[0] ?? (field.type === "boolean" ? true : field.type === "number" ? 23 : field.ref ? normalized[key as keyof typeof normalized] : key === "solidColor" ? "#abcdef" : "契約🙂") };
+    for (const key of Object.keys(snapshot.style)) assert.ok(key in shape, key);
+    for (const key of Object.keys(shape) as (keyof typeof shape)[]) {
+      const baseValue = normalized[key];
+      const suppliedValue = typeof baseValue === "boolean" ? true : typeof baseValue === "number" ? 23 : typeof baseValue === "object" && baseValue !== null ? baseValue : key === "solidColor" ? "#abcdef" : (baseValue ?? "契約🙂");
+      const supplied = { ...snapshot.style, [key]: suppliedValue };
       assert.ok(normalizeDraftStyle(supplied), `${key} is accepted at the draft read gate`);
       assert.equal(normalizeDraftStyle({ ...snapshot.style, [key]: [] }), null, `${key} rejects mismatched runtime types`);
     }
@@ -70,8 +72,8 @@ test("shared-contracts", async () => {
 
 test("history-scale", async () => {
   const require = createRequire(import.meta.url);
-  const { ImportHistoryStore, withHistoryLimit } = require("../../electron/import-history");
-  const { readHistoryJson, hasRemovedHistoryRecords } = require("../../electron/history-budget");
+  const { ImportHistoryStore, withHistoryLimit } = require("../../dist-electron/electron/import-history");
+  const { readHistoryJson, hasRemovedHistoryRecords } = require("../../dist-electron/electron/history-budget");
 
   async function main() {
     const root = await fs.mkdtemp(path.join(tmpdir(), "history-scale-"));

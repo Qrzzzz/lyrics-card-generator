@@ -15,22 +15,22 @@ export type SongInfo = {
   parseMethod?: string;
 };
 
-export type CardLayoutMode = import("@/shared/card-style.generated").CardStyleInputs["layoutMode"];
-export type CardRatio = import("@/shared/card-style.generated").CardStyleInputs["ratio"];
-export type CardFont = import("@/shared/card-style.generated").CardStyleInputs["font"];
-export type CardAlign = import("@/shared/card-style.generated").CardStyleInputs["align"];
-export type TextColorMode = import("@/shared/card-style.generated").CardStyleInputs["textColorMode"];
-export type TextColorPreset = import("@/shared/card-style.generated").CardStyleInputs["textColorPreset"];
+export type CardLayoutMode = import("@/shared/card-style-contract").CardStyleInputs["layoutMode"];
+export type CardRatio = import("@/shared/card-style-contract").CardStyleInputs["ratio"];
+export type CardFont = import("@/shared/card-style-contract").CardStyleInputs["font"];
+export type CardAlign = import("@/shared/card-style-contract").CardStyleInputs["align"];
+export type TextColorMode = import("@/shared/card-style-contract").CardStyleInputs["textColorMode"];
+export type TextColorPreset = import("@/shared/card-style-contract").CardStyleInputs["textColorPreset"];
 
 export type PaletteKind = "colorful" | "monochrome" | "neutral" | "low-variance";
 export type PaletteRole = "base" | "subject" | "transition" | "highlight";
-export type ContentMode = import("@/shared/card-style.generated").CardStyleInputs["contentMode"];
-export type BackgroundGridDensity = import("@/shared/card-style.generated").CardStyleInputs["fineGridDensity"];
+export type ContentMode = import("@/shared/card-style-contract").CardStyleInputs["contentMode"];
+export type BackgroundGridDensity = import("@/shared/card-style-contract").CardStyleInputs["fineGridDensity"];
 
-export type FontPresetId = NonNullable<import("@/shared/card-style.generated").FontSchemeInputs["presetId"]>;
-export type FontSchemeMode = import("@/shared/card-style.generated").FontSchemeInputs["mode"];
+export type FontPresetId = NonNullable<import("@/shared/card-style-contract").FontSchemeInputs["presetId"]>;
+export type FontSchemeMode = import("@/shared/card-style-contract").FontSchemeInputs["mode"];
 
-export type FontScheme = import("@/shared/card-style.generated").FontSchemeInputs;
+export type FontScheme = import("@/shared/card-style-contract").FontSchemeInputs;
 
 export type ExtractedPalette = {
   colors: string[];
@@ -119,7 +119,7 @@ export type CoverArtworkAnalysis = {
   status: "ready" | "error";
 };
 
-export type CardStyle = import("@/shared/card-style.generated").CardStyleInputs & {
+export type CardStyle = import("@/shared/card-style-contract").CardStyleInputs & {
   extractedPalette?: ExtractedPalette;
   landscapePlan?: LandscapeLayoutPlan;
   translationEnabled: boolean;
@@ -135,7 +135,7 @@ export type CardSizeSnapshot = Pick<CardStyle, "ratio" | "width" | "height"> & {
  * Landscape sizing is deliberately separate from CardStyle.width/height.
  * Those legacy fields continue to describe the portrait canvas only.
  */
-export type LandscapeLayoutSettings = import("@/shared/card-style.generated").LandscapeLayoutInputs;
+export type LandscapeLayoutSettings = import("@/shared/card-style-contract").LandscapeLayoutInputs;
 
 export type LayoutRect = {
   x: number;

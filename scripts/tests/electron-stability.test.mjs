@@ -16,7 +16,7 @@ test("electron-single-instance", async () => {
   const { EventEmitter } = require("node:events");
   const Module = require("node:module");
   const path = require("node:path");
-  const { acquireSingleInstanceOwnership } = require("../../electron/single-instance-ownership");
+  const { acquireSingleInstanceOwnership } = require("../../dist-electron/electron/single-instance-ownership");
 
   const MAIN_GATE_FIXTURE = "--main-gate-fixture";
 
@@ -238,7 +238,7 @@ test("electron-single-instance", async () => {
     };
 
     try {
-      require("../../electron/main.js");
+      require("../../dist-electron/electron/main.js");
     } finally {
       Module._load = originalLoad;
     }
@@ -416,7 +416,7 @@ if (process.argv[2] !== "--main-gate-fixture") test("app-updater", async () => {
   const assert = require("node:assert/strict");
   const { EventEmitter } = require("node:events");
   const { CancellationToken } = require("builder-util-runtime");
-  const { createAppUpdater, RELEASES_URL, stableVersion, isNewer } = require("../../electron/app-updater");
+  const { createAppUpdater, RELEASES_URL, stableVersion, isNewer } = require("../../dist-electron/electron/app-updater");
 
   const version = "6.3.2";
   const info = () => ({ version, files: [{ url: `Lyrics.Card.Generator.Setup.${version}.exe`, sha512: Buffer.alloc(64).toString("base64"), size: 100 }] });

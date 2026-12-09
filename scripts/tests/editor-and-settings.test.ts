@@ -955,8 +955,8 @@ test("editor-productivity", async () => {
 
 test("editor-autosave", async () => {
   const require = createRequire(import.meta.url);
-  const { ImportHistoryStore } = require("../../electron/import-history");
-  const { EditorDraftAssets } = require("../../electron/editor-draft");
+  const { ImportHistoryStore } = require("../../dist-electron/electron/import-history");
+  const { EditorDraftAssets } = require("../../dist-electron/electron/editor-draft");
   const settle = async () => { for (let index = 0; index < 15; index++) await Promise.resolve(); };
 
   async function main() {
@@ -1199,8 +1199,8 @@ test("editor-autosave", async () => {
 
 test("draft-lifecycle", async () => {
   const require = createRequire(import.meta.url);
-  const { ImportHistoryStore } = require("../../electron/import-history");
-  const { EditorDraftAssets, ORPHAN_RETENTION_MS } = require("../../electron/editor-draft");
+  const { ImportHistoryStore } = require("../../dist-electron/electron/import-history");
+  const { EditorDraftAssets, ORPHAN_RETENTION_MS } = require("../../dist-electron/electron/editor-draft");
 
   async function main() {
     const root = await mkdtemp(path.join(tmpdir(), "draft-lifecycle-"));
@@ -1470,7 +1470,7 @@ test("support-addresses", async () => {
   async function runWithLoadedLocales() {
     await ensureAllLocalesLoaded();
 
-  const { createSupportAddressCopier } = createRequire(import.meta.url)("../../electron/support-addresses.js") as {
+  const { createSupportAddressCopier } = createRequire(import.meta.url)("../../dist-electron/electron/support-addresses.js") as {
     createSupportAddressCopier: (clipboard: { writeText: (text: string) => void }) => (event: unknown, id: unknown) => boolean;
   };
 

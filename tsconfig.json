@@ -39,6 +39,8 @@
     "node_modules",
     "output",
     "dist-desktop",
+    "dist-electron",
+    "electron",
     "release",
     "tmp"
   ]

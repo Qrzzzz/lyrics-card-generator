@@ -3,13 +3,13 @@ const { readFileSync } = require("node:fs");
 const nodeFsPromises = require("node:fs/promises");
 const nodeOs = require("node:os");
 const nodePath = require("node:path");
-const { assertTrustedIpcEvent, isTrustedIpcEvent } = require("../electron/ipc-security");
-const { normalizeLoopbackHttpUrl, resolveLocalAppUrl } = require("../electron/local-app-url");
-const { createManualSaveIpcHandlers } = require("../electron/manual-save-ipc");
-const { createImportFileCapabilityRegistry } = require("../electron/import-file-capabilities");
-const { registerPreferencesIpc } = require("../electron/ipc/register-desktop-ipc");
-const { writeHistoryRecoveryCopy } = require("../electron/import-history");
-const { isAllowedLocalNavigation, parseAllowedExternalUrl } = require("../electron/url-policy");
+const { assertTrustedIpcEvent, isTrustedIpcEvent } = require("../dist-electron/electron/ipc-security");
+const { normalizeLoopbackHttpUrl, resolveLocalAppUrl } = require("../dist-electron/electron/local-app-url");
+const { createManualSaveIpcHandlers } = require("../dist-electron/electron/manual-save-ipc");
+const { createImportFileCapabilityRegistry } = require("../dist-electron/electron/import-file-capabilities");
+const { registerPreferencesIpc } = require("../dist-electron/electron/ipc/register-desktop-ipc");
+const { writeHistoryRecoveryCopy } = require("../dist-electron/electron/import-history");
+const { isAllowedLocalNavigation, parseAllowedExternalUrl } = require("../dist-electron/electron/url-policy");
 
 const localUrl = "http://127.0.0.1:43123";
 assert.equal(isAllowedLocalNavigation(`${localUrl}/settings`, localUrl), true);
@@ -72,8 +72,8 @@ assert.equal(isTrustedIpcEvent({}, trustedFixture().mainWindow, "not a URL"), fa
 
 // High-level Electron security boundary invariants that behavioral unit tests
 // cannot observe directly without booting the packaged main process.
-const mainSource = readFileSync("electron/main.js", "utf8");
-const ipcRegistrationSource = readFileSync("electron/ipc/register-desktop-ipc.js", "utf8");
+const mainSource = readFileSync("dist-electron/electron/main.js", "utf8");
+const ipcRegistrationSource = readFileSync("dist-electron/electron/ipc/register-desktop-ipc.js", "utf8");
 assert.equal((ipcRegistrationSource.match(/ipcMain\.handle\(/g) || []).length, 1, "all domain IPC modules use one trusted registration wrapper");
 assert.match(mainSource, /setPermissionRequestHandler[\s\S]*?callback\(false\)/);
 assert.match(mainSource, /setPermissionCheckHandler\(\(\) => false\)/);

@@ -3,6 +3,7 @@ import net from "node:net";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { buildElectron } from "./build-electron.mjs";
 
 const host = "127.0.0.1";
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -41,6 +42,8 @@ function spawnChild(command, args, env = {}) {
 
   return child;
 }
+
+await buildElectron();
 
 // Allocate a fresh loopback port so parallel worktrees do not collide on a
 // shared development server address.

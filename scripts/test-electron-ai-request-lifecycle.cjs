@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { AIRequestRegistry } = require("../electron/ai-request-registry");
+const { AIRequestRegistry } = require("../dist-electron/electron/ai-request-registry");
 
 class Sender extends EventEmitter {
   constructor() {

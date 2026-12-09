@@ -1311,7 +1311,7 @@ test("ai-provider-response", async () => {
   const require = createRequire(import.meta.url);
   // The renderer and Electron implementations must normalize the same provider
   // payloads so moving a request across the IPC boundary cannot change semantics.
-  const electronProvider = { ...require("../../shared/provider-request.js"), ...require("../../shared/provider-response.js") } as ElectronProviderModule;
+  const electronProvider = { ...require("../../dist-electron/shared/provider-request.js"), ...require("../../dist-electron/shared/provider-response.js") } as ElectronProviderModule;
 
   async function read(body: BodyInit | null, init?: ResponseInit) {
     return readProviderResponseBody(new Response(body, init));

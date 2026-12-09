@@ -39,7 +39,7 @@ Module._load = function loadWithElectronMock(request, parent, isMain) {
     : originalLoad.call(this, request, parent, isMain);
 };
 try {
-  require("../electron/preload");
+  require("../dist-electron/electron/preload");
 } finally {
   Module._load = originalLoad;
 }

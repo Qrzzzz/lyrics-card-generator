@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { desktopGroups } from './desktop-regression-groups.mjs';
 import { desktopContractDigest } from './desktop-test-bundle.mjs';
+import { buildElectron } from './build-electron.mjs';
 
 const group = process.argv.find(value => value.startsWith('--group='))?.slice(8);
 if (!Object.hasOwn(desktopGroups, group || '')) throw Error(`Select --group=${Object.keys(desktopGroups).join('|')}`);
@@ -18,6 +19,7 @@ const evidence = path.resolve('artifacts/desktop-groups', group);
 const attempt = Number(process.env.GITHUB_RUN_ATTEMPT || 1);
 const invocation = `${attempt}-${Date.now()}`;
 try {
+await buildElectron();
 temporary = await mkdtemp(path.join(tmpdir(), `lyrics-group-${group}-`));
 await mkdir(evidence, { recursive: true });
 report = { group, sha: process.env.DESKTOP_SOURCE_SHA || process.env.GITHUB_SHA || 'local-uncommitted', runId: process.env.GITHUB_RUN_ID || 'local', attempt,

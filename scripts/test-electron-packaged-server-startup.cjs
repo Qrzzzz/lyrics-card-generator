@@ -9,7 +9,7 @@ const {
   createPackagedServerStartupSecret,
   isChildProcessAlive,
   waitForPackagedServerReady
-} = require("../electron/packaged-server-readiness");
+} = require("../dist-electron/electron/packaged-server-readiness");
 
 const HOST = "127.0.0.1";
 const TEST_TIMEOUT_MS = 2500;

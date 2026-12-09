@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { normalizeStoredPreferences } = require("../electron/user-preferences");
+const { normalizeStoredPreferences } = require("../dist-electron/electron/user-preferences");
 
 const valid = normalizeStoredPreferences({
   locale: "zh-TW",
@@ -29,7 +29,7 @@ async function testWriter() {
   const fs = require("node:fs/promises");
   const path = require("node:path");
   const os = require("node:os");
-  const { createAppPreferencesWriter } = require("../electron/app-preferences-writer");
+  const { createAppPreferencesWriter } = require("../dist-electron/electron/app-preferences-writer");
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "lyrics-preferences-writer-"));
   const target = path.join(directory, "app-preferences.json");
   const published = [];

@@ -586,8 +586,8 @@ test("safe-fetch", async () => {
 
 test("ai-provider-redirects", async () => {
   const require = createRequire(import.meta.url);
-  const provider = { ...require("../../shared/provider-request.js"), ...require("../../shared/provider-response.js") };
-  const { streamAITranslationInMain: desktopTranslate } = require("../../electron/ai-translation.js");
+  const provider = { ...require("../../dist-electron/shared/provider-request.js"), ...require("../../dist-electron/shared/provider-response.js") };
+  const { streamAITranslationInMain: desktopTranslate } = require("../../dist-electron/electron/ai-translation.js");
 
   const fakeKey = "REDIRECT_TEST_FAKE_KEY";
   const fakePrompt = "REDIRECT_TEST_SYNTHETIC_LYRICS";
@@ -2176,7 +2176,7 @@ test("resource-budgets", async () => {
     await assert.rejects(readProviderResponseBody(declared), ResponseBodyLimitExceededError);
 
     const require = createRequire(import.meta.url);
-    const electronProvider = { ...require("../../shared/provider-request.js"), ...require("../../shared/provider-response.js") } as {
+    const electronProvider = { ...require("../../dist-electron/shared/provider-request.js"), ...require("../../dist-electron/shared/provider-response.js") } as {
       readProviderResponseBody(response: Response, signal?: AbortSignal): Promise<unknown>;
     };
     await assert.rejects(

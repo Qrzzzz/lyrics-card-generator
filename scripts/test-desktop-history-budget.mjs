@@ -3,7 +3,7 @@ import { mkdir, open, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect } from "@playwright/test";
 import budgets from "../shared/resource-budgets.json" with { type: "json" };
-import preferencesModule from "../electron/user-preferences.js";
+import preferencesModule from "../dist-electron/electron/user-preferences.js";
 import { withDesktopSession } from "./desktop-e2e-fixture.mjs";
 
 const CASES = [

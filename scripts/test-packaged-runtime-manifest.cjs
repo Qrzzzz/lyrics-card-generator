@@ -25,7 +25,7 @@ for (const relativePath of stagedElectronFiles) {
   const asarPath = `electron/${relativePath}`;
   assert.ok(asarPaths.has(asarPath), `ASAR is missing ${asarPath}`);
   const stagedBytes = fs.readFileSync(path.join(stagedElectronRoot, relativePath));
-  const sourceBytes = fs.readFileSync(path.join(projectRoot, "electron", relativePath));
+  const sourceBytes = fs.readFileSync(path.join(projectRoot, "dist-electron", "electron", relativePath));
   const packagedBytes = asar.extractFile(packagedAsarPath, toAsarEntryPath(asarPath));
   assert.deepEqual(stagedBytes, sourceBytes, `${relativePath} changed while preparing the desktop app`);
   assert.deepEqual(packagedBytes, sourceBytes, `${relativePath} differs inside app.asar`);
@@ -76,7 +76,7 @@ assert.deepEqual(
   "The runtime ASAR manifest should contain only launch-critical metadata"
 );
 
-const launcherSource = fs.readFileSync(path.join(projectRoot, "electron", "packaged-next-server.js"));
+const launcherSource = fs.readFileSync(path.join(projectRoot, "dist-electron", "electron", "packaged-next-server.js"));
 const stagedLauncher = fs.readFileSync(path.join(stagedServerRoot, "desktop-server-launcher.cjs"));
 const packagedLauncher = fs.readFileSync(path.join(packagedServerRoot, "desktop-server-launcher.cjs"));
 assert.deepEqual(stagedLauncher, launcherSource, "The staged Next launcher differs from its source");

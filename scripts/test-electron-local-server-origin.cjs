@@ -15,7 +15,7 @@ const {
   readCachedLoopbackPort,
   selectLoopbackPort,
   writeCachedLoopbackPort
-} = require("../electron/local-server-origin");
+} = require("../dist-electron/electron/local-server-origin");
 
 async function run() {
   const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "lyrics-card-origin-test-"));
@@ -152,7 +152,7 @@ async function testRealLoopbackAllocation() {
 async function testPackagedServerParentLeash(temporaryRoot) {
   const fixturePath = path.join(temporaryRoot, "server-fixture.cjs");
   await fs.writeFile(fixturePath, "setInterval(() => undefined, 1000);\n", "utf8");
-  const launcherPath = path.resolve("electron", "packaged-next-server.js");
+  const launcherPath = path.resolve("dist-electron", "electron", "packaged-next-server.js");
   const child = spawn(process.execPath, [launcherPath, fixturePath], {
     stdio: ["ignore", "ignore", "pipe", "ipc"],
     windowsHide: true

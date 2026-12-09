@@ -37,7 +37,7 @@ test("image-download-monitor", async () => {
   const __dirname = __path.dirname(__filename);
   const assert = require("node:assert/strict");
   const { EventEmitter } = require("node:events");
-  const { createImageDownloadMonitor } = require("../../electron/image-download-monitor");
+  const { createImageDownloadMonitor } = require("../../dist-electron/electron/image-download-monitor");
   const session = new EventEmitter();
   const window = new EventEmitter();
   const results = [];
@@ -89,10 +89,10 @@ test("domain-services", async () => {
   const os = require("node:os");
   const path = require("node:path");
   const { EventEmitter } = require("node:events");
-  const { createAIService } = require("../../electron/ai-service");
-  const { createAppPreferencesService } = require("../../electron/app-preferences-service");
-  const { createHistoryReplayGateway } = require("../../electron/history-replay");
-  const { normalizeStoredPreferences } = require("../../electron/user-preferences");
+  const { createAIService } = require("../../dist-electron/electron/ai-service");
+  const { createAppPreferencesService } = require("../../dist-electron/electron/app-preferences-service");
+  const { createHistoryReplayGateway } = require("../../dist-electron/electron/history-replay");
+  const { normalizeStoredPreferences } = require("../../dist-electron/electron/user-preferences");
 
   async function main() {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "domain-services-"));
@@ -175,7 +175,7 @@ test("electron-startup-orchestration", async () => {
   const __filename = __fileURLToPath(import.meta.url);
   const __dirname = __path.dirname(__filename);
   const assert = require("node:assert/strict");
-  const { prepareDesktopStartup } = require("../../electron/startup-orchestration");
+  const { prepareDesktopStartup } = require("../../dist-electron/electron/startup-orchestration");
 
   async function testPackagedWorkRunsInParallel() {
     const history = deferred();
@@ -335,7 +335,7 @@ test("electron-system-appearance", async () => {
   const assert = require('node:assert/strict');
   const { readFileSync } = require('node:fs');
   const vm = require('node:vm');
-  const source = readFileSync('electron/main.js', 'utf8');
+  const source = readFileSync('dist-electron/electron/main.js', 'utf8');
   const declaration = source.match(/function resolveEffectiveUiThemeId\(settings\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(declaration, 'exercise the native startup resolver actually used by createWindow');
   for (const dark of [true, false]) {
@@ -358,7 +358,7 @@ test("window-geometry", async () => {
   const __dirname = __path.dirname(__filename);
   const assert = require("node:assert/strict");
   const { EventEmitter } = require("node:events");
-  const { fitWindowBounds, initialWindowGeometry, watchWindowWorkArea } = require("../../electron/window-geometry");
+  const { fitWindowBounds, initialWindowGeometry, watchWindowWorkArea } = require("../../dist-electron/electron/window-geometry");
 
   async function main() {
     // Areas are already in DIP: scaling again would incorrectly shrink windows.
@@ -416,7 +416,7 @@ test("electron-ai-prompt-settings", async () => {
   const __filename = __fileURLToPath(import.meta.url);
   const __dirname = __path.dirname(__filename);
   const assert = require("node:assert/strict");
-  const { normalizePromptLibrary } = require("../../shared/ai-prompt-settings");
+  const { normalizePromptLibrary } = require("../../dist-electron/shared/ai-prompt-settings");
 
   const normalized = normalizePromptLibrary({
     localeOverrides: {
@@ -456,7 +456,7 @@ test("electron-ai-settings-store", async () => {
   const fs = require("node:fs/promises");
   const os = require("node:os");
   const path = require("node:path");
-  const { AISettingsStore } = require("../../electron/ai-settings-store");
+  const { AISettingsStore } = require("../../dist-electron/electron/ai-settings-store");
 
   const DEFAULTS = {
     baseUrl: "https://api.openai.com/v1",
@@ -822,7 +822,7 @@ test("electron-font-options", async () => {
   const require = __createRequire(import.meta.url);
   const __filename = __fileURLToPath(import.meta.url);
   const __dirname = __path.dirname(__filename);
-  const { normalizeFontOptions } = require("../../electron/font-options");
+  const { normalizeFontOptions } = require("../../dist-electron/electron/font-options");
 
   const options = normalizeFontOptions([
     { label: "方正舒体 (TrueType)", family: "FZShuTi", fontWeight: 400, fontStyle: "normal" },
@@ -860,7 +860,7 @@ test("electron-font-directory-service", async () => {
     buildWindowsFontDiscoveryScript,
     createFontSourceWatcher,
     createWindowsFontScanner
-  } = require("../../electron/font-directory-service");
+  } = require("../../dist-electron/electron/font-directory-service");
 
   const firstScan = {
     options: [

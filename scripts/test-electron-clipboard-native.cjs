@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { app, nativeImage } = require("electron");
-const { PNG_DATA_URL_PREFIX, createClipboardImageWriter } = require("../electron/clipboard-image");
+const { PNG_DATA_URL_PREFIX, createClipboardImageWriter } = require("../dist-electron/electron/clipboard-image");
 
 app.disableHardwareAcceleration();
 
