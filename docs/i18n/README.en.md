@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Latest Release</a> ·
-  <a href="../releases/v6.10.10.en.md">Release Notes</a> ·
+  <a href="../releases/v6.10.11.en.md">Release Notes</a> ·
   <a href="#features">Features</a> ·
   <a href="../development.en.md">Local Development</a> ·
   <a href="../../LICENSE">License</a>
@@ -75,19 +75,19 @@ Paste a song link or enter song information manually, edit lyrics, translations,
 
 
 
-* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.10.exe`
+* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.11.exe`
 
 Starting with v6.2.2, Windows x64 Setup is the only distributed desktop package.
 
 > The current build is not code-signed. Windows may show a SmartScreen warning, which is common for unsigned personal applications.
 
-### v6.10.10 · Release Notes
+### v6.10.11 · Release Notes
 
 **2026-12-08**
 
-Upgraded the Step 2 Lyrics Workspace UX: added live line counts, a one-click Add Translation shortcut in single-column mode, and a clickable line-mismatch locator badge to column headers; surfaced a compact export line-budget pill in the command bar and lowered toolbar label breakpoints to 960px; lifted the operation feedback and Undo banner above the split so it stays visible and dismissible even when the sidebar is collapsed; decluttered the Cleanup tab by hiding the aligned-column switcher in single-column mode and folding specialized tools into an auto-expanding More Cleanup disclosure; and added a pointer/keyboard-resizable split between the lyrics editor and tools sidebar.
+Completed the full-stack codebase simplification refactoring (Phases 1–8, net -3,608 lines): migrated the Electron main process and `shared/` contracts to single-source TypeScript compiled with esbuild and Zod declarative validation (eliminating hand-maintained `.d.ts` dual contracts and codegen), consolidated editor state, lyrics document core, and desktop IPC modules, and unified user settings normalization and test suites while preserving 100% of features, UI/UX, security boundaries, and performance/distribution budgets.
 
-[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
+[简体中文](../releases/v6.10.11.zh-CN.md) · [繁體中文](../releases/v6.10.11.zh-TW.md) · [English](../releases/v6.10.11.en.md) · [Français](../releases/v6.10.11.fr.md) · [日本語](../releases/v6.10.11.ja.md) · [Español](../releases/v6.10.11.es.md)
 
 <a id="features"></a>
 

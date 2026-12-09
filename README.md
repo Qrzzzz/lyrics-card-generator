@@ -19,7 +19,7 @@
 <p>
   <strong>导航</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下载最新版</a> ·
-  <a href="./docs/releases/v6.10.10.zh-CN.md">发布说明</a> ·
+  <a href="./docs/releases/v6.10.11.zh-CN.md">发布说明</a> ·
   <a href="./docs/desktop.md">桌面维护文档</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="./docs/development.zh-CN.md">本地开发</a> ·
@@ -73,19 +73,19 @@
 
 
 
-* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.10.exe`
+* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.11.exe`
 
 从 v6.2.2 起只提供 Windows x64 Setup 安装包。
 
 > 当前版本未进行代码签名。Windows 可能显示 SmartScreen 提示，这是未签名个人应用常见现象。
 
-### v6.10.10 · 发布说明
+### v6.10.11 · 发布说明
 
 **2026-12-08**
 
-全面优化步骤 2 歌词工作区体验：原文与译文栏头新增行数统计、单语一键“添加译文”快捷入口及双语错行定位徽章；命令栏前置常驻导出行数预算胶囊并放宽按钮文字显示断点（960px）；将操作结果与“立即撤销”反馈条提升至命令栏下方并支持手动关闭，折叠侧栏后依然可见；整理面板在单语模式隐藏不可用的原译同步开关并将低频专项工具归入支持自动展开的“更多整理”折叠区；桌面端新增可拖拽/键盘微调的编辑区与工具侧栏分隔线。
+完成架构与代码库全链路瘦身重构（Phases 1–8，净减 3,608 行）：将 Electron 主进程与 `shared/` 契约全量迁移为单一源码 TypeScript + esbuild 构建与 Zod 声明式校验（移除手写 `.d.ts` 双契约与代码生成），收拢编辑器核心状态、歌词文档与桌面 IPC 模块，统一用户配置规范化与测试基础设施，完整保留全部功能、UI/UX、安全边界与性能/分发预算。
 
-[简体中文](./docs/releases/v6.10.10.zh-CN.md) · [繁體中文](./docs/releases/v6.10.10.zh-TW.md) · [English](./docs/releases/v6.10.10.en.md) · [Français](./docs/releases/v6.10.10.fr.md) · [日本語](./docs/releases/v6.10.10.ja.md) · [Español](./docs/releases/v6.10.10.es.md)
+[简体中文](./docs/releases/v6.10.11.zh-CN.md) · [繁體中文](./docs/releases/v6.10.11.zh-TW.md) · [English](./docs/releases/v6.10.11.en.md) · [Français](./docs/releases/v6.10.11.fr.md) · [日本語](./docs/releases/v6.10.11.ja.md) · [Español](./docs/releases/v6.10.11.es.md)
 
 <a id="主要功能"></a>
 
