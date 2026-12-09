@@ -1,11 +1,11 @@
-import { linearChannelToSrgb, oklabToRgb, rgbToOklab, srgbChannelToLinear, type OklabColor } from "@/lib/color/oklab";
+import { linearChannelToSrgb, oklabDistance, oklabToRgb, rgbToOklab, srgbChannelToLinear, type OklabColor } from "@/lib/color/oklab";
 import type { ExtractedPalette } from "@/lib/types";
-import { normalizeGradientLayoutSeed } from "@/lib/palette-background";
 import {
   DEFAULT_PALETTE,
   hexToRgb,
-  relativeLuminance,
+  normalizeGradientLayoutSeed,
   normalizeHex,
+  relativeLuminance,
   rgbToHex,
   rgbToHsl
 } from "@/lib/palette-background";
@@ -368,9 +368,7 @@ export function isotropicAnchorDistance(a: Point, b: Point, aspect: number) {
 }
 
 export function colorDistanceOklab(a: string, b: string) {
-  const first = rgbToOklab(hexToRgb(a));
-  const second = rgbToOklab(hexToRgb(b));
-  return Math.hypot(first.l - second.l, first.a - second.a, first.b - second.b);
+  return oklabDistance(rgbToOklab(hexToRgb(a)), rgbToOklab(hexToRgb(b)));
 }
 
 function adaptSpatialPalette(
@@ -857,7 +855,7 @@ function normalizeAngle(angle: number) {
 }
 
 function uniqueColors(colors: string[]) {
-  return colors.filter((color, index) => colors.indexOf(color) === index);
+  return [...new Set(colors)];
 }
 
 function hashString(value: string) {
