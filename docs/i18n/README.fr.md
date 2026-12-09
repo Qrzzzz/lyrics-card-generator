@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.10.10.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.10.11.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.10.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.11.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.10.10 · Notes de version
+### v6.10.11 · Notes de version
 
 **2026-12-08**
 
-Amélioration complète de l’espace de travail Paroles (étape 2) : ajout du compteur de lignes, d’un raccourci « Ajouter une traduction » en mode monolingue et d’un badge cliquable d’écart de lignes dans les en-têtes de colonnes ; affichage d’une pastille de budget de lignes d’export dans la barre de commandes avec abaissement du seuil des libellés à 960 px ; déplacement de la bannière de retour d’opération et d’annulation au-dessus du panneau scindé avec bouton de fermeture pour rester visible même barre repliée ; allègement de l’onglet Nettoyage en masquant le sélecteur synchronisé en mode monolingue et en repliant les outils spécialisés avec ouverture automatique ; ajout d’un séparateur redimensionnable à la souris et au clavier entre l’éditeur et la barre d’outils.
+Finalisation de la refonte d’allègement complète de la base de code (Phases 1–8, -3 608 lignes nettes) : migration du processus principal Electron et des contrats `shared/` vers du TypeScript à source unique compilé avec esbuild et validé de manière déclarative avec Zod (suppression des doubles contrats `.d.ts` maintenus à la main et de la génération de code), consolidation de l’état de l’éditeur, du cœur documentaire des paroles et des modules IPC bureau, et unification de la normalisation des paramètres utilisateur et des suites de tests tout en préservant 100 % des fonctionnalités, de l’UI/UX, des frontières de sécurité et des budgets de performance et de distribution.
 
-[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
+[简体中文](../releases/v6.10.11.zh-CN.md) · [繁體中文](../releases/v6.10.11.zh-TW.md) · [English](../releases/v6.10.11.en.md) · [Français](../releases/v6.10.11.fr.md) · [日本語](../releases/v6.10.11.ja.md) · [Español](../releases/v6.10.11.es.md)
 
 <a id="fonctionnalités-principales"></a>
 

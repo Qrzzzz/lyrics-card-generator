@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.10.10.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.10.11.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.10.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.10.11.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.10.10 · Notas de la versión
+### v6.10.11 · Notas de la versión
 
 **2026-12-08**
 
-Mejora integral de la experiencia en el espacio de trabajo de Letras (paso 2): los encabezados de columna ahora muestran conteo de líneas, un acceso directo para añadir traducción en modo monolingüe y una insignia clicable para localizar desajustes de líneas; la barra de comandos incorpora un indicador compacto del límite de líneas de exportación y reduce el umbral de etiquetas a 960 px; el aviso de operación con deshacer se eleva sobre la división con botón de cierre para permanecer visible al contraer la barra lateral; la pestaña Limpieza oculta el selector sincronizado en modo monolingüe y agrupa las herramientas especializadas en un desplegable con apertura automática; y se añade un divisor redimensionable con ratón y teclado entre el editor y la barra lateral.
+Se completó la refactorización integral de simplificación del código base (Fases 1–8, -3.608 líneas netas): se migraron el proceso principal de Electron y los contratos `shared/` a TypeScript de fuente única compilado con esbuild y validación declarativa con Zod (eliminando contratos duales `.d.ts` mantenidos a mano y la generación de código), se consolidaron el estado del editor, el núcleo de documentos de letras y los módulos IPC de escritorio, y se unificaron la normalización de ajustes de usuario y las suites de pruebas preservando el 100 % de las funciones, la UI/UX, los límites de seguridad y los presupuestos de rendimiento y distribución.
 
-[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
+[简体中文](../releases/v6.10.11.zh-CN.md) · [繁體中文](../releases/v6.10.11.zh-TW.md) · [English](../releases/v6.10.11.en.md) · [Français](../releases/v6.10.11.fr.md) · [日本語](../releases/v6.10.11.ja.md) · [Español](../releases/v6.10.11.es.md)
 
 <a id="funciones-principales"></a>
 

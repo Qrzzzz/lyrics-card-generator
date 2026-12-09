@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.10.10.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.10.11.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.10.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.11.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.10.10 · リリースノート
+### v6.10.11 · リリースノート
 
 **2026-12-08**
 
-ステップ 2 歌詞ワークスペースの UX を全面改善しました。原文・訳文の列ヘッダーに行数表示、単言語時の「翻訳を追加」ショートカット、行数不一致のジャンプバッジを追加し、コマンドバーに書き出し行数バジェットバッジを常設してラベル表示幅を 960px に緩和しました。操作結果と元に戻すバーを分割領域の上へ移動して閉じるボタンを追加し、サイドバー収納時も確認できるように改善。整理タブでは単言語時に原訳同期切替を非表示にし、LRC・結合・段落タグを自動展開対応の「その他の整理」に集約、さらにデスクトップでエディタとサイドバーの幅をドラッグ／キーボード調整可能にしました。
+コードベース全体のスリム化リファクタリング（Phases 1–8、純減 3,608 行）を完了しました。Electron メインプロセスと `shared/` 契約を esbuild ビルドおよび Zod 宣言的バリデーションによる単一ソースの TypeScript へ全面移行し（手書き `.d.ts` 二重契約とコード生成を廃止）、エディタの中核状態・歌詞ドキュメント・デスクトップ IPC モジュールを集約し、ユーザー設定の正規化とテスト基盤を統一しました。すべての機能、UI/UX、セキュリティ境界、性能・配布予算は完全に維持されています。
 
-[简体中文](../releases/v6.10.10.zh-CN.md) · [繁體中文](../releases/v6.10.10.zh-TW.md) · [English](../releases/v6.10.10.en.md) · [Français](../releases/v6.10.10.fr.md) · [日本語](../releases/v6.10.10.ja.md) · [Español](../releases/v6.10.10.es.md)
+[简体中文](../releases/v6.10.11.zh-CN.md) · [繁體中文](../releases/v6.10.11.zh-TW.md) · [English](../releases/v6.10.11.en.md) · [Français](../releases/v6.10.11.fr.md) · [日本語](../releases/v6.10.11.ja.md) · [Español](../releases/v6.10.11.es.md)
 
 <a id="主な機能"></a>
 
