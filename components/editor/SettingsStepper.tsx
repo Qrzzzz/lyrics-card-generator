@@ -13,10 +13,10 @@ import {
   resolvePreviewWorkbenchTrack,
   usePreviewWorkbenchSplit
 } from "@/components/editor/hooks/useResizableSplit";
-import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
-import { MotionPresence } from "@/components/motion/AppMotionProvider";
-import { getReadableForegroundColor } from "@/lib/contrast-color";
+import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
+import { MotionPresence, useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { StarBorder } from "@/components/ui/StarBorder";
+import { getReadableForegroundColor } from "@/lib/contrast-color";
 import {
   motionDurations,
   motionEasings,
@@ -26,7 +26,6 @@ import {
   workbenchStepPanelVariants
 } from "@/lib/motion/tokens";
 import { cn } from "@/lib/utils";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 
 export type SettingsStepPresentation = "focus" | "lyrics-workspace" | "preview-workbench";
 
@@ -36,11 +35,6 @@ export type SettingsStep = {
   description?: string;
   isComplete?: boolean;
   content: ReactNode;
-  /**
-   * Describes how the desktop editor presents this step. The stepper itself
-   * uses this to opt into the bounded lyrics-workspace skeleton. The desktop
-   * editor can also provide a companion aside so the rail spans both columns.
-   */
   presentation?: SettingsStepPresentation;
   aside?: ReactNode;
   managesOwnScroll?: boolean;
@@ -82,9 +76,7 @@ export type SettingsStepperProps = {
   onNavigationBlocked?: (message: string) => void;
 };
 
-type StepActionsProps = {
-  step: SettingsStep;
-  stepIndex: number;
+type StepActionsSharedProps = {
   stepCount: number;
   onStepChange: (step: number) => void;
   nextText: string;
@@ -92,7 +84,6 @@ type StepActionsProps = {
   themeColor: string;
   markerForegroundColor: string;
   compactChrome: boolean;
-  className?: string;
 };
 
 function StepActions({
@@ -106,23 +97,16 @@ function StepActions({
   markerForegroundColor,
   compactChrome,
   className
-}: StepActionsProps) {
+}: StepActionsSharedProps & { step: SettingsStep; stepIndex: number; className?: string }) {
   const isFirstStep = stepIndex <= 0;
   const isLastStep = stepIndex >= stepCount - 1;
-  const secondaryAction = step.secondaryAction;
-  const primaryAction = step.primaryAction;
+  const { secondaryAction, primaryAction } = step;
   const secondaryReadiness = useOptionalExportCardReadinessSnapshot(secondaryAction?.readinessStore);
   const primaryReadiness = useOptionalExportCardReadinessSnapshot(primaryAction?.readinessStore);
-  const isSecondaryActionDisabled = Boolean(
-    secondaryAction?.disabled || (secondaryReadiness && !secondaryReadiness.isReady)
-  );
-  const isPrimaryActionDisabled = Boolean(
-    primaryAction?.disabled || (primaryReadiness && !primaryReadiness.isReady)
-  );
-
-  function goToStep(nextStep: number) {
-    onStepChange(Math.min(Math.max(nextStep, 0), stepCount - 1));
-  }
+  const isSecondaryDisabled = Boolean(secondaryAction?.disabled || (secondaryReadiness && !secondaryReadiness.isReady));
+  const isPrimaryDisabled = Boolean(primaryAction?.disabled || (primaryReadiness && !primaryReadiness.isReady));
+  const buttonHeight = compactChrome ? "h-10" : "h-11";
+  const goTo = (next: number) => onStepChange(Math.min(Math.max(next, 0), stepCount - 1));
 
   return (
     <div className={cn("lyrics-stepper-actions flex items-center justify-between gap-3", className)}>
@@ -130,11 +114,8 @@ function StepActions({
         <button
           type="button"
           data-testid="stepper-back-button"
-          onClick={() => goToStep(stepIndex - 1)}
-          className={cn(
-            "app-button rounded-lg px-4 text-sm font-semibold transition",
-            compactChrome ? "h-10" : "h-11"
-          )}
+          onClick={() => goTo(stepIndex - 1)}
+          className={cn("app-button rounded-lg px-4 text-sm font-semibold transition", buttonHeight)}
         >
           {backText}
         </button>
@@ -146,14 +127,11 @@ function StepActions({
             type="button"
             data-testid={secondaryAction.testId}
             onClick={() => void secondaryAction.onClick()}
-            disabled={isSecondaryActionDisabled}
+            disabled={isSecondaryDisabled}
             aria-pressed={secondaryAction.pressed}
             aria-expanded={secondaryAction.expanded}
             aria-controls={secondaryAction.controls}
-            className={cn(
-              "app-button rounded-lg px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 sm:px-4",
-              compactChrome ? "h-10" : "h-11"
-            )}
+            className={cn("app-button rounded-lg px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 sm:px-4", buttonHeight)}
           >
             {secondaryAction.label}
           </button>
@@ -165,7 +143,7 @@ function StepActions({
             color={themeColor}
             speed="7.2s"
             onClick={() => void primaryAction.onClick()}
-            disabled={isPrimaryActionDisabled}
+            disabled={isPrimaryDisabled}
             className="complete-export-button transition hover:scale-[1.006] disabled:cursor-default disabled:opacity-70"
             style={{
               minHeight: 44,
@@ -183,11 +161,8 @@ function StepActions({
           <button
             type="button"
             data-testid="stepper-next-button"
-            onClick={() => goToStep(stepIndex + 1)}
-            className={cn(
-              "app-button rounded-lg border px-5 text-sm font-semibold transition",
-              compactChrome ? "h-10" : "h-11"
-            )}
+            onClick={() => goTo(stepIndex + 1)}
+            className={cn("app-button rounded-lg border px-5 text-sm font-semibold transition", buttonHeight)}
             style={{ borderColor: themeColor, boxShadow: `0 16px 44px ${themeColor}30` }}
           >
             {nextText}
@@ -196,6 +171,20 @@ function StepActions({
       </div>
     </div>
   );
+}
+
+function getStepperMotion(reduceMotion: boolean, isWorkbenchPanelTransition: boolean) {
+  const workbenchTransition: Transition = reduceMotion
+    ? reducedMotionTransition
+    : { type: "spring", stiffness: 190, damping: 30, mass: 1.02 };
+  return {
+    variants: stepPanelVariants(reduceMotion),
+    workbenchStepVariants: workbenchStepPanelVariants(reduceMotion),
+    transition: reduceMotion ? reducedMotionTransition : { duration: motionDurations.normal, ease: motionEasings.standard },
+    workbenchStepTransition: reduceMotion ? reducedMotionTransition : { duration: motionDurations.slow, ease: motionEasings.emphasized },
+    workbenchTransition,
+    workbenchLayoutTransition: reduceMotion ? reducedMotionTransition : isWorkbenchPanelTransition ? workbenchTransition : { duration: 0 }
+  };
 }
 
 export function SettingsStepper({
@@ -212,7 +201,7 @@ export function SettingsStepper({
   onNavigationBlocked
 }: SettingsStepperProps) {
   recordRenderBoundary("Stepper");
-  const reduceMotion = useAppReducedMotion();
+  const reduceMotion = Boolean(useAppReducedMotion());
   const previousStepRef = useRef(currentStep);
   const previousStep = previousStepRef.current;
   // Visited is presentation history only; readiness remains the step's independent completion signal.
@@ -233,39 +222,22 @@ export function SettingsStepper({
   const wasExportWorkbench = isPreviewWorkbench && previousStep === steps.length - 1;
   const isWorkbenchPanelTransition = previousStep !== currentStep && (isExportWorkbench || wasExportWorkbench);
   const workbenchTrack = resolvePreviewWorkbenchTrack(workbenchSplit.geometry, isExportWorkbench);
-  const balancedWorkbenchPanelWidth = workbenchSplit.geometry.usableWidth / 2;
+
   // Retain the last preview settings panel while the export panel slides into its track position.
   const lastPreviewSettingsStepRef = useRef<SettingsStep | null>(null);
   if (isPreviewWorkbench && !isExportWorkbench) {
     lastPreviewSettingsStepRef.current = activeStep;
   }
-  const workbenchSettingsStep = lastPreviewSettingsStepRef.current
-    ?? steps[Math.max(0, steps.length - 2)]
-    ?? activeStep;
+  const workbenchSettingsStep = lastPreviewSettingsStepRef.current ?? steps[Math.max(0, steps.length - 2)] ?? activeStep;
   const workbenchSettingsStepIndex = Math.max(0, steps.indexOf(workbenchSettingsStep));
   const markerForegroundColor = getReadableForegroundColor(themeColor);
-  const variants = stepPanelVariants(reduceMotion ?? false);
-  const workbenchStepVariants = workbenchStepPanelVariants(reduceMotion ?? false);
-  const transition = reduceMotion
-    ? reducedMotionTransition
-    : { duration: motionDurations.normal, ease: motionEasings.standard };
-  const workbenchStepTransition = reduceMotion
-    ? reducedMotionTransition
-    : { duration: motionDurations.slow, ease: motionEasings.emphasized };
-  const workbenchTransition: Transition = reduceMotion
-    ? reducedMotionTransition
-    : { type: "spring", stiffness: 190, damping: 30, mass: 1.02 };
-  const workbenchLayoutTransition: Transition = reduceMotion
-    ? reducedMotionTransition
-    : isWorkbenchPanelTransition
-      ? workbenchTransition
-      : { duration: 0 };
-  const stepMeasurementKey = `${compactChrome ? "compact" : "normal"}\u0000${steps.map((step) => step.title).join("\u0000")}`;
+  const motionSpec = getStepperMotion(reduceMotion, isWorkbenchPanelTransition);
+
   const stepLayout = useBalancedStepperLayout({
     containerRef: stepsGridRef,
     measureRef: stepsMeasureRef,
     stepCount: steps.length,
-    measurementKey: stepMeasurementKey,
+    measurementKey: `${compactChrome ? "compact" : "normal"}\u0000${steps.map((step) => step.title).join("\u0000")}`,
     comfortableMinItemWidth: compactChrome ? 84 : 96,
     compactMinItemWidth: compactChrome ? 68 : 76
   });
@@ -275,21 +247,29 @@ export function SettingsStepper({
   function goToStep(step: number) {
     const nextStep = Math.min(Math.max(step, 0), steps.length - 1);
     if (nextStep === currentStep) return;
-
     const guard = activeStep?.navigationGuard;
     if (guard?.active) {
       onNavigationBlocked?.(guard.message);
-      const focusTarget = guard.focusTarget;
-      if (focusTarget) {
+      if (guard.focusTarget) {
         window.requestAnimationFrame(() => {
-          document.querySelector<HTMLElement>(focusTarget)?.focus({ preventScroll: true });
+          document.querySelector<HTMLElement>(guard.focusTarget!)?.focus({ preventScroll: true });
         });
       }
       return;
     }
-
     onStepChange(nextStep);
   }
+
+  const sharedActionsProps: StepActionsSharedProps = {
+    stepCount: steps.length,
+    onStepChange: goToStep,
+    nextText,
+    backText,
+    themeColor,
+    markerForegroundColor,
+    compactChrome
+  };
+  const badgeSizeClass = compactChrome ? "h-5 w-5 text-[10px]" : "h-6 w-6 text-[11px]";
 
   return (
     <section
@@ -303,10 +283,7 @@ export function SettingsStepper({
           : isPreviewWorkbench
             ? "settings-stepper-workbench content-start self-start"
             : hasCompanionAside
-              ? cn(
-                  "settings-stepper-workbench content-start self-start",
-                  "min-[960px]:grid-cols-[minmax(0,1fr)_320px] min-[1180px]:grid-cols-[minmax(0,1fr)_360px] min-[1440px]:grid-cols-[minmax(0,1fr)_400px]"
-                )
+              ? "settings-stepper-workbench content-start self-start min-[960px]:grid-cols-[minmax(0,1fr)_320px] min-[1180px]:grid-cols-[minmax(0,1fr)_360px] min-[1440px]:grid-cols-[minmax(0,1fr)_400px]"
               : "content-start self-start"
       )}
     >
@@ -325,27 +302,17 @@ export function SettingsStepper({
             <motion.div
               key={activeStep.id}
               custom={stepDirection}
-              variants={variants}
+              variants={motionSpec.variants}
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={transition}
+              transition={motionSpec.transition}
               className="min-w-0"
             >
-              <p
-                className={cn(
-                  "app-text-subtle uppercase tracking-[0.16em]",
-                  compactChrome ? "text-[10px]" : "text-[11px]"
-                )}
-              >
+              <p className={cn("app-text-subtle uppercase tracking-[0.16em]", compactChrome ? "text-[10px]" : "text-[11px]")}>
                 {currentStep + 1} / {steps.length}
               </p>
-              <h2
-                className={cn(
-                  "app-text-primary mt-1 font-black",
-                  compactChrome ? "text-base" : "text-lg"
-                )}
-              >
+              <h2 className={cn("app-text-primary mt-1 font-black", compactChrome ? "text-base" : "text-lg")}>
                 {activeStep.title}
               </h2>
             </motion.div>
@@ -361,16 +328,12 @@ export function SettingsStepper({
           ref={stepsGridRef}
           className="grid gap-2"
           data-compact={stepLayout.compact ? "true" : "false"}
-          style={{
-            gridTemplateColumns: `repeat(${stepLayout.columns}, minmax(0, 1fr))`
-          }}
+          style={{ gridTemplateColumns: `repeat(${stepLayout.columns}, minmax(0, 1fr))` }}
         >
           {steps.map((step, index) => {
             const isActive = index === currentStep;
             const isVisited = visitedStepsRef.current.has(index);
-            const isReady = step.isComplete === true;
             const stepState = isActive ? "active" : isVisited ? "visited" : "upcoming";
-
             return (
               <button
                 key={step.id}
@@ -380,39 +343,29 @@ export function SettingsStepper({
                 aria-current={isActive ? "step" : undefined}
                 data-active={isActive ? "true" : "false"}
                 data-visited={isVisited ? "true" : "false"}
-                data-ready={isReady ? "true" : "false"}
+                data-ready={step.isComplete === true ? "true" : "false"}
                 data-step-state={stepState}
                 className={cn(
                   "group flex min-h-10 min-w-0 items-center gap-2 rounded-lg border text-left transition",
-                  compactChrome
-                    ? "px-2 py-1.5"
-                    : stepLayout.compact
-                      ? "px-2 py-2"
-                      : "px-2.5 py-2",
+                  compactChrome ? "px-2 py-1.5" : stepLayout.compact ? "px-2 py-2" : "px-2.5 py-2",
                   isActive
                     ? "border-[rgb(var(--panel-border))] bg-[rgb(var(--button-bg-hover))] app-text-primary shadow-[0_16px_42px_rgba(0,0,0,0.22)]"
                     : isVisited
                       ? "border-[var(--control-selected-border)] bg-[rgb(var(--button-bg))] app-text-primary hover:bg-[rgb(var(--button-bg-hover))]"
-                    : "border-[rgb(var(--panel-border))] bg-[rgb(var(--button-bg))] app-text-muted hover:bg-[rgb(var(--button-bg-hover))] hover:text-[rgb(var(--app-fg))]"
+                      : "border-[rgb(var(--panel-border))] bg-[rgb(var(--button-bg))] app-text-muted hover:bg-[rgb(var(--button-bg-hover))] hover:text-[rgb(var(--app-fg))]"
                 )}
               >
                 <span
                   className={cn(
                     "flex shrink-0 items-center justify-center rounded-full border font-black transition",
-                    compactChrome ? "h-5 w-5 text-[10px]" : "h-6 w-6 text-[11px]",
+                    badgeSizeClass,
                     isActive ? "border-transparent text-white" : "border-[rgb(var(--panel-border))] app-text-muted"
                   )}
                   style={isActive ? { backgroundColor: themeColor, color: markerForegroundColor } : undefined}
                 >
                   {index + 1}
                 </span>
-                <span
-                  className={cn(
-                    "min-w-0 truncate font-semibold",
-                    useCompactStepLabel ? "text-[11px]" : "text-xs"
-                  )}
-                  title={step.title}
-                >
+                <span className={cn("min-w-0 truncate font-semibold", useCompactStepLabel ? "text-[11px]" : "text-xs")} title={step.title}>
                   {step.title}
                 </span>
               </button>
@@ -436,12 +389,7 @@ export function SettingsStepper({
                 compactChrome ? "px-2 py-1.5 text-[11px]" : "px-2.5 py-2 text-xs"
               )}
             >
-              <span
-                className={cn(
-                  "flex shrink-0 items-center justify-center rounded-full border font-black",
-                  compactChrome ? "h-5 w-5 text-[10px]" : "h-6 w-6 text-[11px]"
-                )}
-              >
+              <span className={cn("flex shrink-0 items-center justify-center rounded-full border font-black", badgeSizeClass)}>
                 {index + 1}
               </span>
               <span>{step.title}</span>
@@ -470,15 +418,10 @@ export function SettingsStepper({
                   : "calc(-50% - 0.625rem)"
                 : 0,
               ...(workbenchSplit.isDesktop && workbenchSplit.geometry.viewportWidth > 0
-                ? {
-                    gridTemplateColumns: `${workbenchTrack.editorWidth}px ${workbenchTrack.previewWidth}px ${workbenchTrack.exportWidth}px`
-                  }
+                ? { gridTemplateColumns: `${workbenchTrack.editorWidth}px ${workbenchTrack.previewWidth}px ${workbenchTrack.exportWidth}px` }
                 : {})
             }}
-            transition={{
-              x: workbenchTransition,
-              gridTemplateColumns: workbenchLayoutTransition
-            }}
+            transition={{ x: motionSpec.workbenchTransition, gridTemplateColumns: motionSpec.workbenchLayoutTransition }}
           >
             {/* Offscreen track panels stay mounted for motion continuity but must remain inert. */}
             <div
@@ -494,11 +437,11 @@ export function SettingsStepper({
                   <motion.div
                     key={workbenchSettingsStep.id}
                     custom={stepDirection}
-                    variants={workbenchStepVariants}
+                    variants={motionSpec.workbenchStepVariants}
                     initial="initial"
                     animate="animate"
                     exit="exit"
-                    transition={workbenchStepTransition}
+                    transition={motionSpec.workbenchStepTransition}
                     data-step-direction={stepDirection > 0 ? "forward" : "backward"}
                     data-settings-step-id={workbenchSettingsStep.id}
                   >
@@ -506,18 +449,7 @@ export function SettingsStepper({
                   </motion.div>
                 </MotionPresence>
               </div>
-              <StepActions
-                step={workbenchSettingsStep}
-                stepIndex={workbenchSettingsStepIndex}
-                stepCount={steps.length}
-                onStepChange={goToStep}
-                nextText={nextText}
-                backText={backText}
-                themeColor={themeColor}
-                markerForegroundColor={markerForegroundColor}
-                compactChrome={compactChrome}
-                className="mt-auto"
-              />
+              <StepActions {...sharedActionsProps} step={workbenchSettingsStep} stepIndex={workbenchSettingsStepIndex} className="mt-auto" />
             </div>
 
             <div
@@ -538,17 +470,7 @@ export function SettingsStepper({
               inert={!isExportWorkbench ? true : undefined}
             >
               <div className="relative min-w-0">{exportStep.content}</div>
-              <StepActions
-                step={exportStep}
-                stepIndex={steps.length - 1}
-                stepCount={steps.length}
-                onStepChange={goToStep}
-                nextText={nextText}
-                backText={backText}
-                themeColor={themeColor}
-                markerForegroundColor={markerForegroundColor}
-                compactChrome={compactChrome}
-              />
+              <StepActions {...sharedActionsProps} step={exportStep} stepIndex={steps.length - 1} />
             </div>
           </motion.div>
           {workbenchSplit.isDesktop && !isExportWorkbench && workbenchSplit.geometry.viewportWidth > 0 ? (
@@ -567,12 +489,10 @@ export function SettingsStepper({
               className="preview-workbench-resizer"
               data-testid="preview-workbench-resizer"
               data-dragging={workbenchSplit.isDragging ? "true" : "false"}
-              initial={wasExportWorkbench ? { left: balancedWorkbenchPanelWidth } : false}
+              initial={wasExportWorkbench ? { left: workbenchSplit.geometry.usableWidth / 2 } : false}
               animate={{ left: workbenchSplit.geometry.settingsWidth }}
-              transition={workbenchLayoutTransition}
-              style={{
-                width: workbenchSplit.geometry.gap
-              }}
+              transition={motionSpec.workbenchLayoutTransition}
+              style={{ width: workbenchSplit.geometry.gap }}
             />
           ) : null}
         </div>
@@ -592,18 +512,14 @@ export function SettingsStepper({
                   key={activeStep.id}
                   data-settings-step-id={activeStep.id}
                   custom={stepDirection}
-                  variants={variants}
+                  variants={motionSpec.variants}
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  transition={transition}
+                  transition={motionSpec.transition}
                   className={cn(
                     isLyricsWorkspace && "h-full min-h-0",
-                    isLyricsWorkspace && activeStep.managesOwnScroll
-                      ? "overflow-hidden"
-                      : isLyricsWorkspace
-                        ? "overflow-y-auto overscroll-contain"
-                        : undefined
+                    isLyricsWorkspace && (activeStep.managesOwnScroll ? "overflow-hidden" : "overflow-y-auto overscroll-contain")
                   )}
                 >
                   {activeStep.content}
@@ -622,15 +538,9 @@ export function SettingsStepper({
           ) : null}
 
           <StepActions
+            {...sharedActionsProps}
             step={activeStep}
             stepIndex={currentStep}
-            stepCount={steps.length}
-            onStepChange={goToStep}
-            nextText={nextText}
-            backText={backText}
-            themeColor={themeColor}
-            markerForegroundColor={markerForegroundColor}
-            compactChrome={compactChrome}
             className={cn(
               isLyricsWorkspace && "min-h-0",
               hasCompanionAside && isFocus && "max-[959px]:order-4 min-[960px]:col-start-1 min-[960px]:row-start-3"
