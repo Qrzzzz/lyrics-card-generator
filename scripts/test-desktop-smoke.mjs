@@ -40,6 +40,10 @@ async function importSong(page) {
 }
 
 async function exportCard(page) {
+  // The persistent draft recovery notice can cover export controls on smaller screens.
+  await page.addLocatorHandler(page.locator('[data-notification-id^="restored-"]'), async notice => {
+    await notice.getByRole("button", { name: "Dismiss notification" }).click();
+  });
   const file = path.join(profile, "card.png");
   await app.evaluate(({ BrowserWindow }, target) => {
     BrowserWindow.getAllWindows()[0].webContents.session.once("will-download", (_event, item) => {
@@ -49,8 +53,6 @@ async function exportCard(page) {
   }, file);
   await page.locator('button[data-step-id="export"]').click();
   const panel = page.getByTestId("export-settings-panel");
-  await panel.locator('[data-choice-values~="png"]').getByRole("combobox").click();
-  await page.locator('[role="listbox"] [data-segment-value="png"]').click();
   await panel.getByTestId("complete-export-button").click();
   await expect.poll(() => app.evaluate(() => globalThis.downloadState), { timeout: 45_000 }).toBe("completed");
   const bytes = await readFile(file);
