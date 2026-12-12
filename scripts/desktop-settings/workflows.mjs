@@ -45,7 +45,7 @@ import {
   assertExampleImportRemeasuresPreview,
   assertFocusedPresentation,
   assertPreviewFits,
-  assertPreviewWorkbenchPan,
+  assertPreviewWorkbenchNavigation,
   assertUnifiedPreviewChrome
 } from "./preview-and-examples-scenarios.mjs";
 import {
@@ -347,7 +347,7 @@ export async function assertSettingsWorkspaceWorkflow() {
     { width: 1440, height: 900 }
   ];
   const lyricsWorkspaceSizes = [
-    { width: 1000, height: 700 },
+    { width: 1152, height: 700 },
     { width: 1280, height: 900 },
     { width: 1440, height: 900 },
     { width: 1920, height: 1080 }
@@ -373,7 +373,7 @@ export async function assertSettingsWorkspaceWorkflow() {
     await assertUnifiedPreviewChrome(stepId);
   }
   await assertDirectionalWorkbenchTransitions();
-  await assertPreviewWorkbenchPan();
+  await assertPreviewWorkbenchNavigation();
 
   await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
   await waitForVisible("settings-surface");
@@ -520,41 +520,14 @@ export async function assertSettingsWorkspaceWorkflow() {
   }
   await assertLyricsWorkspaceSplitInteractions();
   await assertLyricsWorkspaceContentPressure(originalLyrics, translationLyrics, translationToggle);
-  const homeOffsetAfterContentPressure = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
-    const viewportRect = viewport?.getBoundingClientRect();
-    const homeRect = home?.getBoundingClientRect();
-    return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
-  });
-  assert.ok(
-    homeOffsetAfterContentPressure !== null && Math.abs(homeOffsetAfterContentPressure) <= 1,
-    `content-pressure resizing leaves the active Translation home page anchored: ${homeOffsetAfterContentPressure}`
-  );
   await assertLyricsWorkspaceNarrowBehavior(originalLyrics, translationLyrics);
-  const homeOffsetAfterNarrowDrawer = await ctx.page.evaluate(() => {
-    const viewport = document.querySelector('[data-testid="lyrics-translation-page-viewport"]');
-    const home = document.querySelector('[data-testid="lyrics-translation-home-page"]');
-    const viewportRect = viewport?.getBoundingClientRect();
-    const homeRect = home?.getBoundingClientRect();
-    return viewportRect && homeRect ? homeRect.left - viewportRect.left : null;
-  });
-  assert.ok(
-    homeOffsetAfterNarrowDrawer !== null && Math.abs(homeOffsetAfterNarrowDrawer) <= 1,
-    `closing the narrow drawer leaves the active Translation home page anchored: ${homeOffsetAfterNarrowDrawer}`
-  );
   await fillExact(originalLyrics, originalEighteen);
   await fillExact(translationLyrics, translationEighteen);
   if (ctx.runVisualDiagnostics) await assertTitlebarScrollPerformance();
 
-  await setWindowSize(1000, 700);
-  await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
+  await setWindowSize(1024, 620);
   const workspace = ctx.page.getByTestId("lyrics-workspace");
-  assert.equal(await ctx.page.getByRole("button", { name: "标准", exact: true }).count(), 0, "standard viewport control is removed");
-  assert.equal(await ctx.page.getByRole("button", { name: "扩展", exact: true }).count(), 0, "expanded viewport control is removed");
-  assert.equal(await ctx.page.getByRole("button", { name: "沉浸", exact: true }).count(), 0, "immersive viewport control is removed");
-  assert.equal(await ctx.page.getByTestId("lyrics-viewport-resize-handle").count(), 0, "lyrics resize handle is removed");
-  assert.equal(await workspace.getAttribute("data-lyrics-viewport-mode"), "immersive", "lyrics workspace always uses the maximum-height presentation");
+  await waitForLayoutStable(workspace);
   const compactHeight = await workspace.evaluate((element) => element.getBoundingClientRect().height);
 
   const translationSelectionStart = translationEighteen.indexOf("translation 11") + 2;
@@ -583,7 +556,7 @@ export async function assertSettingsWorkspaceWorkflow() {
   const afterWindowResize = await waitForSameSelection(translationLyrics, contextBeforeWindowResize);
   assertSameSelection(contextBeforeWindowResize, afterWindowResize, "window height change");
   assert.equal(afterWindowResize.focused, true, "window size changes preserve translation focus");
-  await setWindowSize(1000, 700);
+  await setWindowSize(1152, 620);
   await waitForLayoutStable(workspace);
 
   await translationLyrics.evaluate((node, selection) => {

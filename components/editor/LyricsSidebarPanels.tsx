@@ -47,6 +47,7 @@ export type LyricsSidebarPanelProps = {
   isAITranslating: boolean;
   showAiTranslate: boolean;
   onBlankCleanup: (mode: LyricsBlankMode, synchronized: boolean) => void;
+  showKeepPreview: boolean;
   onKeepSelection: () => void;
   onInsertSeparator: () => void;
   onCleanPaste: () => void;
@@ -72,6 +73,7 @@ export function LyricsCleanupPanel({
   locale,
   onBlankCleanup,
   onCleanPaste,
+  showKeepPreview,
   onKeepSelection,
   onInsertSeparator,
   onStripLrc,
@@ -94,7 +96,8 @@ export function LyricsCleanupPanel({
   const tags = useMemo(() => previewParagraphTags(activeText, selection), [activeText, selection]);
   const cleanupCount = (lrcPreview.stats.timestamps ?? 0) + (lrcPreview.stats.metadata ?? 0);
   const specializedIssueCount = cleanupCount + tags.length;
-  const isMoreOpen = moreExpanded || specializedIssueCount > 0 || selectedLineCount >= 2 || forceExpandMoreCleanup;
+  const shouldAutoExpandMore = specializedIssueCount > 0 || forceExpandMoreCleanup;
+  const isMoreOpen = moreExpanded || shouldAutoExpandMore;
   const activeLabel = activeEditor === "translation" ? copy.translation : copy.original;
   const scopeSummary = formatLyricsWorkspaceCopy(
     scope.hasSelection ? copy.selectedLinesScope : copy.activeColumnScope,
@@ -127,7 +130,7 @@ export function LyricsCleanupPanel({
             {copy.scopeHeading}
           </span>
           <strong
-            className="app-text-primary min-w-0 flex-1 break-words text-right text-xs font-semibold"
+            className={scope.hasSelection && !synchronizedActive ? "sr-only" : "app-text-primary min-w-0 flex-1 break-words text-right text-xs font-semibold"}
             data-testid="lyrics-cleanup-scope-summary"
             title={displayedScope}
           >
@@ -154,32 +157,18 @@ export function LyricsCleanupPanel({
         ) : null}
       </div>
 
-      <div className="grid gap-2">
-        <PreviewToolAction
-          label={copy.keepSelection}
-          testId="lyrics-command-keep-selection"
-          previewTestId="lyrics-keep-selection-preview"
-          disabled={!scope.hasSelection}
-          showPreview={scope.hasSelection}
-          danger
-          applyLabel={nav.keepConfirm}
-          applyTestId="lyrics-keep-selection-apply"
-          applyDanger
-          closeOnApply
-          onApply={onKeepSelection}
-          previewBody={(
-            <>
-              <p>{nav.keepPreview}</p>
-              <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words text-xs">
-                {activeText.slice(selection.start, selection.end)}
-              </pre>
-            </>
-          )}
-        />
-        <ToolButton label={copy.separatorTool} testId="lyrics-tool-insert-separator" onClick={onInsertSeparator} />
-      </div>
-
+      {showKeepPreview && scope.hasSelection ? (
+        <div className="grid gap-2 rounded-lg border p-3" data-testid="lyrics-keep-selection-preview">
+          <p>{nav.keepPreview}</p>
+          <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-words text-xs">{activeText.slice(selection.start, selection.end)}</pre>
+          <ToolButton label={nav.keepConfirm} testId="lyrics-keep-selection-apply" onClick={onKeepSelection} danger />
+        </div>
+      ) : null}
       <PanelSection title={copy.commonCleanupHeading} testId="lyrics-cleanup-section-common">
+        <OperationGroup testId="lyrics-cleanup-section-paste">
+          <ToolButton label={copy.cleanPaste} hint={copy.cleanPasteHint} onClick={onCleanPaste} testId="lyrics-cleanup-paste" />
+          <ToolButton label={copy.separatorTool} testId="lyrics-tool-insert-separator" onClick={onInsertSeparator} />
+        </OperationGroup>
         <OperationGroup title={copy.blankLinesHeading}>
           {blankCleanupActions.map((item) => (
             <OperationItem key={item.testId}>
@@ -205,11 +194,6 @@ export function LyricsCleanupPanel({
           </OperationItem>
         </OperationGroup>
 
-        <OperationGroup testId="lyrics-cleanup-section-paste">
-          <OperationItem>
-            <ToolButton label={copy.cleanPaste} description={copy.cleanPasteHint} onClick={onCleanPaste} testId="lyrics-cleanup-paste" />
-          </OperationItem>
-        </OperationGroup>
       </PanelSection>
 
       <details
@@ -505,7 +489,7 @@ function ChoiceButton({
     <button
       type="button"
       className={cn(
-        "segmented-control__item control-focus control-disabled relative z-[2] min-h-11 min-w-0 rounded-lg px-2 text-sm font-semibold",
+        "segmented-control__item control-focus control-disabled relative z-[2] min-h-9 min-w-0 rounded-lg px-2 text-sm font-semibold",
         selected && "app-text-primary"
       )}
       aria-pressed={selected}
@@ -522,12 +506,14 @@ function ChoiceButton({
 function ToolButton({
   label,
   description,
+  hint,
   onClick,
   testId,
   disabled = false,
   danger = false
 }: {
   label: string;
+  hint?: string;
   description?: string;
   onClick: () => void;
   testId: string;
@@ -537,8 +523,9 @@ function ToolButton({
   return (
     <button
       type="button"
+      title={hint}
       className={cn(
-        "control-surface lyrics-sidebar-action control-focus control-disabled flex min-h-11 w-full items-start rounded-lg px-2.5 py-2 text-left text-sm font-medium leading-5",
+        "control-surface lyrics-sidebar-action control-focus control-disabled flex min-h-9 w-full items-center rounded-lg px-2.5 py-1.5 text-left text-sm font-medium leading-5",
         danger && "lyrics-sidebar-action--danger"
       )}
       onClick={onClick}

@@ -14,17 +14,27 @@ import {
   useRef,
   useState
 } from "react";
-import { Plus, X } from "lucide-react";
-import { AtomicLyricsTextarea } from "@/components/editor/AtomicLyricsTextarea";
-import { LandscapeLineLimitAlert, type LandscapeLineLimitNotice } from "@/components/editor/LandscapeLineLimitAlert";
-import { LyricsCommandBar, type LyricsCommandIntent } from "@/components/editor/LyricsCommandBar";
+import {
+  LyricsCommandBar,
+  type LyricsCommandIntent
+} from "@/components/editor/LyricsCommandBar";
 import { LyricsReviewPanel } from "@/components/editor/LyricsReviewMenu";
-import { LyricsSidebar } from "@/components/editor/LyricsSidebar";
+import { AtomicLyricsTextarea } from "@/components/editor/AtomicLyricsTextarea";
 import { LyricsToolPalette } from "@/components/editor/LyricsToolPalette";
+import { getLyricsToolsCopy } from "@/lib/lyrics-tools-copy";
+import { LYRICS_TOOLS, type LyricsTool } from "@/lib/lyrics-tool-registry";
+import { LyricsSidebar } from "@/components/editor/LyricsSidebar";
+import {
+  LandscapeLineLimitAlert,
+  type LandscapeLineLimitNotice
+} from "@/components/editor/LandscapeLineLimitAlert";
+import { createPortal } from "react-dom";
+import { Combine, Scissors, TimerOff, Plus, X } from "lucide-react";
+import { formatLyricsWorkspaceCopy, getLyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
 import { useLyricsWorkspaceDocumentController } from "@/components/editor/hooks/useLyricsWorkspaceDocumentController";
 import { type LyricsEditorKey, useLyricsViewportSession } from "@/components/editor/hooks/useLyricsViewportSession";
 import { useLyricsWorkspaceSplit } from "@/components/editor/hooks/useResizableSplit";
-import { formatLyricsWorkspaceCopy, getLyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
+
 import { ActionButton, Section } from "@/components/ui/controls";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { createT } from "@/lib/i18n";
@@ -37,8 +47,8 @@ import {
   type LyricsSidebarTab,
   type LyricsWorkbenchEditor
 } from "@/lib/lyrics-document";
-import { LYRICS_TOOLS, type LyricsTool } from "@/lib/lyrics-tool-registry";
-import { getLyricsToolsCopy } from "@/lib/lyrics-tools-copy";
+
+
 import type { ContentMode, Locale } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +61,7 @@ type LyricsWorkspaceProps = {
   lineStatus: ExportLyricLineStatus;
   landscapeLineLimitNotice: LandscapeLineLimitNotice | null;
   onDismissLandscapeLineLimitNotice: () => void;
+  separatorRequested: React.RefObject<boolean>;
   sidebarTab: LyricsSidebarTab;
   onSidebarTabChange: (tab: LyricsSidebarTab) => void;
   onLyricsChange: (lyrics: string) => void;
@@ -81,6 +92,7 @@ export function LyricsWorkspace({
   landscapeLineLimitNotice,
   onDismissLandscapeLineLimitNotice,
   sidebarTab,
+  separatorRequested,
   onSidebarTabChange,
   translationEnabled,
   translationText,
@@ -129,18 +141,29 @@ export function LyricsWorkspace({
   const showTranslation = contentMode === "lyrics" && translationEnabled;
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [footer, setFooter] = useState<HTMLElement | null>(null);
+  const [keepPreview, setKeepPreview] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [toolRequest, setToolRequest] = useState<{ tool: LyricsTool; locateOnly?: boolean } | null>(null);
   const [translationHome, setTranslationHome] = useState(false);
   const [focusIntent, setFocusIntent] = useState<LyricsCommandIntent | null>(null);
 
   const getActiveEditorKey = useCallback(() => activeEditorRef.current, []);
-  const getEditor = useCallback(
-    (editor: LyricsEditorKey) => (editor === "translation" ? translationRef.current : lyricsRef.current),
-    []
-  );
-  const viewport = useLyricsViewportSession({ workspaceRef, scrollRef, getActiveEditorKey, getEditor });
-  const split = useLyricsWorkspaceSplit(!sidebarCollapsed);
+  const getEditor = useCallback((editor: LyricsEditorKey) => (
+    editor === "translation" ? translationRef.current : lyricsRef.current
+  ), []);
+  const viewport = useLyricsViewportSession({
+    workspaceRef,
+    scrollRef,
+    getActiveEditorKey,
+    getEditor
+  });
+  useLayoutEffect(() => {
+    const shell = workspaceRef.current?.closest(".lyrics-stepper-shell");
+    setFooter(shell?.querySelector<HTMLElement>(".lyrics-stepper-actions") ?? null);
+  }, [contentMode]);
+
+  const split = useLyricsWorkspaceSplit(showTranslation);
   const sideBySide = split.isDesktop;
   const analysis = useMemo(
     () => analyzeLyricsDocument({ lyrics, translationText, translationEnabled: showTranslation }),
@@ -162,7 +185,7 @@ export function LyricsWorkspace({
       Boolean(entry?.editor && entry.measure)
     ));
     if (entries.length === 0) return false;
-    const viewportFloor = Math.max(280, (scrollRef.current?.clientHeight ?? 0) - 24);
+    const viewportFloor = Math.max(280, (scrollRef.current?.clientHeight ?? 0) - 52);
     // Equal heights make both lyric columns share one scroll coordinate system.
     const nextHeight = `${Math.max(viewportFloor, ...entries.map(({ measure }) => measure.scrollHeight))}px`;
     let changed = false;
@@ -243,29 +266,9 @@ export function LyricsWorkspace({
     window.requestAnimationFrame(() => sidebarToggleRef.current?.focus({ preventScroll: true }));
   }
 
-  function activateTool(tool: LyricsTool, locateOnly = false) {
-    if (tool.id === "ai") {
-      openTab("translation", "ai");
-      return;
-    }
-    if (tool.id === "undo" || tool.id === "redo" || tool.id === "fetch") {
-      if (!sideBySide) setMobileSidebarOpen(false);
-      setToolRequest({ tool, locateOnly });
-      return;
-    }
-    openTab(tool.category);
-    if (tool.category === "translation") setTranslationHome(true);
-    setToolRequest({ tool, locateOnly });
-  }
-
   function activateToolById(id: string) {
     const tool = LYRICS_TOOLS.find((item) => item.id === id);
     if (tool) activateTool(tool);
-  }
-
-  function locateIssue(editor: LyricsWorkbenchEditor, line: number) {
-    if (!sideBySide) setMobileSidebarOpen(false);
-    requestAnimationFrame(() => documentController.locateIssue(editor, line));
   }
 
   useEffect(() => {
@@ -276,10 +279,12 @@ export function LyricsWorkspace({
         setPaletteOpen(false);
         return;
       }
-      if (!paletteOpen && workspaceRef.current?.closest("[data-app-commands=true]")) return;
+      if (event.defaultPrevented || event.repeat) return;
       if (event.isComposing || event.altKey || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
       if (!workspaceRef.current?.getClientRects().length || contentMode !== "lyrics") return;
       if (!paletteOpen && workspaceRef.current.closest("[inert], [hidden], [aria-hidden=true]")) return;
+      if (!paletteOpen && [...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')]
+        .some(dialog => !dialog.closest('[data-testid="lyrics-sidebar"]'))) return;
       event.preventDefault();
       if (!paletteOpen) viewport.captureAnchor();
       setPaletteOpen((value) => !value);
@@ -299,27 +304,51 @@ export function LyricsWorkspace({
           ? target.closest<HTMLElement>('[role="tabpanel"]') ?? getEditor(activeEditorRef.current)
           : target;
         focusTarget?.focus({ preventScroll: true });
-        if (toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) target.click();
+        if (toolRequest.tool.id !== "keep" && toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) target.click();
       }
       setToolRequest(null);
     });
     return () => cancelAnimationFrame(frame);
   }, [toolRequest, sidebarTab, sidebarCollapsed, mobileSidebarOpen, getEditor]);
 
+  // The typography shortcut only locates the insertion control, never edits the document.
   useEffect(() => {
-    const activate = (event: Event) => {
-      const detail = (event as CustomEvent<string | { toolId: string; locateOnly?: boolean }>).detail;
-      const toolId = typeof detail === "string" ? detail : detail?.toolId;
-      const locateOnly = typeof detail === "string" ? false : Boolean(detail?.locateOnly);
-      const tool = LYRICS_TOOLS.find((item) => item.id === toolId);
-      const root = workspaceRef.current;
-      if (tool && contentMode === "lyrics" && root?.getClientRects().length && !root.closest("[inert], [aria-hidden=true]")) {
-        activateTool(tool, locateOnly);
+    if (!separatorRequested.current || !split.geometry.viewportWidth) return;
+    separatorRequested.current = false;
+    if (!sideBySide) setMobileSidebarOpen(true);
+    setToolRequest({ tool: LYRICS_TOOLS.find(tool => tool.id === "separator")!, locateOnly: true });
+  }, [separatorRequested, sideBySide, split.geometry.viewportWidth]);
+
+  function activateTool(tool: LyricsTool) {
+    if (tool.id === "keep") {
+      if (!documentController.activeScope.hasSelection) {
+        getEditor(activeEditorRef.current)?.focus({ preventScroll: true });
+        return;
       }
-    };
-    window.addEventListener("lyrics-card:activate-tool", activate);
-    return () => window.removeEventListener("lyrics-card:activate-tool", activate);
-  });
+      setKeepPreview(true);
+    }
+    if (tool.id === "ai") { openTab("translation", "ai"); return; }
+    if (["undo", "redo", "fetch"].includes(tool.id)) {
+      if (!sideBySide) setMobileSidebarOpen(false);
+      setToolRequest({ tool });
+      return;
+    }
+    openTab(tool.category);
+    if (tool.category === "translation") setTranslationHome(true);
+    setToolRequest({ tool });
+  }
+
+  function locateIssue(editor: LyricsWorkbenchEditor, line: number) {
+    if (!sideBySide) setMobileSidebarOpen(false);
+    requestAnimationFrame(() => documentController.locateIssue(editor, line));
+  }
+
+  const { activeScope, feedback } = documentController;
+  useEffect(() => {
+    if (!activeScope.hasSelection) setKeepPreview(false);
+  }, [activeScope.hasSelection]);
+
+  const hasLrcInScope = /^\s*\[(?:\d{1,3}:\d{2}|(?:ar|ti|al|by|offset):)/imu.test(documentController.activeScope.text);
 
   if (contentMode !== "lyrics") {
     return (
@@ -337,19 +366,10 @@ export function LyricsWorkspace({
     );
   }
 
-  const hasLrcInScope = /^\s*\[(?:\d{1,3}:\d{2}|(?:ar|ti|al|by|offset):)/imu.test(documentController.activeScope.text);
-  const contextActions = [
-    documentController.activeScope.hasSelection && { label: copy.keepSelection, onClick: () => activateToolById("keep") },
-    documentController.activeScope.hasSelection && documentController.activeScope.endLine > documentController.activeScope.startLine && {
-      label: copy.mergeHeading,
-      onClick: documentController.mergeLines
-    },
-    hasLrcInScope && { label: copy.previewLrc, onClick: () => activateToolById("lrc") }
-  ].filter((item): item is { label: string; onClick: () => void } => Boolean(item));
-
-  const splitStyle = sideBySide && !sidebarCollapsed
-    ? { gridTemplateColumns: `${split.geometry.editorWidth}px ${split.geometry.toolsWidth}px`, columnGap: `${split.geometry.gap}px` }
-    : { gridTemplateColumns: "minmax(0, 1fr)", columnGap: "0px" };
+  const splitStyle = sideBySide ? {
+    "--tools-width": `${split.geometry.toolsWidth}px`,
+    "--tools-gap": `${split.geometry.gap}px`
+  } as React.CSSProperties : undefined;
 
   const columns: ManuscriptColumnConfig[] = [
     {
@@ -406,7 +426,7 @@ export function LyricsWorkspace({
     <div
       ref={workspaceRef}
       className="lyrics-workspace-surface relative flex min-h-0 flex-col overflow-hidden"
-      style={{ height: viewport.viewportHeight }}
+      style={{ height: viewport.viewportHeight, maxHeight: "100%" }}
       data-lyrics-viewport-mode="immersive"
       data-testid="lyrics-workspace"
     >
@@ -421,8 +441,38 @@ export function LyricsWorkspace({
         onSearch={() => { viewport.captureAnchor(); setPaletteOpen(true); }}
         searchLabel={nav.search}
         sidebarLabel={sideBySide ? (sidebarCollapsed ? nav.expand : nav.collapse) : (mobileSidebarOpen ? copy.closeDrawer : copy.openDrawer)}
-        currentPosition={documentController.currentPosition}
-        scopeLabel={documentController.scopeLabel}
+        currentPosition={documentController.activeText ? documentController.currentPosition : ""}
+        contextActions={activeScope.hasSelection || hasLrcInScope ? (
+          <div className="lyrics-context-actions" data-testid="lyrics-context-actions">
+            {activeScope.hasSelection ? (
+              <>
+                <span className="app-text-muted truncate" title={documentController.scopeLabel}>{documentController.scopeLabel}</span>
+                <button type="button" data-testid="lyrics-command-keep-selection" title={copy.keepSelection}
+                  aria-label={copy.keepSelection} aria-expanded={keepPreview}
+                  onClick={() => {
+                    if (keepPreview && sidebarTab === "cleanup" && (sideBySide ? !sidebarCollapsed : mobileSidebarOpen)) {
+                      setKeepPreview(false);
+                    } else {
+                      activateTool(LYRICS_TOOLS.find(tool => tool.id === "keep")!);
+                    }
+                  }}>
+                  <Scissors aria-hidden="true" /><span>{copy.keepSelection}</span>
+                </button>
+              </>
+            ) : null}
+            {activeScope.hasSelection && activeScope.endLine > activeScope.startLine ? (
+              <button type="button" title={copy.mergeHeading} aria-label={copy.mergeHeading} onClick={documentController.mergeLines}>
+                <Combine aria-hidden="true" /><span>{copy.mergeHeading}</span>
+              </button>
+            ) : null}
+            {hasLrcInScope ? (
+              <button type="button" title={copy.previewLrc} aria-label={copy.previewLrc}
+                onClick={() => activateTool(LYRICS_TOOLS.find(tool => tool.id === "lrc")!)}>
+                <TimerOff aria-hidden="true" /><span>{copy.previewLrc}</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         lineStatus={lineStatus}
         onOpenLineBudget={() => activateToolById("budget")}
         sidebarExpanded={sideBySide ? !sidebarCollapsed : mobileSidebarOpen}
@@ -434,27 +484,23 @@ export function LyricsWorkspace({
         onToggleSidebar={toggleSidebar}
       />
 
-      <LyricsToolPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onActivate={activateTool}
-        copy={copy}
-        locale={locale}
-        showAiTranslate={showAiTranslate}
-        hasFetch={Boolean(lyricsFetchPanel)}
-        fetchDisabledReason={!canFetchLyrics ? productivityCopy[locale].fetchRequiresSongLink : undefined}
-      />
-
-      {documentController.feedback ? (
+      <LyricsToolPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onActivate={activateTool}
+        copy={copy} locale={locale} showAiTranslate={showAiTranslate} hasFetch={Boolean(lyricsFetchPanel)}
+        fetchDisabledReason={!canFetchLyrics ? productivityCopy[locale].fetchRequiresSongLink : undefined} />
+      {feedback && footer ? createPortal(
         <div
-          className="status-info mb-2 flex shrink-0 items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs leading-relaxed"
+          className="lyrics-feedback status-info flex min-w-0 items-center gap-2 rounded-md border px-2 py-1 text-xs"
           role="status"
           aria-live="polite"
           data-testid="lyrics-operation-feedback"
         >
-          <span className="min-w-0 flex-1">{documentController.feedback.message}</span>
-          {documentController.feedback.canUndo ? (
-            <button type="button" className="control-focus shrink-0 rounded px-1 font-semibold underline underline-offset-2" onClick={documentController.undoOperation}>
+          <span className="truncate" title={feedback.message}>{feedback.message}</span>
+          {feedback.canUndo ? (
+            <button
+              type="button"
+              className="control-focus shrink-0 rounded px-1 font-semibold underline underline-offset-2"
+              onClick={documentController.undoOperation}
+            >
               {copy.undoNow}
             </button>
           ) : null}
@@ -468,18 +514,7 @@ export function LyricsWorkspace({
           >
             <X className="size-3.5" aria-hidden="true" />
           </button>
-        </div>
-      ) : null}
-
-      {contextActions.length > 0 ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 pb-2 text-xs" data-testid="lyrics-context-actions">
-          <span className="app-text-subtle">{documentController.scopeLabel}</span>
-          {contextActions.map((action) => (
-            <button key={action.label} type="button" className="app-button control-focus rounded-md px-2 py-1" onClick={action.onClick}>
-              {action.label}
-            </button>
-          ))}
-        </div>
+        </div>, footer
       ) : null}
 
       <LandscapeLineLimitAlert notice={landscapeLineLimitNotice} onDismiss={onDismissLandscapeLineLimitNotice} t={t} />
@@ -509,7 +544,7 @@ export function LyricsWorkspace({
           >
             <div
               className={cn(
-                "lyrics-editor-grid grid min-h-full min-w-0 items-start gap-3 p-3",
+                "lyrics-editor-grid grid min-h-full min-w-0 items-start gap-3 px-1 pb-1 pt-0.5",
                 showTranslation
                   ? "mx-auto w-full max-w-[88rem] grid-cols-2 max-[620px]:grid-cols-1"
                   : "mx-auto w-full max-w-[52rem] grid-cols-1"
@@ -552,7 +587,11 @@ export function LyricsWorkspace({
             className="preview-workbench-resizer"
             data-testid="lyrics-workspace-resizer"
             data-dragging={split.isDragging ? "true" : "false"}
-            style={{ left: split.geometry.editorWidth, width: split.geometry.gap }}
+            style={{
+              gridColumn: 2,
+              right: "100%",
+              width: split.geometry.gap
+            }}
           />
         ) : null}
 
@@ -594,7 +633,8 @@ export function LyricsWorkspace({
           onCloseDrawer={closeMobileSidebar}
           onIntentHandled={() => setFocusIntent(null)}
           onBlankCleanup={documentController.blankCleanup}
-          onKeepSelection={documentController.keepSelection}
+          showKeepPreview={keepPreview}
+          onKeepSelection={() => { setKeepPreview(false); documentController.keepSelection(); }}
           onInsertSeparator={documentController.insertSeparatorAtCursor}
           onCleanPaste={documentController.cleanPaste}
           onStripLrc={documentController.cleanLrc}
@@ -652,11 +692,11 @@ function ManuscriptColumn({
 }) {
   return (
     <div className="lyrics-editor-column min-w-0 rounded-lg border" data-editor-column-active={active ? "true" : "false"}>
-      <div className="lyrics-editor-column-heading sticky top-0 z-10 flex min-h-10 items-center justify-between gap-2 rounded-t-lg border-b px-3 py-2 text-sm font-semibold">
+      <div className="lyrics-editor-column-heading sticky top-0 z-10 flex h-11 items-center justify-between gap-2 rounded-t-lg border-b px-3 py-2 text-sm font-semibold">
         <label htmlFor={column.id} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
-          <span className="truncate">{column.label}</span>
-          <span aria-hidden="true" className="app-text-subtle shrink-0 text-xs font-normal">{column.meta}</span>
-          {active ? <span aria-hidden="true" className="lyrics-editor-column-status shrink-0 text-xs font-medium">{activeLabel}</span> : null}
+          <span className="shrink-0">{column.label}</span>
+          {column.meta ? <span aria-hidden="true" className="app-text-subtle truncate text-xs font-normal">{column.meta}</span> : null}
+          {active ? <span aria-hidden="true" className="sr-only">{activeLabel}</span> : null}
         </label>
         {column.action ? <div className="shrink-0">{column.action}</div> : null}
       </div>

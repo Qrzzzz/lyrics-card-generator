@@ -113,8 +113,8 @@ export const opacityTransition: Transition = {
 };
 
 export const sidebarPageTransition: Transition = {
-  duration: motionDurations.normal,
-  ease: motionEasings.emphasized
+  duration: 0.26,
+  ease: motionEasings.standard
 };
 
 export const panelTransition: Transition = {

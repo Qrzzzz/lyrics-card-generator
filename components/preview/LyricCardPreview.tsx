@@ -59,6 +59,7 @@ export function LyricCardPreview({
     const shell = shellRef.current;
     if (!shell) return;
 
+    const viewport = shell.closest('[data-testid="editor-surface"]');
     let frame = 0;
     const measure = () => {
       window.cancelAnimationFrame(frame);
@@ -72,11 +73,15 @@ export function LyricCardPreview({
         const horizontalPadding = Number.parseFloat(styles.paddingLeft) + Number.parseFloat(styles.paddingRight);
         const verticalPadding = Number.parseFloat(styles.paddingTop) + Number.parseFloat(styles.paddingBottom);
         setWidth(Math.max(0, shell.clientWidth - horizontalPadding));
-        setAvailableHeight(Math.max(0, window.innerHeight - rect.top - verticalPadding - 16));
+        // The editor scrolls inside the window. Leave room for the panel's padding and border.
+        const bottom = Math.min(window.innerHeight, viewport?.getBoundingClientRect().bottom ?? window.innerHeight);
+        const panelInset = (shell.parentElement?.getBoundingClientRect().bottom ?? rect.bottom) - rect.bottom;
+        setAvailableHeight(Math.max(0, Math.floor(bottom - rect.top - verticalPadding - panelInset)));
       });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(shell);
+    if (viewport) observer.observe(viewport);
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
     measure();

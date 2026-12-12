@@ -3,9 +3,7 @@
 import { motion, useReducedMotion, type Transition } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { createEditorStore, EditorStoreContext, useEditorSelector, type DeferredSurface } from "@/components/editor/editor-store";
-import { AppCommands, focusCommandDestination, shouldLocateLyricsToolOnly, type CommandDestination } from "@/components/editor/AppCommands";
 import { useInterfaceTextSize } from "@/components/settings/useInterfaceTextSize";
-import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { EditorHeaderActions } from "@/components/editor/EditorHeader";
 import {
   DeferredExamplesSurface,
@@ -35,7 +33,7 @@ import { useEditorPreferences } from "@/components/editor/hooks/useEditorPrefere
 import { useEditorAutosave } from "@/components/editor/hooks/useEditorAutosave";
 import { AppMotionProvider } from "@/components/motion/AppMotionProvider";
 import { MotionPanel } from "@/components/motion/AppMotionProvider";
-import { PreviewPane, useDesktopPreviewViewport } from "@/components/editor/PreviewPane";
+import { PreviewPane } from "@/components/editor/PreviewPane";
 import {
   AutoWidthMeasurementHost,
   ExportCardHost,
@@ -554,6 +552,7 @@ export function LyricEditor() {
       onCloseAiTranslate: closeAITranslate,
       onCancelAiTranslate: cancelAITranslation,
       onConfirmAiTranslate: translateWithAI,
+      onGoToLyrics: () => changeEditorStep(1),
       onStyleChange: handleStyleChange,
       onFontSchemePreviewChange: (preview) => store.dispatch({ type: "SET_FONT_SCHEME_PREVIEW", preview }),
       onExportFormatChange: (format) => store.dispatch({ type: "SET_EXPORT_FORMAT", format }),
@@ -579,34 +578,12 @@ export function LyricEditor() {
   const activePresentation = activeSettingsStep?.presentation ?? "preview-workbench";
   const isLyricsWorkspace = activePresentation === "lyrics-workspace";
   const showVisiblePreview = activePresentation === "preview-workbench";
-  const isDesktopPreview = useDesktopPreviewViewport();
-  const isPreviewCommandAvailable = showVisiblePreview && isEditorSurfaceActive;
 
   const { resolvedThemeTokens, customThemeTokens } = resolveEditorThemeTokens({
     userSettings,
     systemDark,
     palette: state.palette
   });
-
-  function prepareAppCommand() {
-    const guard = activeSettingsStep?.navigationGuard;
-    if (guard?.active) { showToast(guard.message, "warning"); return false; }
-    if (isSettingsSurfaceOpen) {
-      const close = document.querySelector<HTMLButtonElement>('[data-testid="settings-close-button"]');
-      if (!close || close.disabled) return false;
-      close.click();
-    }
-    return true;
-  }
-  function navigateCommand(destination: CommandDestination) {
-    if (!Number.isInteger(destination.step) || destination.step < 0 || destination.step >= settingsSteps.length || !prepareAppCommand()) return false;
-    const locateOnly = shouldLocateLyricsToolOnly(destination, currentStep, isEditorSurfaceActive);
-    surfaceReturnFocusRef.current = null;
-    store.dispatch({ type: "CLOSE_SURFACE" });
-    changeEditorStep(destination.step);
-    focusCommandDestination(locateOnly ? { ...destination, locateOnly: true } : destination);
-    return true;
-  }
 
   return (
     <EditorStoreContext.Provider value={store}>
@@ -617,7 +594,6 @@ export function LyricEditor() {
         data-preferences-loaded={preferencesLoaded ? "true" : "false"}
         data-ui-theme={effectiveUiThemeId}
         data-ui-text-size={userSettings.uiTextSize}
-        data-app-commands="true"
         data-desktop-shell={isDesktopShell ? "true" : "false"}
         data-reduce-motion={!preferencesLoaded || shouldReduceMotion ? "true" : "false"}
         style={{
@@ -628,15 +604,6 @@ export function LyricEditor() {
           ...customThemeTokens
         } as unknown as React.CSSProperties}
       >
-      <AppCommands locale={state.locale} titles={settingsSteps.map(step => step.title)} onNavigate={navigateCommand}
-        onSettings={() => { if (prepareAppCommand()) openSettings(); }}
-        onHistory={isDesktopShell ? () => { if (prepareAppCommand()) openHistory(); } : undefined}
-        onExport={() => { if (prepareAppCommand()) { store.dispatch({ type: "CLOSE_SURFACE" }); store.dispatch({ type: "CHANGE_STEP", step: 5 }); void completeAndExport(); } }}
-        onCopy={() => { if (prepareAppCommand()) { store.dispatch({ type: "CLOSE_SURFACE" }); store.dispatch({ type: "CHANGE_STEP", step: 5 }); void copyImageToClipboard(); } }}
-        onTogglePreview={() => { if (isPreviewCommandAvailable && !isDesktopPreview && prepareAppCommand()) store.dispatch({ type: "SET_PREVIEW_VISIBLE", updater: (value) => !value }); }}
-        guarded={activeSettingsStep?.navigationGuard?.active ? productivityCopy[state.locale].guarded : undefined}
-        busy={isCompleteExporting} readinessStore={exportReadinessStore} lyricsAvailable={state.style.contentMode === "lyrics"} translationEnabled={state.style.translationEnabled} canFetchLyrics={canFetchLyrics}
-        previewAvailable={isPreviewCommandAvailable} previewAlwaysVisible={isDesktopPreview} previewVisible={isPreviewVisible} />
       <DesktopTitleBar locale={state.locale} titlebarStyle={userSettings.uiTitlebarStyle} autosaveStatus={autosave.status}
         onRetryAutosave={() => void autosave.retry().catch(() => undefined)} />
       <DynamicAppBackground palette={state.palette} settings={userSettings} systemDark={systemDark} />

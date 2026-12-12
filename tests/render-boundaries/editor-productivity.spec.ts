@@ -2,12 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { installDesktopFixture } from "../helpers/desktop-render-fixture";
 
 async function open(page: Page) { await installDesktopFixture(page); await page.goto("/"); await expect(page.locator('.app-shell')).toHaveAttribute("data-preferences-loaded", "true"); }
-async function command(page: Page, query: string, id: string) {
-  await page.keyboard.press("Control+k");
-  await page.getByTestId("lyrics-tool-query").fill(query);
-  await page.getByTestId("app-command-result-" + id).click();
-  await expect(page.getByTestId("lyrics-tool-palette")).toHaveCount(0);
-}
 test("precision drafts validate before commit, accept locale decimals and preserve spacing rules", async ({ page }) => {
   await open(page);
   await page.locator('[data-step-id="font"]').click();
@@ -43,54 +37,19 @@ test("settings have a single owner and exact canvas dimensions agree with the sl
   await page.locator('[data-step-id="visual"]').click();
   await expect(page.getByTestId("separator-style-settings")).toHaveCount(0);
 });
-test("global commands route across steps and settings, and cancellation restores editing focus", async ({ page }) => {
+test("only the lyrics workspace captures tool search and the separator shortcut never changes text", async ({ page }) => {
   await open(page);
-  const globalSearch = page.getByTestId("app-command-button");
-  const query = page.getByTestId("lyrics-tool-query");
-  await expect(globalSearch).toHaveText("Commands");
-  await globalSearch.click();
-  await expect(query).toBeFocused();
-  await query.fill("scale translation");
-  await expect(page.getByTestId("app-command-result-field-translationScale")).toHaveAttribute("aria-disabled", "true");
-  await expect(page.getByTestId("app-command-result-field-translationScale")).toContainText("Enable translation");
-  await expect(query).not.toHaveAttribute("aria-activedescendant");
-  await page.keyboard.press("Escape");
-  await expect(page.getByTestId("lyrics-tool-palette")).toHaveCount(0);
-  await expect(globalSearch).toBeFocused();
-  await command(page, "search songs", "step-0");
-  await expect(page.getByTestId("song-search-primary").getByRole("combobox")).toBeFocused();
-  await command(page, "spacing   line", "field-lineHeight");
-  await expect(page.getByRole("spinbutton", { name: "Line Height · Exact value" })).toBeFocused();
-  await command(page, "reglages", "settings");
-  await expect(page.getByTestId("settings-surface")).toHaveAttribute("data-surface-state", "open");
-  await command(page, "字号", "field-fontSize");
-  await expect(page.getByRole("spinbutton", { name: "Font Size · Exact value" })).toBeFocused();
-  await page.locator('[data-step-id="lyrics"]').click();
-  const original = page.getByTestId("lyrics-editor-original");
-  await original.fill("First line\nSecond line");
-  // Match the workbench fixture: finish input restoration before establishing
-  // the selection whose preservation this command-palette case exercises.
-  await original.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))));
-  await original.focus();
-  await original.evaluate(node => {
-    (node as HTMLTextAreaElement).setSelectionRange(2, 8);
-    node.dispatchEvent(new Event("select", { bubbles: true }));
-  });
-  const selection = () => original.evaluate(node => [(node as HTMLTextAreaElement).selectionStart, (node as HTMLTextAreaElement).selectionEnd]);
-  await expect.poll(selection).toEqual([2, 8]);
   await page.keyboard.press("Control+k");
-  await page.getByTestId("lyrics-tool-query").fill("空行");
-  await expect(page.getByTestId("lyrics-tool-result-trim")).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(page.getByTestId("lyrics-tool-palette")).toHaveCount(0);
-  await expect(original).toBeFocused();
-  await expect.poll(selection).toEqual([2, 8]);
-  await expect(original).toHaveValue("First line\nSecond line");
-  await page.getByTestId("lyrics-command-search").click();
-  await query.fill("line");
-  await expect(page.getByTestId("lyrics-tool-result-trim")).toBeVisible();
-  await expect(page.getByTestId("app-command-result-field-lineHeight")).toHaveCount(0);
+  await page.locator('[data-step-id="lyrics"]').click();
+  const editor = page.getByTestId("lyrics-editor-original");
+  await editor.fill("First line\nSecond line");
+  await page.locator('[data-step-id="font"]').click();
+  await page.getByRole("button", { name: "Insert a separator in Lyrics" }).click();
+  await expect(page.getByTestId("lyrics-tool-insert-separator")).toBeFocused();
+  await expect(editor).toHaveValue("First line\nSecond line");
 });
+
 test("interface text size persists and leaves the export card geometry and type unchanged", async ({ page }) => {
   await open(page);
   await page.locator('[data-step-id="export"]').click();
@@ -111,23 +70,4 @@ test("interface text size persists and leaves the export card geometry and type 
   await expect(page.getByTestId("complete-export-button")).toBeInViewport();
   await expect(page.getByTestId("copy-image-button")).toBeInViewport();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("lyric-card-generator-app-preferences-v2")!).userSettings.uiTextSize)).toBe("extra-large");
-});
-
-test("commands respect an unfinished font draft and keep its focus and query", async ({ page }) => {
-  await open(page);
-  await page.locator('[data-step-id="font"]').click();
-  await page.getByTestId("edit-custom-font-scheme").click();
-  const query = page.getByTestId("font-picker-search");
-  await query.fill("Arial");
-  await page.keyboard.press("Control+k");
-  await page.getByTestId("lyrics-tool-query").fill("export");
-  await expect(page.getByTestId("app-command-result-export")).toHaveAttribute("aria-disabled", "true");
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("lyrics-tool-palette")).toBeVisible();
-  await page.getByTestId("lyrics-tool-query").fill("remove blank lines");
-  await expect(page.getByTestId("lyrics-tool-result-remove-blank")).toHaveAttribute("aria-disabled", "true");
-  await page.keyboard.press("Escape");
-  await expect(query).toBeFocused();
-  await expect(query).toHaveValue("Arial");
-  await expect(page.getByTestId("cancel-custom-font-scheme")).toBeVisible();
 });

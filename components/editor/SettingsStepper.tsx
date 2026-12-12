@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Transition } from "framer-motion";
+import { motion } from "framer-motion";
 import { Download } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { useRef } from "react";
@@ -10,7 +10,6 @@ import {
   type ExportCardReadinessStore
 } from "@/components/editor/hooks/useExportCardReadiness";
 import {
-  resolvePreviewWorkbenchTrack,
   usePreviewWorkbenchSplit
 } from "@/components/editor/hooks/useResizableSplit";
 import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
@@ -173,17 +172,12 @@ function StepActions({
   );
 }
 
-function getStepperMotion(reduceMotion: boolean, isWorkbenchPanelTransition: boolean) {
-  const workbenchTransition: Transition = reduceMotion
-    ? reducedMotionTransition
-    : { type: "spring", stiffness: 190, damping: 30, mass: 1.02 };
+function getStepperMotion(reduceMotion: boolean) {
   return {
     variants: stepPanelVariants(reduceMotion),
     workbenchStepVariants: workbenchStepPanelVariants(reduceMotion),
     transition: reduceMotion ? reducedMotionTransition : { duration: motionDurations.normal, ease: motionEasings.standard },
     workbenchStepTransition: reduceMotion ? reducedMotionTransition : { duration: motionDurations.slow, ease: motionEasings.emphasized },
-    workbenchTransition,
-    workbenchLayoutTransition: reduceMotion ? reducedMotionTransition : isWorkbenchPanelTransition ? workbenchTransition : { duration: 0 }
   };
 }
 
@@ -219,11 +213,7 @@ export function SettingsStepper({
   const workbenchSplit = usePreviewWorkbenchSplit(isPreviewWorkbench);
   const exportStep = steps[steps.length - 1] ?? activeStep;
   const isExportWorkbench = isPreviewWorkbench && currentStep === steps.length - 1;
-  const wasExportWorkbench = isPreviewWorkbench && previousStep === steps.length - 1;
-  const isWorkbenchPanelTransition = previousStep !== currentStep && (isExportWorkbench || wasExportWorkbench);
-  const workbenchTrack = resolvePreviewWorkbenchTrack(workbenchSplit.geometry, isExportWorkbench);
-
-  // Retain the last preview settings panel while the export panel slides into its track position.
+  // Keep the last settings panel mounted so export does not reset its local state.
   const lastPreviewSettingsStepRef = useRef<SettingsStep | null>(null);
   if (isPreviewWorkbench && !isExportWorkbench) {
     lastPreviewSettingsStepRef.current = activeStep;
@@ -231,8 +221,7 @@ export function SettingsStepper({
   const workbenchSettingsStep = lastPreviewSettingsStepRef.current ?? steps[Math.max(0, steps.length - 2)] ?? activeStep;
   const workbenchSettingsStepIndex = Math.max(0, steps.indexOf(workbenchSettingsStep));
   const markerForegroundColor = getReadableForegroundColor(themeColor);
-  const motionSpec = getStepperMotion(reduceMotion, isWorkbenchPanelTransition);
-
+  const motionSpec = getStepperMotion(reduceMotion);
   const stepLayout = useBalancedStepperLayout({
     containerRef: stepsGridRef,
     measureRef: stepsMeasureRef,
@@ -289,47 +278,24 @@ export function SettingsStepper({
     >
       <div
         className={cn(
-          "glass-panel lyrics-stepper-rail flex flex-col rounded-lg",
-          compactChrome ? "p-3" : "p-4",
+          "glass-panel lyrics-stepper-rail flex min-w-0 items-center rounded-lg",
           hasCompanionAside && isFocus && "min-[960px]:col-span-2"
         )}
       >
         <div
-          data-stepper-heading-row="true"
-          className={cn("flex items-start justify-between gap-4", compactChrome ? "mb-3" : "mb-4")}
-        >
-          <MotionPresence custom={stepDirection} mode="popLayout">
-            <motion.div
-              key={activeStep.id}
-              custom={stepDirection}
-              variants={motionSpec.variants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={motionSpec.transition}
-              className="min-w-0"
-            >
-              <p className={cn("app-text-subtle uppercase tracking-[0.16em]", compactChrome ? "text-[10px]" : "text-[11px]")}>
-                {currentStep + 1} / {steps.length}
-              </p>
-              <h2 className={cn("app-text-primary mt-1 font-black", compactChrome ? "text-base" : "text-lg")}>
-                {activeStep.title}
-              </h2>
-            </motion.div>
-          </MotionPresence>
-          {headerActions ? (
-            <div className="min-w-0 shrink-0 self-center" data-stepper-header-actions="true">
-              {headerActions}
-            </div>
-          ) : null}
-        </div>
-
-        <div
           ref={stepsGridRef}
-          className="grid gap-2"
+          className="stepper-grid relative grid min-w-0 flex-1 gap-2"
           data-compact={stepLayout.compact ? "true" : "false"}
           style={{ gridTemplateColumns: `repeat(${stepLayout.columns}, minmax(0, 1fr))` }}
         >
+          <span
+            aria-hidden="true"
+            className="stepper-indicator"
+            style={{
+              transform: `translate3d(calc(${currentStep % stepLayout.columns} * (100% + 0.5rem)), calc(${Math.floor(currentStep / stepLayout.columns)} * (100% + 0.5rem)), 0)`,
+              transition: reduceMotion ? "none" : undefined
+            }}
+          />
           {steps.map((step, index) => {
             const isActive = index === currentStep;
             const isVisited = visitedStepsRef.current.has(index);
@@ -346,13 +312,13 @@ export function SettingsStepper({
                 data-ready={step.isComplete === true ? "true" : "false"}
                 data-step-state={stepState}
                 className={cn(
-                  "group flex min-h-10 min-w-0 items-center gap-2 rounded-lg border text-left transition",
-                  compactChrome ? "px-2 py-1.5" : stepLayout.compact ? "px-2 py-2" : "px-2.5 py-2",
-                  isActive
-                    ? "border-[rgb(var(--panel-border))] bg-[rgb(var(--button-bg-hover))] app-text-primary shadow-[0_16px_42px_rgba(0,0,0,0.22)]"
-                    : isVisited
-                      ? "border-[var(--control-selected-border)] bg-[rgb(var(--button-bg))] app-text-primary hover:bg-[rgb(var(--button-bg-hover))]"
-                      : "border-[rgb(var(--panel-border))] bg-[rgb(var(--button-bg))] app-text-muted hover:bg-[rgb(var(--button-bg-hover))] hover:text-[rgb(var(--app-fg))]"
+                  "stepper-item relative flex min-h-10 min-w-0 items-center justify-start gap-2 rounded-lg border border-transparent text-left",
+                  compactChrome
+                    ? "px-2 py-1.5"
+                    : stepLayout.compact
+                      ? "px-2 py-2"
+                      : "px-2.5 py-2",
+                  isActive || isVisited ? "app-text-primary" : "app-text-muted"
                 )}
               >
                 <span
@@ -371,6 +337,16 @@ export function SettingsStepper({
               </button>
             );
           })}
+        </div>
+
+        <div data-stepper-heading-row="true" className="flex shrink-0 items-center justify-between gap-2">
+          <h2 className="stepper-title text-sm font-semibold">
+            <span className="app-text-subtle mr-2">{currentStep + 1} / {steps.length}</span>
+            {activeStep.title}
+          </h2>
+          {headerActions ? (
+            <div className="shrink-0" data-stepper-header-actions="true">{headerActions}</div>
+          ) : null}
         </div>
 
         {/* This invisible rail measures natural labels without inheriting the active grid's truncation. */}
@@ -406,24 +382,15 @@ export function SettingsStepper({
           data-export-active={isExportWorkbench ? "true" : "false"}
           data-settings-ratio={workbenchSplit.geometry.ratio.toFixed(4)}
         >
-          <motion.div
+          <div
             className="preview-workbench-track grid min-w-0 items-stretch"
             data-testid="preview-workbench-track"
             data-export-active={isExportWorkbench ? "true" : "false"}
-            initial={false}
-            animate={{
-              x: isExportWorkbench
-                ? workbenchSplit.geometry.viewportWidth > 0
-                  ? workbenchTrack.offset
-                  : "calc(-50% - 0.625rem)"
-                : 0,
-              ...(workbenchSplit.isDesktop && workbenchSplit.geometry.viewportWidth > 0
-                ? { gridTemplateColumns: `${workbenchTrack.editorWidth}px ${workbenchTrack.previewWidth}px ${workbenchTrack.exportWidth}px` }
-                : {})
-            }}
-            transition={{ x: motionSpec.workbenchTransition, gridTemplateColumns: motionSpec.workbenchLayoutTransition }}
+            style={workbenchSplit.isDesktop && workbenchSplit.geometry.viewportWidth > 0 ? {
+              gridTemplateColumns: `${workbenchSplit.geometry.settingsWidth}px minmax(0, 1fr)`
+            } : undefined}
           >
-            {/* Offscreen track panels stay mounted for motion continuity but must remain inert. */}
+            {/* Keep the preview in the same column across the last four steps. */}
             <div
               id="preview-workbench-settings-panel"
               className="preview-workbench-panel preview-workbench-editor flex min-w-0 flex-col gap-4"
@@ -472,9 +439,9 @@ export function SettingsStepper({
               <div className="relative min-w-0">{exportStep.content}</div>
               <StepActions {...sharedActionsProps} step={exportStep} stepIndex={steps.length - 1} />
             </div>
-          </motion.div>
+          </div>
           {workbenchSplit.isDesktop && !isExportWorkbench && workbenchSplit.geometry.viewportWidth > 0 ? (
-            <motion.div
+            <div
               {...workbenchSplit.separatorProps}
               role="separator"
               aria-label={workbenchResizeLabel}
@@ -489,10 +456,10 @@ export function SettingsStepper({
               className="preview-workbench-resizer"
               data-testid="preview-workbench-resizer"
               data-dragging={workbenchSplit.isDragging ? "true" : "false"}
-              initial={wasExportWorkbench ? { left: workbenchSplit.geometry.usableWidth / 2 } : false}
-              animate={{ left: workbenchSplit.geometry.settingsWidth }}
-              transition={motionSpec.workbenchLayoutTransition}
-              style={{ width: workbenchSplit.geometry.gap }}
+              style={{
+                left: workbenchSplit.geometry.settingsWidth,
+                width: workbenchSplit.geometry.gap
+              }}
             />
           ) : null}
         </div>
@@ -506,7 +473,7 @@ export function SettingsStepper({
               hasCompanionAside && isFocus && "max-[959px]:order-2 min-[960px]:col-start-1 min-[960px]:row-start-2"
             )}
           >
-            <MotionPresence custom={stepDirection}>
+            <MotionPresence custom={stepDirection} mode="popLayout">
               {activeStep ? (
                 <motion.div
                   key={activeStep.id}

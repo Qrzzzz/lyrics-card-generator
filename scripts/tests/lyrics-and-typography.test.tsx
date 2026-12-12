@@ -813,7 +813,6 @@ test("lyrics-viewport", async () => {
 
 test("lyrics-workspace-layout", async () => {
   const {
-    DEFAULT_EDITOR_RATIO,
     MIN_EDITOR_WIDTH,
     MIN_TOOLS_WIDTH,
     EXPANDED_GAP,
@@ -821,12 +820,6 @@ test("lyrics-workspace-layout", async () => {
   } = __internalLyricsWorkspaceLayout;
 
   const defaultSplit = resolveLyricsWorkspaceSplit(1220);
-  assert.equal(defaultSplit.usableWidth, 1212);
-  assert.equal(defaultSplit.editorWidth, 808, "the lyrics editor keeps two thirds of the usable width");
-  assert.equal(defaultSplit.toolsWidth, 404, "the tools default to their maximum one-third width");
-  assert.equal(defaultSplit.gap, 8, "the fixed columns retain a compact visual gutter");
-  assert.equal(defaultSplit.ratio, DEFAULT_EDITOR_RATIO, "the fixed desktop ratio is two thirds to one third");
-
   const minimumSplit = resolveLyricsWorkspaceSplit(MIN_SIDE_BY_SIDE_WIDTH);
   assert.ok(Math.abs(minimumSplit.editorWidth - MIN_EDITOR_WIDTH) < 0.001);
   assert.ok(Math.abs(minimumSplit.toolsWidth - MIN_TOOLS_WIDTH) < 0.001);

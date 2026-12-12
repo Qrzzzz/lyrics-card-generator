@@ -443,7 +443,7 @@ export function SongSearchParser({
         aria-live="polite"
         aria-atomic="true"
         className={cn(
-          showResults ? "sr-only" : "rounded-lg border px-3 py-2 text-sm",
+          showResults || status === "idle" ? "sr-only" : "rounded-lg border px-3 py-2 text-sm",
           status === "success" && "status-success",
           status === "partial" && "status-warning",
           status === "error" && "status-danger",

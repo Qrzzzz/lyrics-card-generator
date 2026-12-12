@@ -19,7 +19,7 @@
 <p>
   <strong>导航</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下载最新版</a> ·
-  <a href="./docs/releases/v6.10.11.zh-CN.md">发布说明</a> ·
+  <a href="./docs/releases/v6.10.12.zh-CN.md">发布说明</a> ·
   <a href="./docs/desktop.md">桌面维护文档</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="./docs/development.zh-CN.md">本地开发</a> ·
@@ -73,19 +73,19 @@
 
 
 
-* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.11.exe`
+* Windows x64 安装版：`Lyrics.Card.Generator.Setup.6.10.12.exe`
 
 从 v6.2.2 起只提供 Windows x64 Setup 安装包。
 
 > 当前版本未进行代码签名。Windows 可能显示 SmartScreen 提示，这是未签名个人应用常见现象。
 
-### v6.10.11 · 发布说明
+### v6.10.12 · 发布说明
 
-**2026-12-08**
+**2026-12-12**
 
-完成架构与代码库全链路瘦身重构（Phases 1–8，净减 3,608 行）：将 Electron 主进程与 `shared/` 契约全量迁移为单一源码 TypeScript + esbuild 构建与 Zod 声明式校验（移除手写 `.d.ts` 双契约与代码生成），收拢编辑器核心状态、歌词文档与桌面 IPC 模块，统一用户配置规范化与测试基础设施，完整保留全部功能、UI/UX、安全边界与性能/分发预算。
+第二步为原文和译文留出更多空间。选中歌词时，常用操作显示在工具栏里，撤销提示移到底部，编辑区不再上下跳动。顶部步骤文字改为左对齐，切换步骤和收放侧栏更平滑。第三步到导出时，预览在宽屏上保持原位。已移除顶部全局搜索，首页歌曲搜索保留，Ctrl+K 仅在第二步打开歌词工具搜索。
 
-[简体中文](./docs/releases/v6.10.11.zh-CN.md) · [繁體中文](./docs/releases/v6.10.11.zh-TW.md) · [English](./docs/releases/v6.10.11.en.md) · [Français](./docs/releases/v6.10.11.fr.md) · [日本語](./docs/releases/v6.10.11.ja.md) · [Español](./docs/releases/v6.10.11.es.md)
+[简体中文](./docs/releases/v6.10.12.zh-CN.md) · [繁體中文](./docs/releases/v6.10.12.zh-TW.md) · [English](./docs/releases/v6.10.12.en.md) · [Français](./docs/releases/v6.10.12.fr.md) · [日本語](./docs/releases/v6.10.12.ja.md) · [Español](./docs/releases/v6.10.12.es.md)
 
 <a id="主要功能"></a>
 

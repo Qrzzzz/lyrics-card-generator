@@ -192,18 +192,19 @@ export function useResizableSplit({
 
 const LYRICS_WORKSPACE_DESKTOP_QUERY = "(min-width: 900px)";
 
-export function useLyricsWorkspaceSplit(enabled = true) {
+export function useLyricsWorkspaceSplit(bilingual = false) {
+  const minEditor = bilingual ? __internalLyricsWorkspaceLayout.MIN_BILINGUAL_WIDTH : __internalLyricsWorkspaceLayout.MIN_EDITOR_WIDTH;
   const [requestedRatio, setRequestedRatio] = useState(
     __internalLyricsWorkspaceLayout.DEFAULT_EDITOR_RATIO
   );
   const split = useResizableSplit({
-    enabled,
+    enabled: true,
     requestedRatio,
     onRequestedRatioChange: setRequestedRatio,
     defaultRatio: __internalLyricsWorkspaceLayout.DEFAULT_EDITOR_RATIO,
     minRatio: __internalLyricsWorkspaceLayout.MIN_EDITOR_RATIO,
     maxRatio: __internalLyricsWorkspaceLayout.MAX_EDITOR_RATIO,
-    minLeadingWidth: __internalLyricsWorkspaceLayout.MIN_EDITOR_WIDTH,
+    minLeadingWidth: minEditor,
     minTrailingWidth: __internalLyricsWorkspaceLayout.MIN_TOOLS_WIDTH,
     gap: __internalLyricsWorkspaceLayout.EXPANDED_GAP,
     desktopQuery: LYRICS_WORKSPACE_DESKTOP_QUERY
@@ -211,12 +212,13 @@ export function useLyricsWorkspaceSplit(enabled = true) {
 
   const geometry = resolveLyricsWorkspaceSplit(
     split.geometry.viewportWidth,
-    requestedRatio
+    requestedRatio,
+    bilingual
   );
   // Both CSS intent and measured minimum width must agree before enabling side-by-side editors.
   const isDesktop =
     split.isDesktop &&
-    split.geometry.viewportWidth >= __internalLyricsWorkspaceLayout.MIN_SIDE_BY_SIDE_WIDTH;
+    split.geometry.viewportWidth >= minEditor + __internalLyricsWorkspaceLayout.MIN_TOOLS_WIDTH + __internalLyricsWorkspaceLayout.EXPANDED_GAP;
 
   return {
     ...split,

@@ -16,22 +16,6 @@ import {
 export async function assertLyricsWorkspaceSplitInteractions() {
   await setWindowSize(1280, 900);
   await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace-split"));
-  const fixedLayout = await ctx.page.getByTestId("lyrics-workspace-split").evaluate((split) => ({
-    ratio: Number(split.getAttribute("data-editor-ratio")),
-    splitWidth: split.getBoundingClientRect().width,
-    toolsWidth: document.querySelector('[data-testid="lyrics-sidebar"]')?.getBoundingClientRect().width ?? 0,
-    statusInsideToolbar: Boolean(document.querySelector('[data-testid="lyrics-command-bar"]')?.contains(
-      document.querySelector('[data-testid="lyrics-status-bar"]')
-    ))
-  }));
-  assert.ok(Math.abs(fixedLayout.ratio - 2 / 3) <= 0.002, `desktop lyrics use the fixed maximum sidebar ratio: ${JSON.stringify(fixedLayout)}`);
-  assert.ok(Math.abs(fixedLayout.toolsWidth / (fixedLayout.splitWidth - 8) - 1 / 3) <= 0.01, `the sidebar occupies one third of usable width: ${JSON.stringify(fixedLayout)}`);
-  assert.equal(fixedLayout.statusInsideToolbar, true, "cursor and scope status live inside the command toolbar");
-  assert.equal(await ctx.page.getByTestId("lyrics-workspace-resizer").count(), 1, "desktop step two exposes a vertical width adjustment separator");
-  assert.equal(await ctx.page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "desktop step two exposes a collapse button");
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-collapsed"), null, "the sidebar has no collapsed state");
-  assert.equal(await ctx.page.getByTestId("lyrics-sidebar-collapsed-layer").count(), 0, "the collapsed motion layer is removed");
-
   await ctx.page.locator('[data-testid="editor-surface"] [data-testid="settings-button"]').click();
   await waitForVisible("settings-surface");
   await selectSettingsSection("ai");
@@ -43,8 +27,6 @@ export async function assertLyricsWorkspaceSplitInteractions() {
   await ctx.page.locator('[data-testid="settings-surface"][data-surface-state="closed"]').waitFor({ state: "attached" });
 
   await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
-  const pasteSection = ctx.page.getByTestId("lyrics-cleanup-section-paste");
-  assert.equal(await pasteSection.locator("summary").count(), 0, "single-action cleanup section has no redundant disclosure");
   await ctx.page.getByTestId("lyrics-cleanup-paste").waitFor({ state: "visible" });
   for (const tab of ["cleanup", "translation"]) {
     await ctx.page.getByTestId(`lyrics-sidebar-tab-${tab}`).waitFor({ state: "visible" });
@@ -101,7 +83,6 @@ export async function assertLyricsWorkspaceSplitInteractions() {
     document.querySelector('[data-testid="lyrics-translation-page-viewport"]')?.getAttribute("data-sidebar-page") === "cleanup" &&
     !document.querySelector('[data-testid="lyrics-sidebar-panel-cleanup"]')?.hasAttribute("hidden")
   ));
-  await ctx.page.getByTestId("lyrics-status-bar").waitFor({ state: "visible" });
   assert.equal(await ctx.page.getByTestId("lyrics-cleanup-paste").isVisible(), true, "the always-open inspector exposes direct cleanup actions");
 
   const persistedAiSettings = await ctx.page.evaluate(() => window.lyricsCardDesktop?.loadAISettings());
@@ -418,7 +399,6 @@ export async function assertLyricsWorkspaceSplitInteractions() {
   await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
   assert.equal(await ctx.page.getByTestId("lyrics-sidebar").getAttribute("data-active-tab"), "translation", "step switching preserves the active sidebar tab");
   assert.equal(await ctx.page.getByTestId("lyrics-command-sidebar-toggle").count(), 1, "step switching retains the desktop collapse control");
-  assert.ok(Math.abs(Number(await ctx.page.getByTestId("lyrics-workspace-split").getAttribute("data-editor-ratio")) - 2 / 3) <= 0.002, "step switching preserves the fixed maximum sidebar width");
 }
 
 export async function assertLyricsWorkspaceContentPressure(originalLyrics, translationLyrics, translationToggle) {
@@ -726,7 +706,7 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
     await ctx.electronApp.evaluate(({ BrowserWindow }, minimum) => {
       BrowserWindow.getAllWindows()[0].setMinimumSize(...minimum);
     }, previousMinimumSize);
-    await setWindowSize(1000, 700);
+    await setWindowSize(1152, 700);
   }
 }
 

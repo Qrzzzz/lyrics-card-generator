@@ -10,7 +10,7 @@ import {
 } from "./desktop-settings/context.mjs";
 import { readNativeDialogs, selectChoiceValue } from "./desktop-settings/helpers.mjs";
 import { assertLyricsInputEditingSemantics } from "./desktop-settings/lyrics-input-scenarios.mjs";
-import { assertPreviewWorkbenchPan } from "./desktop-settings/preview-and-examples-scenarios.mjs";
+import { assertPreviewWorkbenchNavigation } from "./desktop-settings/preview-and-examples-scenarios.mjs";
 import {
   assertExamplesSurfaceBehavior,
   assertSongImportAsideBehavior,
@@ -31,7 +31,7 @@ const SCENARIO_HANDLERS = {
   workbench: async () => {
     await ctx.page.locator('button[data-step-id="export"]').click();
     await selectChoiceValue("webp", ctx.page.locator('[data-testid="export-settings-panel"][data-active="true"]'));
-    await assertPreviewWorkbenchPan();
+    await assertPreviewWorkbenchNavigation();
   },
   search: assertSongSearchBehavior,
   "song-import": assertSongImportAsideBehavior,

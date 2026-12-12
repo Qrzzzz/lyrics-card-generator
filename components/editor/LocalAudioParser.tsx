@@ -178,7 +178,7 @@ export function LocalAudioParser({
           status === "partial" && "status-warning",
           status === "error" && "status-danger",
           status === "loading" && "status-info",
-          status === "idle" && "status-idle"
+          status === "idle" && "sr-only"
         )}
       >
         {message}

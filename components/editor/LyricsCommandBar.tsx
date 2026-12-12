@@ -15,7 +15,7 @@ export function LyricsCommandBar({
   showAITranslate,
   lyricsFetchAction,
   currentPosition,
-  scopeLabel,
+  contextActions,
   lineStatus,
   onOpenLineBudget,
   sidebarExpanded,
@@ -37,7 +37,7 @@ export function LyricsCommandBar({
   showAITranslate: boolean;
   lyricsFetchAction: ReactNode;
   currentPosition: string;
-  scopeLabel: string;
+  contextActions?: ReactNode;
   lineStatus?: ExportLyricLineStatus;
   onOpenLineBudget?: () => void;
   sidebarExpanded: boolean;
@@ -64,7 +64,7 @@ export function LyricsCommandBar({
     <div
       role="toolbar"
       aria-label={copy.commandBar}
-      className="lyrics-command-bar flex min-h-11 shrink-0 flex-wrap items-center gap-1 px-1 pb-2"
+      className="lyrics-command-bar flex min-h-11 shrink-0 items-center gap-1 px-1 pb-2"
       data-testid="lyrics-command-bar"
       data-active-tab={activeTab}
     >
@@ -99,8 +99,16 @@ export function LyricsCommandBar({
         onClick={onSearch}
         icon={<Search className="size-3.5" />}
       />
-      <span className="min-w-0 flex-1" />
-      <LyricsStatusBar currentPosition={currentPosition} scopeLabel={scopeLabel} />
+      <div className="lyrics-command-context flex min-w-0 flex-1 items-center">
+        {contextActions}
+        <span className="flex-1" />
+        {currentPosition ? (
+          <span className="lyrics-status-bar app-text-muted min-w-0 truncate px-1.5 text-xs"
+            data-testid="lyrics-command-position" title={currentPosition}>
+            {currentPosition}
+          </span>
+        ) : null}
+      </div>
       {lineStatus && onOpenLineBudget ? (
         <button
           type="button"
@@ -110,7 +118,7 @@ export function LyricsCommandBar({
           title={`${copy.lineBudgetLabel}: ${budgetLabel}`}
           aria-label={`${copy.lineBudgetLabel}: ${budgetLabel}`}
           className={cn(
-            "control-focus inline-flex h-8 shrink-0 items-center rounded-md border px-2 font-mono text-[11px] font-semibold transition",
+            "control-focus inline-flex h-8 shrink-0 items-center rounded-md border px-2 whitespace-nowrap text-xs font-semibold tabular-nums transition",
             lineStatus.isOverLimit
               ? "status-danger"
               : budgetRatio >= 0.85
@@ -137,35 +145,6 @@ export function LyricsCommandBar({
           }
         />
       ) : null}
-    </div>
-  );
-}
-
-export function LyricsStatusBar({
-  currentPosition,
-  scopeLabel
-}: {
-  currentPosition: string;
-  scopeLabel: string;
-}) {
-  return (
-    <div
-      className="lyrics-status-bar hidden min-w-0 max-w-[18rem] shrink items-center gap-2 px-1.5 text-[10px] min-[900px]:flex"
-      data-testid="lyrics-status-bar"
-      title={`${currentPosition} · ${scopeLabel}`}
-    >
-      <span
-        className="app-text-muted max-w-36 truncate font-medium"
-        data-testid="lyrics-command-position"
-      >
-        {currentPosition}
-      </span>
-      <span
-        className="app-text-subtle hidden max-w-32 truncate min-[1180px]:inline"
-        data-testid="lyrics-command-scope"
-      >
-        {scopeLabel}
-      </span>
     </div>
   );
 }
