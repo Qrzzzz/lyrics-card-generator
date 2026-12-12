@@ -41,6 +41,22 @@ test("selection and undo feedback never push the manuscript down, including at m
   }
 });
 
+test("running cleanup in the bilingual drawer restores the transformed selection", async ({ page }) => {
+  await page.setViewportSize({ width: 1020, height: 700 });
+  await openWorkbench(page);
+  const editor = page.getByTestId("lyrics-editor-original");
+  await editor.fill("alpha  \nbeta");
+  await page.getByTestId("lyrics-add-translation").click();
+  await editor.press("Control+Home");
+  await editor.press("Shift+End");
+  await expect(page.getByTestId("lyrics-command-keep-selection")).toBeVisible();
+  await page.getByTestId("lyrics-command-search").click();
+  await page.getByTestId("lyrics-tool-result-paste").click();
+  await expect(editor).toHaveValue("alpha\nbeta");
+  await expect(editor).toBeFocused();
+  expect(await editor.evaluate((area: HTMLTextAreaElement) => area.value.slice(area.selectionStart, area.selectionEnd))).toBe("alpha");
+});
+
 test("tool registry discovers every tool and routes previews without changing the manuscript", async ({
   page
 }) => {

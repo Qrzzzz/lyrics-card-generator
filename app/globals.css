@@ -1448,7 +1448,7 @@ button { touch-action: manipulation; }
    caps the count at three without viewport breakpoints or a second JS model. */
 .editor-settings-layout {
   --editor-setting-min: 15.5rem;
-  --editor-setting-gap: 1rem;
+  --editor-setting-gap: 0.75rem;
   display: grid;
   min-width: 0;
   gap: 1.25rem;

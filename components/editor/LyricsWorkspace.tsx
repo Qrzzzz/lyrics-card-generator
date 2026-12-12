@@ -304,12 +304,16 @@ export function LyricsWorkspace({
           ? target.closest<HTMLElement>('[role="tabpanel"]') ?? getEditor(activeEditorRef.current)
           : target;
         focusTarget?.focus({ preventScroll: true });
-        if (toolRequest.tool.id !== "keep" && toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) target.click();
+        if (toolRequest.tool.id !== "keep" && toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) {
+          // Release drawer inertness before the document controller restores the selection.
+          if (!sideBySide && toolRequest.tool.mode === "run") setMobileSidebarOpen(false);
+          target.click();
+        }
       }
       setToolRequest(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [toolRequest, sidebarTab, sidebarCollapsed, mobileSidebarOpen, getEditor]);
+  }, [toolRequest, sidebarTab, sidebarCollapsed, mobileSidebarOpen, sideBySide, getEditor]);
 
   // The typography shortcut only locates the insertion control, never edits the document.
   useEffect(() => {
