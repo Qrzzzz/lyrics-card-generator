@@ -19,7 +19,7 @@
 <p>
   <strong>導覽</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下載最新版</a> ·
-  <a href="../releases/v6.10.12.zh-TW.md">發布說明</a> ·
+  <a href="../releases/v6.10.13.zh-TW.md">發布說明</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="../development.zh-CN.md">本機開發</a> ·
   <a href="../../LICENSE">授權條款</a>
@@ -72,19 +72,19 @@
 
 
 
-* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.12.exe`
+* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.13.exe`
 
 從 v6.2.2 起僅提供 Windows x64 Setup 安裝程式。
 
 > 目前版本尚未進行程式碼簽章。Windows 可能顯示 SmartScreen 提示，這是未簽章個人應用常見現象。
 
-### v6.10.12 · 發布說明
+### v6.10.13 · 發布說明
 
 **2026-12-12**
 
 第二步為原文和譯文留出更多空間。選取歌詞時，常用操作會顯示在工具列，復原提示移至底部，編輯區不再上下跳動。頂部步驟文字改為靠左對齊，切換步驟和收合側欄更流暢。從第三步到匯出，預覽在寬螢幕上保持原位。已移除頂部全域搜尋，保留首頁歌曲搜尋，Ctrl+K 僅在第二步開啟歌詞工具搜尋。
 
-[简体中文](../releases/v6.10.12.zh-CN.md) · [繁體中文](../releases/v6.10.12.zh-TW.md) · [English](../releases/v6.10.12.en.md) · [Français](../releases/v6.10.12.fr.md) · [日本語](../releases/v6.10.12.ja.md) · [Español](../releases/v6.10.12.es.md)
+[简体中文](../releases/v6.10.13.zh-CN.md) · [繁體中文](../releases/v6.10.13.zh-TW.md) · [English](../releases/v6.10.13.en.md) · [Français](../releases/v6.10.13.fr.md) · [日本語](../releases/v6.10.13.ja.md) · [Español](../releases/v6.10.13.es.md)
 
 <a id="主要功能"></a>
 

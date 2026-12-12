@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Latest Release</a> ·
-  <a href="../releases/v6.10.12.en.md">Release Notes</a> ·
+  <a href="../releases/v6.10.13.en.md">Release Notes</a> ·
   <a href="#features">Features</a> ·
   <a href="../development.en.md">Local Development</a> ·
   <a href="../../LICENSE">License</a>
@@ -75,19 +75,19 @@ Paste a song link or enter song information manually, edit lyrics, translations,
 
 
 
-* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.12.exe`
+* Windows x64 installer: `Lyrics.Card.Generator.Setup.6.10.13.exe`
 
 Starting with v6.2.2, Windows x64 Setup is the only distributed desktop package.
 
 > The current build is not code-signed. Windows may show a SmartScreen warning, which is common for unsigned personal applications.
 
-### v6.10.12 · Release Notes
+### v6.10.13 · Release Notes
 
 **2026-12-12**
 
 Step 2 gives lyrics and translations more room. Selection actions appear in the toolbar and undo messages at the bottom, so the editor stays in place. Step labels are left-aligned, and switching steps or toggling the sidebar feels smoother. On wide screens the preview stays in place from Step 3 through export. We removed global search from the top bar. Song search remains on the first page, and Ctrl+K searches lyric tools only in Step 2.
 
-[简体中文](../releases/v6.10.12.zh-CN.md) · [繁體中文](../releases/v6.10.12.zh-TW.md) · [English](../releases/v6.10.12.en.md) · [Français](../releases/v6.10.12.fr.md) · [日本語](../releases/v6.10.12.ja.md) · [Español](../releases/v6.10.12.es.md)
+[简体中文](../releases/v6.10.13.zh-CN.md) · [繁體中文](../releases/v6.10.13.zh-TW.md) · [English](../releases/v6.10.13.en.md) · [Français](../releases/v6.10.13.fr.md) · [日本語](../releases/v6.10.13.ja.md) · [Español](../releases/v6.10.13.es.md)
 
 <a id="features"></a>
 

@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.10.12.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.10.13.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.12.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.10.13.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.10.12 · Notes de version
+### v6.10.13 · Notes de version
 
 **2026-12-12**
 
 L’étape 2 laisse plus de place aux paroles et à leur traduction. Les actions sur la sélection apparaissent dans la barre d’outils et les messages d’annulation en bas, sans déplacer l’éditeur. Les libellés des étapes sont alignés à gauche. Les transitions entre les étapes et l’ouverture du panneau latéral sont plus fluides. Sur grand écran, l’aperçu reste en place de l’étape 3 à l’exportation. La recherche globale a été retirée de la barre supérieure. La recherche de titres reste disponible à l’accueil et Ctrl+K permet de chercher un outil uniquement à l’étape 2.
 
-[简体中文](../releases/v6.10.12.zh-CN.md) · [繁體中文](../releases/v6.10.12.zh-TW.md) · [English](../releases/v6.10.12.en.md) · [Français](../releases/v6.10.12.fr.md) · [日本語](../releases/v6.10.12.ja.md) · [Español](../releases/v6.10.12.es.md)
+[简体中文](../releases/v6.10.13.zh-CN.md) · [繁體中文](../releases/v6.10.13.zh-TW.md) · [English](../releases/v6.10.13.en.md) · [Français](../releases/v6.10.13.fr.md) · [日本語](../releases/v6.10.13.ja.md) · [Español](../releases/v6.10.13.es.md)
 
 <a id="fonctionnalités-principales"></a>
 
