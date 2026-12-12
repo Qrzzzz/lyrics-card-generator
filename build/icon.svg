@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 256 256">
+ <defs>
+ <path id="tile" d="M128 1 C180 1 207 1 224 12 C233 17 239 23 244 32 C255 49 255 76 255 128 C255 180 255 207 244 224 C239 233 233 239 224 244 C207 255 180 255 128 255 C76 255 49 255 32 244 C23 239 17 233 12 224 C1 207 1 180 1 128 C1 76 1 49 12 32 C17 23 23 17 32 12 C49 1 76 1 128 1Z"/>
+ <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="16.40975" y1="93.06433" x2="36.37929" y2="206.31722"><stop offset="0" stop-color="#ff89b3"/><stop offset="0.3" stop-color="#b28af6"/><stop offset="1" stop-color="#67bffa"/></linearGradient>
+<linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0.00000" y1="86.86032" x2="0.00000" y2="201.86032"><stop offset="0" stop-color="#ff89b3"/><stop offset="0.3" stop-color="#b28af6"/><stop offset="1" stop-color="#67bffa"/></linearGradient>
+<linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0.00000" y1="87.51359" x2="0.00000" y2="202.51359"><stop offset="0" stop-color="#ff89b3"/><stop offset="0.3" stop-color="#b28af6"/><stop offset="1" stop-color="#67bffa"/></linearGradient>
+ <linearGradient id="porcelain" x2="0.15" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.5" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fafbff" stop-opacity="1"/></linearGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#bcc1dc" stop-opacity=".46"/></linearGradient>
+ <linearGradient id="shine" x2="0.15" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="0.3333333333333333" stop-color="#fff" stop-opacity=".1"/><stop offset="0.6666666666666666" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+ <filter id="lift" x="-40%" y="-40%" width="180%" height="190%">
+  <feGaussianBlur stdDeviation="5" in="SourceGraphic" result="blurred"/>
+  <feOffset in="blurred" dy="6" result="offset"/>
+  <feComponentTransfer in="offset" result="faint"><feFuncA type="linear" slope=".16"/></feComponentTransfer>
+  <feMerge><feMergeNode in="faint"/><feMergeNode in="SourceGraphic"/></feMerge>
+ </filter>
+ <g id="mark"><path fill="url(#g0)" d="M53 68.5 L187 45 C201 42.5 208 49 208 62 L208 172 C208 187 194 201 175 205 C158 209 144 202 142 190 C139 175 154 160 174 156 C182 154.4 184 154 184 148 L184 78 Q184 71 177 72.2 L57.2 93.1 A12.48 12.48 0 0 1 53 68.5Z"/><rect fill="url(#g1)" x="43.55" y="112.25" width="109.5" height="22.5" rx="11.25" transform="rotate(-10 54.8 123.5)"/><rect fill="url(#g2)" x="43.55" y="155.25" width="66.5" height="22.5" rx="11.25" transform="rotate(-10 54.8 166.5)"/></g>
+</defs>
+ <use xlink:href="#tile" fill="url(#porcelain)" stroke="url(#rim)" stroke-width="1.2"/>
+<g filter="url(#lift)">
+ <use xlink:href="#mark" transform="translate(0 1.5)" />
+ <use xlink:href="#mark"  stroke="url(#shine)" stroke-width="1.3"/>
+</g>
+</svg>

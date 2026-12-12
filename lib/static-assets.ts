@@ -1,4 +1,4 @@
-export const APP_ICON_SHA256 = "0b73f21381cdd49033ab27751019b98499acfb14bcced44ad0d0ec0b3a033060";
+export const APP_ICON_SHA256 = "1246629ed90118f1ffc0bf6ddcffd43cc5b9bba053a94cccd036984a2eefdf3d";
 export const APP_ICON_URL = `/app-icon.png?v=${APP_ICON_SHA256.slice(0, 16)}`;
 export const WEB_LITE_APP_ICON_URL = `./public/app-icon.png?v=${APP_ICON_SHA256.slice(0, 16)}`;
 
