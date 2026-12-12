@@ -806,7 +806,10 @@ export async function assertSettingsWorkspaceWorkflow() {
     0,
     "36 logical lines cannot switch into landscape"
   );
-  assert.equal(await originalLyrics.evaluate((node) => document.activeElement === node), true, "blocked landscape switch restores lyric focus");
+  // The step changes before focus is restored on the next animation frame.
+  await expect(originalLyrics, "blocked landscape switch restores lyric focus").toBeFocused({ timeout: 3000 });
+  await expect(originalLyrics).toHaveValue(originalEighteen);
+  await expect(translationLyrics).toHaveValue(translationEighteen);
   const landscapeLimitAlert = ctx.page.getByTestId("landscape-line-limit-alert");
   await landscapeLimitAlert.waitFor({ state: "visible" });
   assert.match(await landscapeLimitAlert.innerText(), /横版最多支持 12 个非空逻辑行.*当前为 36 行/s);
