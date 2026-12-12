@@ -520,8 +520,8 @@ export async function assertLyricsWorkspaceNarrowBehavior(originalLyrics, transl
     for (const command of ["fetch"]) {
       await ctx.page.getByTestId(`lyrics-command-${command}`).waitFor({ state: "visible" });
     }
-    await activateLyricsTool("paste");
-    assert.equal(await ctx.page.getByTestId("lyrics-sidebar").isVisible(), true, "search reveals the invoked tool in the drawer");
+    await activateLyricsTool("budget");
+    await expect(ctx.page.getByTestId("lyrics-line-budget")).toBeVisible();
     await ctx.page.getByTestId("lyrics-sidebar-close-drawer").click();
     await ctx.page.getByTestId("lyrics-command-sidebar-toggle").click();
     await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
