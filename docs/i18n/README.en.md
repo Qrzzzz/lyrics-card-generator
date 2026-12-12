@@ -85,7 +85,7 @@ Starting with v6.2.2, Windows x64 Setup is the only distributed desktop package.
 
 **2026-12-12**
 
-Step 2 gives lyrics and translations more room. Selection actions appear in the toolbar and undo messages at the bottom, so the editor stays in place. Step labels are left-aligned, and switching steps or toggling the sidebar feels smoother. On wide screens the preview stays in place from Step 3 through export. We removed global search from the top bar. Song search remains on the first page, and Ctrl+K searches lyric tools only in Step 2. Automated checks also verify that exceeding the landscape line limit returns focus to the editor and preserves both texts.
+Step 2 gives lyrics and translations more room. Selection actions appear in the toolbar and undo messages at the bottom, so the editor stays in place. Step labels are left-aligned, and switching steps or toggling the sidebar feels smoother. On wide screens the preview stays in place from Step 3 through export. We removed global search from the top bar. Song search remains on the first page, and Ctrl+K searches lyric tools only in Step 2.
 
 [简体中文](../releases/v6.10.13.zh-CN.md) · [繁體中文](../releases/v6.10.13.zh-TW.md) · [English](../releases/v6.10.13.en.md) · [Français](../releases/v6.10.13.fr.md) · [日本語](../releases/v6.10.13.ja.md) · [Español](../releases/v6.10.13.es.md)
 
