@@ -19,7 +19,7 @@
 <p>
   <strong>導覽</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下載最新版</a> ·
-  <a href="../releases/v6.10.11.zh-TW.md">發布說明</a> ·
+  <a href="../releases/v6.10.12.zh-TW.md">發布說明</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="../development.zh-CN.md">本機開發</a> ·
   <a href="../../LICENSE">授權條款</a>
@@ -72,19 +72,19 @@
 
 
 
-* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.11.exe`
+* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.10.12.exe`
 
 從 v6.2.2 起僅提供 Windows x64 Setup 安裝程式。
 
 > 目前版本尚未進行程式碼簽章。Windows 可能顯示 SmartScreen 提示，這是未簽章個人應用常見現象。
 
-### v6.10.11 · 發布說明
+### v6.10.12 · 發布說明
 
-**2026-12-08**
+**2026-12-12**
 
-完成架構與程式碼庫全鏈路瘦身重構（Phases 1–8，淨減 3,608 行）：將 Electron 主行程與 `shared/` 契約全量遷移為單一原始碼 TypeScript + esbuild 建置與 Zod 宣告式驗證（移除手寫 `.d.ts` 雙契約與程式碼生成），收攏編輯器核心狀態、歌詞文件與桌面 IPC 模組，統一使用者設定正規化與測試基礎設施，完整保留全部功能、UI/UX、安全邊界與效能／分發預算。
+第二步為原文和譯文留出更多空間。選取歌詞時，常用操作會顯示在工具列，復原提示移至底部，編輯區不再上下跳動。頂部步驟文字改為靠左對齊，切換步驟和收合側欄更流暢。從第三步到匯出，預覽在寬螢幕上保持原位。已移除頂部全域搜尋，保留首頁歌曲搜尋，Ctrl+K 僅在第二步開啟歌詞工具搜尋。
 
-[简体中文](../releases/v6.10.11.zh-CN.md) · [繁體中文](../releases/v6.10.11.zh-TW.md) · [English](../releases/v6.10.11.en.md) · [Français](../releases/v6.10.11.fr.md) · [日本語](../releases/v6.10.11.ja.md) · [Español](../releases/v6.10.11.es.md)
+[简体中文](../releases/v6.10.12.zh-CN.md) · [繁體中文](../releases/v6.10.12.zh-TW.md) · [English](../releases/v6.10.12.en.md) · [Français](../releases/v6.10.12.fr.md) · [日本語](../releases/v6.10.12.ja.md) · [Español](../releases/v6.10.12.es.md)
 
 <a id="主要功能"></a>
 

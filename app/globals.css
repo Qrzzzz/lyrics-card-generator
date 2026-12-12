@@ -341,16 +341,86 @@ body[data-window-maximized="true"] .app-shell[data-desktop-shell="true"] { borde
 .app-shell[data-ui-theme="light"] .desktop-titlebar__brand, .app-shell[data-ui-theme="light-acrylic"] .desktop-titlebar__brand {
   text-shadow: 0 1px 14px rgba(255, 255, 255, 0.32);
 }
-.editor-header-actions--stepper { flex-wrap: nowrap; justify-content: flex-end; }
-.editor-header-actions--stepper .app-button { white-space: nowrap; }
-@media (max-width: 1100px) {
-  .editor-header-actions--stepper { gap: 0.375rem; }
-  .editor-header-actions--stepper .app-button { padding-inline: 0.5rem; font-size: 0.75rem; }
+
+.lyrics-stepper-rail {
+  padding: 0.375rem 0.5rem;
+  gap: 1rem;
 }
-@media (max-width: 760px) {
-  .app-shell[data-desktop-shell="true"] [data-stepper-heading-row="true"] { gap: 0.5rem; }
-  .app-shell[data-desktop-shell="true"] .editor-header-actions--stepper .app-button { width: 2.25rem; padding-inline: 0; }
-  .app-shell[data-desktop-shell="true"] .editor-header-actions--stepper .app-button > span { display: none; }
+
+/* The absolute marker borrows the first grid cell without changing auto-placement. */
+.stepper-indicator {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  border: 1px solid var(--control-selected-border);
+  border-radius: 0.5rem;
+  background: var(--control-selected-bg);
+  pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stepper-item {
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.stepper-item:not([aria-current]):hover {
+  color: var(--app-text-primary);
+  background: rgb(var(--button-bg-hover));
+}
+
+.stepper-item:not([aria-current]) > span:first-child {
+  border-color: transparent;
+}
+
+.editor-header-actions--stepper {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.editor-header-actions--stepper .app-button {
+  width: 2.25rem;
+  padding-inline: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.editor-header-actions--stepper .app-button:hover {
+  background: rgb(var(--button-bg-hover));
+}
+
+.editor-header-actions--stepper .app-button > span {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .stepper-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 899px) {
+  .lyrics-stepper-rail {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .stepper-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 680px) {
+  .desktop-titlebar__brand span { display: none; }
+  .desktop-titlebar__brand { max-width: none; }
 }
 .desktop-titlebar__traffic-lights, .traffic-light { -webkit-app-region: no-drag; }
 .traffic-light {
@@ -402,19 +472,7 @@ body[data-window-maximized="true"] .app-shell[data-desktop-shell="true"] { borde
   border-radius: 1px;
   background: var(--app-accent);
 }
-.lyrics-editor-column-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: rgb(var(--app-muted));
-}
-.lyrics-editor-column-status::before {
-  content: "";
-  width: 0.3125rem;
-  height: 0.3125rem;
-  border-radius: 50%;
-  background: var(--app-accent);
-}
+
 @media (forced-colors: active) {
   .traffic-light { background: ButtonFace; border: 1px solid ButtonText; }
   .traffic-light::before { display: none; }
@@ -993,7 +1051,16 @@ button { touch-action: manipulation; }
 .song-import-aside [class~="sm:grid-cols-2"] { grid-template-columns: minmax(0, 1fr); }
 
 /* Lyrics workbench layout, command bar, cleanup tools, and responsive drawer. */
-.lyrics-workspace-surface { background: transparent; }
+.lyrics-workspace-surface {
+  background: transparent;
+}
+
+@property --lyrics-tools-open {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 .lyrics-workspace-split {
   display: grid;
   min-height: 0;
@@ -1002,16 +1069,126 @@ button { touch-action: manipulation; }
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
 }
-.lyrics-workspace-split[data-side-by-side="true"] { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-.lyrics-workspace-split[data-side-by-side="true"] .lyrics-sidebar { border-left: 0; }
+
+.lyrics-workspace-split[data-side-by-side="true"] {
+  grid-template-columns: minmax(0, 1fr) calc(var(--tools-width) * var(--lyrics-tools-open));
+  column-gap: calc(var(--tools-gap) * var(--lyrics-tools-open));
+  align-items: stretch;
+  /* Only the toggle animates. Dragging and window resizing still track the pointer directly. */
+  transition: --lyrics-tools-open 230ms var(--motion-ease-standard);
+}
+
+.lyrics-workspace-split[data-sidebar-collapsed="true"] {
+  --lyrics-tools-open: 0;
+}
+
+.lyrics-workspace-split[data-side-by-side="true"] .lyrics-sidebar > div {
+  width: var(--tools-width);
+}
+
+.lyrics-workspace-split[data-side-by-side="true"] .lyrics-sidebar:not([hidden]) {
+  animation: lyrics-tools-enter 220ms var(--motion-ease-standard);
+}
+
+@keyframes lyrics-tools-enter {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.lyrics-workspace-split[data-side-by-side="true"] .lyrics-sidebar {
+  border-left: 0;
+}
+
 .lyrics-command-bar {
   min-width: 0;
   border: 0;
   background: transparent;
   scrollbar-width: none;
 }
-.lyrics-command-separator { background: color-mix(in srgb, rgb(var(--app-fg)) 12%, transparent); }
-.lyrics-command-button { border-color: transparent; background: transparent; }
+
+.lyrics-command-context {
+  container-type: inline-size;
+}
+
+.lyrics-context-actions {
+  display: flex;
+  align-items: center;
+  padding-left: 0.6rem;
+  border-left: 1px solid rgb(var(--panel-border));
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  animation: lyrics-context-enter 160ms var(--motion-ease-standard);
+}
+
+.lyrics-context-actions button {
+  flex: none;
+  padding: 0.25rem 0.5rem;
+  min-height: 2rem;
+  border: 1px solid rgb(var(--panel-border));
+  border-radius: 0.375rem;
+  color: rgb(var(--app-fg));
+  background: rgb(var(--button-bg));
+}
+
+.lyrics-context-actions button:hover {
+  background: rgb(var(--button-bg-hover));
+}
+
+.lyrics-context-actions svg { display: none; }
+
+@container (width < 640px) {
+  .lyrics-context-actions button span { display: none; }
+  .lyrics-context-actions svg { display: block; width: 0.875rem; height: 0.875rem; }
+}
+
+@container (width < 340px) {
+  .lyrics-status-bar, .lyrics-context-actions > span { display: none; }
+}
+
+@container (width < 160px) {
+  .lyrics-context-actions { padding: 0; gap: 2px; border: none; }
+  .lyrics-context-actions button { padding-inline: 5px; }
+}
+
+@keyframes lyrics-context-enter {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lyrics-stepper-shell > .lyrics-stepper-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.lyrics-stepper-shell > .lyrics-stepper-actions > div:not(.lyrics-feedback) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.lyrics-feedback {
+  grid-area: 1 / 2;
+  justify-self: center;
+  max-width: 100%;
+  animation: lyrics-context-enter 180ms var(--motion-ease-standard);
+}
+
+@media (max-width: 760px) {
+  .lyrics-command-bar { padding-inline: 0; gap: 2px; }
+  .lyrics-command-bar .lyrics-command-button { width: 30px; padding-inline: 0; justify-content: center; }
+  .lyrics-command-separator { display: none; }
+  .lyrics-feedback { gap: 2px; padding-inline: 3px; }
+}
+
+.lyrics-command-separator {
+  background: color-mix(in srgb, rgb(var(--app-fg)) 12%, transparent);
+}
+
+.lyrics-command-button {
+  border-color: transparent;
+  background: transparent;
+}
+
 .lyrics-command-button:hover:not(:disabled):not([aria-disabled="true"]) {
   border-color: color-mix(in srgb, rgb(var(--panel-border)) 72%, transparent);
   background: color-mix(in srgb, rgb(var(--button-bg-hover)) 76%, transparent);
@@ -1075,15 +1252,39 @@ button { touch-action: manipulation; }
   outline: none;
   box-shadow: none;
 }
-.lyrics-sidebar-header { border-bottom-color: color-mix(in srgb, rgb(var(--panel-border)) 76%, transparent); }
-.lyrics-sidebar-tabs.segmented-control, .lyrics-sidebar-choice-grid.segmented-control {
+
+.lyrics-sidebar-header {
+  padding: 0 0.5rem;
+  border-bottom-color: color-mix(in srgb, rgb(var(--panel-border)) 76%, transparent);
+}
+
+.lyrics-sidebar-choice-grid.segmented-control {
   gap: 0;
   padding: 0.25rem;
   border-color: color-mix(in srgb, rgb(var(--control-border)) 82%, transparent);
   border-radius: 0.75rem;
   background: color-mix(in srgb, rgb(var(--input-bg)) 72%, transparent);
 }
-.lyrics-sidebar-tabs .segmented-control__active-indicator, .lyrics-sidebar-choice-grid .segmented-control__active-indicator {
+
+.lyrics-sidebar-tabs.segmented-control {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.lyrics-sidebar-tabs .segmented-control__active-indicator {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: calc(100% / var(--segmented-count, 3));
+  border: none;
+  border-radius: 2px;
+  background: var(--app-accent);
+  box-shadow: none;
+}
+
+.lyrics-sidebar-choice-grid .segmented-control__active-indicator {
   top: 0.25rem;
   left: 0.25rem;
   width: calc((100% - 0.5rem) / var(--segmented-count, 2));
@@ -1094,10 +1295,7 @@ button { touch-action: manipulation; }
 .lyrics-sidebar-context {
   display: grid;
   gap: 0.5rem;
-  padding: 0.625rem;
-  border: 1px solid color-mix(in srgb, rgb(var(--panel-border)) 78%, transparent);
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, rgb(var(--input-bg)) 52%, transparent);
+  padding-inline: 0.25rem;
 }
 .lyrics-sidebar-context .lyrics-sidebar-choice-grid.segmented-control {
   padding: 0.125rem;
@@ -1128,8 +1326,17 @@ button { touch-action: manipulation; }
   padding-top: 0.625rem;
   border-top: 1px solid color-mix(in srgb, rgb(var(--panel-border)) 72%, transparent);
 }
-.lyrics-sidebar-operation-list, .lyrics-sidebar-operation { display: grid; gap: 0.5rem; }
-.lyrics-sidebar-operation + .lyrics-sidebar-operation { padding-top: 0; }
+
+.lyrics-sidebar-operation-list,
+.lyrics-sidebar-operation {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.lyrics-sidebar-operation + .lyrics-sidebar-operation {
+  padding-top: 0;
+}
+
 .lyrics-sidebar-action {
   justify-content: flex-start;
   border-color: transparent;
@@ -1176,7 +1383,7 @@ button { touch-action: manipulation; }
   bottom: 0;
   left: 0;
   height: min(62%, 30rem);
-  min-height: 16rem;
+  min-height: min(100%, 16rem);
   background: rgb(var(--elevated-panel-bg));
   border-top: 1px solid rgb(var(--panel-border));
   border-radius: 0.75rem 0.75rem 0 0;
@@ -1191,10 +1398,13 @@ button { touch-action: manipulation; }
   to { opacity: 1; transform: translateY(0); }
 }
 @media (max-height: 900px) {
-  .lyrics-stepper-shell .lyrics-stepper-rail { padding: 0.75rem; }
-  .lyrics-stepper-shell .lyrics-stepper-rail > div:first-child { margin-bottom: 0.75rem; }
-  .lyrics-stepper-shell { gap: 0.75rem; }
-  .lyrics-sidebar-panel { padding: 0.75rem; }
+  .lyrics-stepper-shell {
+    gap: 0.75rem;
+  }
+
+  .lyrics-sidebar-panel {
+    padding: 0.75rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .lyrics-sidebar--drawer, .lyrics-sidebar-more__chevron { animation: none; transition: none; }
@@ -1406,11 +1616,30 @@ button { touch-action: manipulation; }
   background-color: var(--control-focus-border);
   opacity: 1;
 }
+
+.preview-workbench-editor[data-active="false"],
+.preview-workbench-export[data-active="false"] {
+  display: none;
+}
+
+.preview-workbench-export[data-active="true"],
+.preview-workbench-editor[data-active="true"] {
+  animation: lyrics-context-enter 220ms var(--motion-ease-standard);
+}
+
 @media (min-width: 1024px) {
-  .preview-workbench-track { grid-template-columns: calc(50% - 0.625rem) calc(50% - 0.625rem) calc(50% - 0.625rem); }
-  .preview-workbench-editor { grid-column: 1; }
-  .preview-workbench-preview { grid-column: 2; }
-  .preview-workbench-export { grid-column: 3; }
+  .preview-workbench-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preview-workbench-editor,
+  .preview-workbench-export {
+    grid-area: 1 / 1;
+  }
+
+  .preview-workbench-preview {
+    grid-area: 1 / 2;
+  }
 }
 @media (max-width: 1023px) {
   .preview-workbench-viewport { overflow: visible; }
@@ -1430,7 +1659,7 @@ button { touch-action: manipulation; }
     border-radius: 0.5rem;
     background: rgb(var(--elevated-panel-bg));
   }
-  .preview-workbench-editor[data-active="false"], .preview-workbench-export[data-active="false"] { display: none; }
+
 }
 @media (hover: none), (pointer: coarse) {
   .preview-pressure-stage { perspective: none; }

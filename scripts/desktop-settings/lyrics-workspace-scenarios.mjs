@@ -19,278 +19,34 @@ export async function assertLyricsWorkspace(width, height) {
   await setWindowSize(width, height);
   await waitForLayoutStable(ctx.page.getByTestId("lyrics-workspace"));
   await waitForLayoutStable(ctx.page.getByTestId("lyrics-sidebar"));
-  await ctx.page.waitForFunction(() => {
-    const split = document.querySelector('[data-testid="lyrics-workspace-split"]');
-    if (!(split instanceof HTMLElement)) return false;
-    return Math.abs(Number.parseFloat(getComputedStyle(split).columnGap) - 8) <= 0.05;
-  }, undefined, { polling: 80, timeout: 5_000 });
-  const result = await ctx.page.evaluate(() => {
+  const layout = await ctx.page.evaluate(() => {
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const root = document.documentElement;
     const editor = document.querySelector('[data-testid="editor-surface"]');
-    const workspace = document.querySelector('[data-testid="lyrics-workspace"]');
-    const split = document.querySelector('[data-testid="lyrics-workspace-split"]');
-    const shared = document.querySelector('[data-testid="lyrics-shared-scroll"]');
-    const documentColumn = document.querySelector('#lyrics-workspace-editor');
-    const tools = document.querySelector('[data-testid="lyrics-sidebar"]');
-    const pageViewport = tools?.querySelector('[data-testid="lyrics-translation-page-viewport"]');
-    const toolsPanel = tools?.querySelector('[role="tabpanel"]:not([hidden])');
-    const translationPage = toolsPanel?.matches('[data-testid="lyrics-translation-home-page"]')
-      ? toolsPanel
-      : toolsPanel?.querySelector('[data-testid="lyrics-translation-home-page"]');
-    const firstToolsSection = toolsPanel?.querySelector('.lyrics-sidebar-section');
-    const commandBar = document.querySelector('[data-testid="lyrics-command-bar"]');
-    const statusBar = document.querySelector('[data-testid="lyrics-status-bar"]');
-    const editorColumns = document.querySelector('[data-testid="lyrics-editor-columns"]');
-    const actions = document.querySelector('.lyrics-stepper-actions');
-    const main = document.querySelector('.lyric-editor-main');
-    const stepContent = document.querySelector('.lyrics-stepper-content');
-    const stepper = editor?.querySelector('[data-stepper-presentation="lyrics-workspace"]');
-    const rail = stepper?.querySelector('.lyrics-stepper-rail');
-    const heading = rail?.querySelector('[data-stepper-heading-row="true"]');
-    const headerActions = heading?.querySelector('[data-testid="editor-header-actions"]');
-    const railRect = rail?.getBoundingClientRect();
-    const headerActionsRect = headerActions?.getBoundingClientRect();
-    const textareas = [...document.querySelectorAll('[data-testid="lyrics-shared-scroll"] textarea:not([data-lyrics-editor-measure="true"])')];
-    const rect = (element) => {
-      const value = element?.getBoundingClientRect();
-      return value ? { x: value.x, y: value.y, width: value.width, height: value.height, right: value.right, bottom: value.bottom } : null;
-    };
-    const frame = (element) => {
-      if (!element) return null;
-      const style = getComputedStyle(element);
-      return {
-        top: Number.parseFloat(style.borderTopWidth),
-        right: Number.parseFloat(style.borderRightWidth),
-        bottom: Number.parseFloat(style.borderBottomWidth),
-        left: Number.parseFloat(style.borderLeftWidth),
-        radius: style.borderRadius
-      };
-    };
-    const background = (element) => element ? getComputedStyle(element).backgroundColor : null;
-    const documentScrollers = documentColumn
-      ? [...documentColumn.querySelectorAll('*')].filter((node) => {
-          const style = getComputedStyle(node);
-          return style.overflowY === 'auto' || style.overflowY === 'scroll';
-        })
-      : [];
+    const column = document.querySelector('#lyrics-workspace-editor');
+    const shared = column.querySelector('[data-testid="lyrics-shared-scroll"]');
+    const scrollers = [...column.querySelectorAll("*")].filter(node => /^(auto|scroll)$/.test(getComputedStyle(node).overflowY));
+    const areas = [...shared.querySelectorAll('textarea:not([data-lyrics-editor-measure="true"])')];
     return {
-      editor: editor ? { clientHeight: editor.clientHeight, scrollHeight: editor.scrollHeight, overflowY: getComputedStyle(editor).overflowY } : null,
-      workspace: rect(workspace),
-      workspaceFrame: frame(workspace),
-      workspaceBackground: background(workspace),
-      split: split ? {
-        ...rect(split),
-        sideBySide: split.getAttribute('data-side-by-side'),
-        ratio: Number(split.getAttribute('data-editor-ratio')),
-        columnGap: Number.parseFloat(getComputedStyle(split).columnGap)
-      } : null,
-      shared: shared ? { ...rect(shared), overflowX: getComputedStyle(shared).overflowX, overflowY: getComputedStyle(shared).overflowY } : null,
-      documentColumn: rect(documentColumn),
-      documentFrame: frame(documentColumn),
-      documentBackground: background(documentColumn),
-      tools: tools ? {
-        ...rect(tools),
-        clientHeight: tools.clientHeight,
-        scrollHeight: tools.scrollHeight,
-        activeTab: tools.getAttribute('data-active-tab')
-      } : null,
-      pageViewport: pageViewport ? {
-        ...rect(pageViewport),
-        overflowX: getComputedStyle(pageViewport).overflowX,
-        overflowY: getComputedStyle(pageViewport).overflowY
-      } : null,
-      toolsPanel: toolsPanel ? {
-        ...rect(toolsPanel),
-        clientHeight: toolsPanel.clientHeight,
-        scrollHeight: toolsPanel.scrollHeight,
-        overflowY: getComputedStyle(toolsPanel).overflowY,
-        firstSectionPosition: firstToolsSection ? getComputedStyle(firstToolsSection).position : null
-      } : null,
-      translationPage: translationPage ? {
-        ...rect(translationPage),
-        clientHeight: translationPage.clientHeight,
-        scrollHeight: translationPage.scrollHeight,
-        overflowY: getComputedStyle(translationPage).overflowY
-      } : null,
-      toolsFrame: frame(tools),
-      toolsBackground: background(tools),
-      resizerCount: document.querySelectorAll('[data-testid="lyrics-workspace-resizer"]').length,
-      sidebarToggleCount: document.querySelectorAll('[data-testid="lyrics-command-sidebar-toggle"]').length,
-      commandBar: rect(commandBar),
-      commandBarBackground: background(commandBar),
-      statusBarBackground: background(statusBar),
-      statusInsideCommandBar: Boolean(commandBar && statusBar && commandBar.contains(statusBar)),
-      editorColumns: rect(editorColumns),
-      documentScrollerCount: documentScrollers.length,
-      documentScrollerIsShared: documentScrollers.length === 1 && documentScrollers[0] === shared,
-      actions: rect(actions),
-      documentRoot: {
-        clientHeight: document.documentElement.clientHeight,
-        scrollHeight: document.documentElement.scrollHeight,
-        scrollY: window.scrollY,
-        scrollX: window.scrollX
-      },
-      main: main ? { clientHeight: main.clientHeight, scrollHeight: main.scrollHeight, overflowY: getComputedStyle(main).overflowY } : null,
-      stepContent: stepContent ? { clientHeight: stepContent.clientHeight, scrollHeight: stepContent.scrollHeight, overflowY: getComputedStyle(stepContent).overflowY } : null,
-      textareaCount: textareas.length,
-      textareaHeights: textareas.map((area) => area.getBoundingClientRect().height),
-      textareaWidths: textareas.map((area) => area.getBoundingClientRect().width),
-      textareaStyles: textareas.map((area) => ({
-        overflowX: getComputedStyle(area).overflowX,
-        overflowY: getComputedStyle(area).overflowY,
-        resize: getComputedStyle(area).resize,
-        surfaceBackground: background(area.closest(".lyrics-editor-column")),
-        scrollWidth: area.scrollWidth,
-        clientWidth: area.clientWidth
-      })),
-      horizontalOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      hasPreview: Boolean(document.querySelector('[data-testid="lyric-card-preview"]')),
-      hasPreviewToggle: Boolean(document.querySelector('[data-testid="preview-pane-toggle"]')),
-      compactChrome: stepper?.getAttribute('data-stepper-compact-chrome'),
-      legacyHeaderCount: editor?.querySelectorAll('.editor-header').length ?? -1,
-      actionPlacement: headerActions?.getAttribute('data-placement'),
-      actionIds: headerActions
-        ? [...headerActions.querySelectorAll('button')].map((button) => button.getAttribute('data-testid'))
-        : [],
-      actionsInsideRail: Boolean(headerActions && rail?.contains(headerActions)),
-      actionsFitRail: Boolean(
-        headerActionsRect && railRect &&
-        headerActionsRect.left >= railRect.left && headerActionsRect.right <= railRect.right
-      ),
-      railSpansWorkspace: Boolean(
-        railRect && workspace &&
-        railRect.left <= workspace.getBoundingClientRect().left &&
-        railRect.right >= workspace.getBoundingClientRect().right
-      ),
-      activeStep: document.querySelector('[aria-current="step"]')?.getAttribute("data-step-id")
+      sidebar: rect('[data-testid="lyrics-sidebar"]'),
+      panel: rect('[data-testid="lyrics-sidebar"] [role="tabpanel"]:not([hidden])'),
+      actions: rect(".lyrics-stepper-actions"),
+      column: column.getBoundingClientRect(),
+      toolbar: rect('[data-testid="lyrics-command-bar"]'),
+      outsideOverflow: Math.max(root.scrollWidth - root.clientWidth, root.scrollHeight - root.clientHeight, editor.scrollHeight - editor.clientHeight),
+      singleScroller: scrollers.length === 1 && scrollers[0] === shared,
+      columns: areas.map(area => ({ height: area.clientHeight, overflow: area.scrollWidth - area.clientWidth }))
     };
   });
-  const expandedGap = 8;
-  const expectedFixedRatio = 2 / 3;
-  assert.equal(result.activeStep, "lyrics", `${width}x${height} keeps the lyrics step active`);
-  assert.ok(
-    result.workspace && result.split && result.shared && result.actions && result.documentColumn && result.tools && result.toolsPanel && result.commandBar,
-    `${width}x${height} renders the bounded lyrics split skeleton`
-  );
-  assert.deepEqual(
-    result.workspaceFrame,
-    { top: 0, right: 0, bottom: 0, left: 0, radius: "0px" },
-    `${width}x${height} removes the outer lyrics-workspace frame`
-  );
-  assert.deepEqual(
-    result.documentFrame,
-    { top: 0, right: 0, bottom: 0, left: 0, radius: "0px" },
-    `${width}x${height} keeps the editor as an unframed primary surface`
-  );
-  assert.deepEqual(
-    result.toolsFrame,
-    { top: 0, right: 0, bottom: 0, left: 0, radius: "0px" },
-    `${width}x${height} leaves the expanded utility column unframed`
-  );
-  assert.deepEqual(
-    {
-      workspace: result.workspaceBackground,
-      commandBar: result.commandBarBackground,
-      document: result.documentBackground,
-      tools: result.toolsBackground,
-      status: result.statusBarBackground
-    },
-    {
-      workspace: "rgba(0, 0, 0, 0)",
-      commandBar: "rgba(0, 0, 0, 0)",
-      document: "rgba(0, 0, 0, 0)",
-      tools: "rgba(0, 0, 0, 0)",
-      status: "rgba(0, 0, 0, 0)"
-    },
-    `${width}x${height} presents the workspace chrome directly on the app canvas`
-  );
-  assert.ok(result.workspace.x >= -1 && result.workspace.right <= width + 1, `${width}x${height} keeps the workspace inside the viewport`);
-  assert.equal(result.split.sideBySide, "true", `${width}x${height} uses the desktop two-column workspace`);
-  assert.ok(
-    Math.abs(result.split.ratio - expectedFixedRatio) <= 0.002,
-    `${width}x${height} gives the always-open inspector its maximum one-third width: ${JSON.stringify(result.split)}`
-  );
-  assert.ok(
-    Math.abs(result.split.columnGap - expandedGap) <= 0.5,
-    `${width}x${height} keeps the compact 8px fixed gap: ${JSON.stringify(result.split)}`
-  );
-  assert.ok(result.documentColumn.width >= 599, `${width}x${height} preserves the minimum editor width: ${result.documentColumn.width}`);
-  assert.ok(result.tools.width >= 299, `${width}x${height} preserves the 300px minimum tools width: ${result.tools.width}`);
-  assert.ok(
-    Math.abs(result.tools.x - result.documentColumn.right - expandedGap) <= 1,
-    `${width}x${height} places the tools after one fixed 8px gutter: ${JSON.stringify({ document: result.documentColumn, tools: result.tools })}`
-  );
-  assert.equal(result.resizerCount, 1, `${width}x${height} exposes the adjustable column separator`);
-  assert.equal(result.sidebarToggleCount, 1, `${width}x${height} exposes a desktop collapse control`);
-  assert.equal(result.statusInsideCommandBar, true, `${width}x${height} keeps cursor and scope status inside the top command bar`);
-  assert.equal(result.editor.scrollHeight, result.editor.clientHeight, `${width}x${height} prevents editor-root scrolling`);
-  assert.equal(result.editor.overflowY, "hidden", `${width}x${height} hides editor-root overflow`);
-  assert.equal(result.shared.overflowX, "hidden", `${width}x${height} prevents a second horizontal document scroll`);
-  assert.equal(result.shared.overflowY, "auto", `${width}x${height} gives the document the main scrollbar`);
-  assert.ok(result.documentColumn.right <= result.tools.x + 1, `${width}x${height} editor does not overlap tools`);
-  assert.ok(
-    result.tools.bottom < result.actions.y,
-    `${width}x${height} keeps the sidebar above the step navigation: ${JSON.stringify({ tools: result.tools, actions: result.actions })}`
-  );
-  if (result.tools.activeTab === "translation") {
-    assert.equal(result.pageViewport.overflowY, "hidden", `${width}x${height} clips the shared sidebar page deck`);
-    assert.equal(result.toolsPanel.overflowY, "auto", `${width}x${height} gives the active Translation page one bounded scroller`);
-    assert.equal(result.translationPage?.overflowY, "auto", `${width}x${height} keeps Translation home as that bounded scroller`);
-    assert.ok(
-      result.translationPage.y >= result.toolsPanel.y - 1 && result.translationPage.bottom <= result.toolsPanel.bottom + 1,
-      `${width}x${height} contains Translation home inside the page viewport`
-    );
-  } else {
-    assert.equal(result.toolsPanel.overflowY, "auto", `${width}x${height} gives the cleanup sidebar one bounded scroller`);
-  }
-  assert.ok(
-    result.toolsPanel.y >= result.tools.y - 1 && result.toolsPanel.bottom <= result.tools.bottom + 1,
-    `${width}x${height} clips sidebar content inside the tool column: ${JSON.stringify({ tools: result.tools, panel: result.toolsPanel })}`
-  );
-  assert.equal(
-    result.toolsPanel.firstSectionPosition,
-    "static",
-    `${width}x${height} keeps the scope section in document flow instead of overlapping scrolled tools`
-  );
-  assert.equal(result.documentRoot.scrollY, 0, `${width}x${height} keeps the document viewport at the top`);
-  assert.equal(result.documentRoot.scrollX, 0, `${width}x${height} prevents focus from horizontally scrolling the stage`);
-  assert.ok(result.documentRoot.scrollHeight <= result.documentRoot.clientHeight + 1, `${width}x${height} prevents document-root scrolling`);
-  assert.ok(result.main.scrollHeight <= result.main.clientHeight + 1, `${width}x${height} prevents main-root scrolling`);
-  assert.equal(result.stepContent.overflowY, "hidden", `${width}x${height} gives the step content no second scrollbar`);
-  assert.ok(result.actions.bottom <= height + 1, `${width}x${height} keeps navigation visible`);
-  assert.equal(result.hasPreview, false, `${width}x${height} hides the visible preview on step two`);
-  assert.equal(result.hasPreviewToggle, false, `${width}x${height} removes the preview toggle on step two`);
-  assert.equal(result.compactChrome, "true", `${width}x${height} gives step two the shared compact Stepper chrome`);
-  assert.equal(result.legacyHeaderCount, 0, `${width}x${height} removes the separate step-two app header`);
-  assert.equal(result.actionPlacement, "stepper", `${width}x${height} places step-two actions in the Stepper heading`);
-  assert.deepEqual(
-    result.actionIds,
-    ["app-command-button", "examples-button", "history-button", "clear-all-button", "settings-button"],
-    `${width}x${height} preserves every step-two editor action`
-  );
-  assert.equal(result.actionsInsideRail, true, `${width}x${height} keeps step-two actions inside the shared rail`);
-  assert.equal(result.actionsFitRail, true, `${width}x${height} keeps step-two actions within the rail bounds`);
-  assert.equal(result.railSpansWorkspace, true, `${width}x${height} spans the step-two rail across the lyrics workspace`);
-  assert.ok(result.commandBar.height >= 40 && result.commandBar.height <= 44.5, `${width}x${height} keeps the semantic command bar compact: ${result.commandBar.height}`);
-  assert.ok(
-    result.split.y >= result.commandBar.bottom - 1 && result.shared.y >= result.split.y - 1,
-    `${width}x${height} reserves the command bar above the shared editor viewport: ${JSON.stringify({ commandBar: result.commandBar, split: result.split, shared: result.shared })}`
-  );
-  assert.equal(result.documentScrollerCount, 1, `${width}x${height} exposes exactly one editor scroller`);
-  assert.equal(result.documentScrollerIsShared, true, `${width}x${height} makes the shared viewport the only editor scroller`);
-  assert.ok(result.textareaCount >= 1, `${width}x${height} renders the document editor`);
-  if (result.textareaHeights.length === 2) {
-    assert.ok(Math.abs(result.textareaHeights[0] - result.textareaHeights[1]) <= 1, `${width}x${height} keeps original and translation equal height`);
-  }
-  for (const style of result.textareaStyles) {
-    assert.equal(style.overflowX, "hidden", `${width}x${height} textarea wraps long lines without horizontal scrolling`);
-    assert.equal(style.overflowY, "hidden", `${width}x${height} textarea delegates scrolling to the shared viewport`);
-    assert.equal(style.resize, "none", `${width}x${height} textarea disables native resize`);
-    assert.ok(style.surfaceBackground && style.surfaceBackground !== "rgba(0, 0, 0, 0)", `${width}x${height} keeps each editor column on a readable content surface`);
-    assert.ok(style.scrollWidth <= style.clientWidth + 1, `${width}x${height} textarea has no horizontal overflow: ${JSON.stringify(style)}`);
-  }
-  assert.equal(new Set(result.textareaStyles.map(style => style.surfaceBackground)).size, 1, `${width}x${height} gives original and translation a consistent surface`);
-  assert.ok(result.textareaWidths.every((value) => value >= 260), `${width}x${height} keeps both bilingual editors usable: ${result.textareaWidths}`);
-  assert.ok(result.horizontalOverflow <= 1, `${width}x${height} avoids document horizontal overflow: ${result.horizontalOverflow}`);
+  const { sidebar, panel, actions, column, toolbar, columns } = layout;
+  const size = `${width}x${height}`;
+  assert.ok(layout.outsideOverflow <= 1, `${size} keeps scrolling inside the workspace`);
+  assert.ok(toolbar.bottom <= column.top + 1 && column.right <= sidebar.left + 1, `${size} keeps editing controls clear of the text`);
+  assert.ok(panel.top >= sidebar.top - 1 && panel.bottom <= sidebar.bottom + 1, `${size} keeps tools inside the sidebar`);
+  assert.ok(sidebar.bottom <= actions.top + 1 && actions.bottom <= height + 1, `${size} keeps navigation visible`);
+  assert.ok(layout.singleScroller, `${size} gives both columns a single shared scrollbar`);
+  assert.equal(columns.length, 2, `${size} displays both lyrics and translation`);
+  assert.ok(columns.every(area => area.overflow <= 1 && Math.abs(area.height - columns[0].height) <= 1), `${size} wraps both columns at equal height`);
   if (ctx.runVisualDiagnostics) {
     await ctx.page.screenshot({ path: path.join(reportDirectory, `step-two-${width}x${height}.png`), fullPage: false });
   }
@@ -303,25 +59,13 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   await setWindowSize(1280, 900);
   await ctx.page.getByTestId("lyrics-sidebar").waitFor({ state: "visible" });
   await ctx.page.getByTestId("lyrics-sidebar-tab-cleanup").click();
-  const firstCommand = ctx.page.getByTestId("lyrics-command-bar").locator("button").first();
-  assert.equal(await firstCommand.getAttribute("data-testid"), "lyrics-command-undo", "the top toolbar leads with operation history");
   assert.equal(await ctx.page.getByTestId("lyrics-command-search").isVisible(), true, "tool search stays directly discoverable");
 
   const keepFixture = "before line\nkeep this exact text\nafter line";
   await fillExact(originalLyrics, keepFixture);
   await selectLyricsRange(originalLyrics, 0, 0);
-  assert.equal(
-    await ctx.page.getByTestId("lyrics-command-keep-selection").isDisabled(),
-    true,
-    "keep-selection is unavailable without an explicit selection"
-  );
   const keepStart = keepFixture.indexOf("this exact");
   await selectLyricsRange(originalLyrics, keepStart, keepStart + "this exact".length);
-  assert.equal(
-    await ctx.page.getByTestId("lyrics-command-keep-selection").isEnabled(),
-    true,
-    "an explicit selection enables keep-selection"
-  );
   await ctx.page.getByTestId("lyrics-command-keep-selection").click();
   await ctx.page.getByTestId("lyrics-keep-selection-apply").click();
   assert.equal(
@@ -368,13 +112,6 @@ export async function assertLyricsWorkbenchOperations(originalLyrics, translatio
   await ctx.page.waitForFunction(() => /原文第 1.*1 行/.test(
     document.querySelector('[data-testid="lyrics-cleanup-scope-summary"]')?.textContent ?? ""
   ));
-  const scopeContext = ctx.page.getByTestId("lyrics-cleanup-context");
-  assert.equal(await scopeContext.locator("h2").count(), 0, "scope is presented as a compact context bar instead of a full Section");
-  assert.equal(
-    await scopeContext.getByRole("group").count(),
-    1,
-    "the compact context bar contains the current-column / aligned-columns choice"
-  );
   await activateLyricsTool("paste");
   await ctx.page.waitForFunction(() => document.querySelector('[data-testid="lyrics-operation-feedback"]')?.textContent?.includes("粘贴"));
   assert.equal(

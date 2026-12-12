@@ -68,7 +68,8 @@ await withDesktopSession(
     const card = session.page.locator('[data-export-card-host] [data-export-card="true"]').first();
     const before = await card.evaluate((node) => node.outerHTML);
     await sample("initial-dark", true, false);
-    await session.page.keyboard.press("Control+k");
+    await session.page.locator('[data-step-id="lyrics"]').click();
+    await session.page.getByTestId("lyrics-command-search").click();
     await session.page.getByTestId("lyrics-tool-query").fill("settings");
     const lightToken = () => session.page.getByTestId("lyrics-tool-palette").evaluate((node) => getComputedStyle(node).getPropertyValue("--app-text-primary"));
     const darkToken = await lightToken();

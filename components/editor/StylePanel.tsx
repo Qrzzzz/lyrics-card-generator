@@ -38,6 +38,7 @@ import type {
 } from "@/lib/types";
 
 type StylePanelProps = {
+  onLocateSeparator?: () => void;
   style: CardStyle;
   onStyleChange: (style: CardStyle) => void;
   song?: SongInfo;
@@ -53,12 +54,13 @@ export function FontSchemeSettingsPanel({
   onStyleChange,
   onFontSchemePreviewChange,
   onFontSchemeEditingChange,
+  onLocateSeparator,
   locale,
   t
 }: StylePanelProps) {
   return (
     <SettingsLayout>
-      <TypographySettings style={style} onStyleChange={onStyleChange} locale={locale} t={t} />
+      <TypographySettings onLocateSeparator={onLocateSeparator} style={style} onStyleChange={onStyleChange} locale={locale} t={t} />
       <SettingsGroup title={t("fontSchemeTitle")}>
         <p className="app-text-subtle text-xs leading-5">{t("fontSchemeDescription")}</p>
         <FontSchemePanel
@@ -161,7 +163,6 @@ export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePa
 
   return (
     <SettingsLayout>
-      <div data-setting-target="background"><BackgroundControls style={style} onStyleChange={onStyleChange} locale={locale} /></div>
       <SettingsGroup title={t("settings.canvas")}>
         <SettingsGrid data-testid="layout-settings-grid">
           <SettingsField label={t("contentType")}>
@@ -250,12 +251,13 @@ export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePa
         </SettingsGroup>
       ) : null}
 
+      <BackgroundControls style={style} onStyleChange={onStyleChange} locale={locale} />
       <BackgroundGridSettings style={style} onStyleChange={onStyleChange} locale={locale} t={t} />
     </SettingsLayout>
   );
 }
 
-export function TypographySettings({ style, onStyleChange, locale, t }: StylePanelProps) {
+export function TypographySettings({ onLocateSeparator, style, onStyleChange, locale, t }: StylePanelProps) {
   function update<K extends keyof CardStyle>(key: K, value: CardStyle[K]) { onStyleChange({ ...style, [key]: value }); }
   const alignmentControl = <SettingsField label={t("alignment")}>
     <SegmentedControl<CardAlign> aria-label={t("alignment")} value={style.align}
@@ -269,17 +271,17 @@ export function TypographySettings({ style, onStyleChange, locale, t }: StylePan
       {style.contentMode === "lyrics" ? (
         <SettingsGroup title={t("settings.typography")}>
           <SettingsGrid>
-            <SettingsField label={t("fontSize")} value={`${style.lyricFontSize}px`}>
+            <SettingsField label={t("fontSize")}>
               <PrecisionSlider locale={locale} settingId="fontSize" resetValue={60} unit="px" aria-label={t("fontSize")} min={36} max={72} value={style.lyricFontSize}
                 onValueChange={(value) => update("lyricFontSize", value)} />
             </SettingsField>
-            <SettingsField label={t("lineHeight")} value={style.lineHeight.toFixed(2)} description={t("lineHeightDescription")}>
+            <SettingsField label={t("lineHeight")} description={t("lineHeightDescription")}>
               <PrecisionSlider locale={locale} settingId="lineHeight" resetValue={1.8} aria-label={t("lineHeight")} min={LYRIC_LINE_HEIGHT_MIN} max={LYRIC_LINE_HEIGHT_MAX} step={LYRIC_LINE_HEIGHT_STEP}
                 value={style.lineHeight} onValueChange={(value) => update("lineHeight", value)} />
             </SettingsField>
             {alignmentControl}
             {style.translationEnabled ? (
-              <SettingsField label={t("translationScale")} value={style.translationScale.toFixed(2)}>
+              <SettingsField label={t("translationScale")}>
                 <PrecisionSlider locale={locale} settingId="translationScale" resetValue={0.75} aria-label={t("translationScale")} min={0.6} max={0.9} step={0.01}
                   value={style.translationScale} onValueChange={(value) => update("translationScale", value)} />
               </SettingsField>
@@ -295,7 +297,7 @@ export function TypographySettings({ style, onStyleChange, locale, t }: StylePan
                   ]}
                   aria-label={separatorCopy[locale].label} />
               <button type="button" className="app-button control-focus rounded px-2 py-1 text-xs" aria-label={productivityCopy[locale].separatorInsert}
-                onClick={() => window.dispatchEvent(new CustomEvent("lyrics-card:navigate", { detail: { step: 1, toolId: "separator", locateOnly: true } }))}>
+                onClick={onLocateSeparator} disabled={!onLocateSeparator}>
                 {productivityCopy[locale].separatorInsert}
               </button>
             </SettingsField>

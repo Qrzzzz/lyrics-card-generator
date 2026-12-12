@@ -29,7 +29,6 @@ import { validateUiFontFamily, UI_ACCENT_PRESETS, resolveUiAccentColor, normaliz
 import { hasAuthoredDocument } from "../../lib/editor/document-transactions";
 import { parsePrecisionValue } from "../../lib/precision-value";
 import { productivityCopy } from "../../lib/editor-productivity-copy";
-import { resolvePreviewCommandState, shouldLocateLyricsToolOnly } from "../../components/editor/AppCommands";
 import { loadLyricsWorkspaceCopy } from "../../components/editor/lyrics-workspace-copy";
 import * as fs from "node:fs/promises";
 import { mkdtemp, readFile, rm, writeFile, utimes, readdir } from "node:fs/promises";
@@ -864,79 +863,11 @@ test("editor-productivity", async () => {
   }
 
   const locales: Locale[] = ["en", "zh", "zh-TW", "fr", "ja", "es"];
-  for (const locale of locales) {
-    const copy = productivityCopy[locale];
-    const t = createT(locale);
-    assert.ok(copy.previewUnavailable.length > 0, `${locale} previewUnavailable copy`);
-    assert.ok(copy.previewAlwaysVisible.length > 0, `${locale} previewAlwaysVisible copy`);
-
-    const desktopPreviewStep = resolvePreviewCommandState({
-      previewAvailable: true,
-      previewAlwaysVisible: true,
-      previewVisible: true,
-      locale
-    });
-    assert.equal(desktopPreviewStep.disabledReason, copy.previewAlwaysVisible, `${locale} desktop preview disabled`);
-    assert.equal(desktopPreviewStep.label, copy.preview, `${locale} disabled preview keeps generic label`);
-
-    const nonPreviewStep = resolvePreviewCommandState({
-      previewAvailable: false,
-      previewAlwaysVisible: false,
-      previewVisible: true,
-      locale
-    });
-    assert.equal(nonPreviewStep.disabledReason, copy.previewUnavailable, `${locale} non-preview view disabled`);
-
-    const nonPreviewDesktop = resolvePreviewCommandState({
-      previewAvailable: false,
-      previewAlwaysVisible: true,
-      previewVisible: true,
-      locale
-    });
-    assert.equal(nonPreviewDesktop.disabledReason, copy.previewUnavailable, `${locale} non-preview takes precedence over wide screen`);
-
-    const guardedPreview = resolvePreviewCommandState({
-      guarded: copy.guarded,
-      previewAvailable: true,
-      previewAlwaysVisible: false,
-      previewVisible: true,
-      locale
-    });
-    assert.equal(guardedPreview.disabledReason, copy.guarded, `${locale} guard takes highest precedence`);
-
-    const narrowVisible = resolvePreviewCommandState({
-      previewAvailable: true,
-      previewAlwaysVisible: false,
-      previewVisible: true,
-      locale
-    });
-    assert.equal(narrowVisible.disabledReason, undefined, `${locale} narrow preview step enabled`);
-    assert.equal(narrowVisible.label, t("step.hidePreview"), `${locale} enabled visible preview shows Hide Preview`);
-
-    const narrowHidden = resolvePreviewCommandState({
-      previewAvailable: true,
-      previewAlwaysVisible: false,
-      previewVisible: false,
-      locale
-    });
-    assert.equal(narrowHidden.disabledReason, undefined, `${locale} narrow hidden preview enabled`);
-    assert.equal(narrowHidden.label, t("step.showPreview"), `${locale} enabled hidden preview shows Show Preview`);
-  }
-
-  // #299: cross-step separator navigation locates instead of immediately mutating line 1.
-  assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator" }, 3, true), true, "cross-step separator navigation locates tool only");
-  assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator", locateOnly: true }, 1, true), true, "explicit locateOnly flag is honored");
-  assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator" }, 1, false), true, "overlay surface separator navigation locates tool only");
-  assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "separator" }, 1, true), false, "in-step separator command runs directly at cursor");
-  assert.equal(shouldLocateLyricsToolOnly({ step: 1, toolId: "trim" }, 3, true), false, "non-separator tools keep default behavior");
-
   // #298, #301, #302, #303: verify six-locale copy completeness.
   async function verifyLocaleCopy() {
     for (const locale of locales) {
       const copy = productivityCopy[locale];
       assert.ok(copy.fetchRequiresSongLink.length > 0, `${locale} fetchRequiresSongLink copy`);
-      assert.notEqual(copy.search, "Search", `${locale} command button label avoids ambiguous Search`);
-      assert.notEqual(copy.search, "搜索", `${locale} command button label avoids ambiguous 搜索`);
       const wsCopy = await loadLyricsWorkspaceCopy(locale);
       assert.ok(wsCopy.instrumentalEmptyHint.length > 0, `${locale} instrumentalEmptyHint copy`);
       assert.ok(wsCopy.switchToLyricsMode.length > 0, `${locale} switchToLyricsMode copy`);

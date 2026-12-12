@@ -194,7 +194,7 @@ export function SongLinkParser({
           status === "success" && "status-success",
           status === "error" && "status-danger",
           status === "loading" && "status-info",
-          status === "idle" && "status-idle"
+          status === "idle" && "sr-only"
         )}
       >
         {message}

@@ -142,9 +142,6 @@ export function SongImportAside({
             >
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div>
-                  <p className="app-text-subtle text-[10px] font-semibold uppercase tracking-[0.16em]">
-                    {t("metadata")}
-                  </p>
                   <h2 className="app-text-primary mt-1 text-sm font-bold">
                     {t("songInfo")}
                   </h2>

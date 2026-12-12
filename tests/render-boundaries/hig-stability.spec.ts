@@ -163,12 +163,17 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("compact workbench keeps navigation and export reachable above the preview", async ({ page }) => {
-  await page.setViewportSize({ width: 1000, height: 700 });
+test("long lyrics leave navigation and export reachable on wide and compact screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await openEditor(page);
-  await page.getByTestId("lyrics-editor-original").fill(Array.from({ length: 24 }, (_, i) => `Line ${i}`).join("\n"));
-  await page.locator('[data-step-id="layout"]').click();
+  await page.getByTestId("lyrics-editor-original").fill(Array.from({ length: 32 }, (_, i) => `Line ${i}`).join("\n"));
+  await page.locator('[data-step-id="visual"]').click();
   const next = page.getByTestId("stepper-next-button").filter({ visible: true });
+  await expect(page.getByTestId("lyric-card-preview")).toBeVisible();
+  await expect(next).toBeInViewport({ ratio: 1 });
+
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.locator('[data-step-id="layout"]').click();
   await expect(next).toBeInViewport({ ratio: 1 });
   await page.locator('[data-step-id="export"]').click();
   const output = page.getByTestId("export-settings-panel").getByTestId("complete-export-button");

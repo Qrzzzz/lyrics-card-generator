@@ -15,6 +15,48 @@ async function search(page: Page, text: string) {
   await page.getByTestId("lyrics-tool-query").fill(text);
 }
 
+test("selection and undo feedback never push the manuscript down, including at minimum size", async ({ page }) => {
+  await openWorkbench(page);
+  const editor = page.getByTestId("lyrics-editor-original");
+  const scroll = page.getByTestId("lyrics-shared-scroll");
+  const top = () => scroll.evaluate(node => node.getBoundingClientRect().top);
+  await editor.fill("First\nSecond\nThird");
+  await page.getByTestId("lyrics-add-translation").click();
+  await page.getByTestId("lyrics-editor-translation").fill("Uno\nDos\nTres");
+  for (const width of [1280, 1024, 520]) {
+    await page.setViewportSize({ width, height: width === 520 ? 480 : 720 });
+    // Let the step labels reflow after resizing before measuring selection changes.
+    await editor.click({ trial: true });
+    await editor.press("Control+Home");
+    await expect(page.getByTestId("lyrics-command-keep-selection")).toBeHidden();
+    const initial = await top();
+    await editor.press("Control+a");
+    await expect(page.getByTestId("lyrics-command-keep-selection")).toBeInViewport();
+    await expect.poll(top).toBe(initial);
+    await page.getByTestId("lyrics-context-actions").getByRole("button", { name: "Merge lines" }).click();
+    await expect(page.getByTestId("lyrics-operation-feedback")).toBeInViewport();
+    await expect.poll(top).toBe(initial);
+    await page.getByTestId("lyrics-command-undo").click();
+    await expect(editor).toHaveValue("First\nSecond\nThird");
+  }
+});
+
+test("running cleanup in the bilingual drawer restores the transformed selection", async ({ page }) => {
+  await page.setViewportSize({ width: 1020, height: 700 });
+  await openWorkbench(page);
+  const editor = page.getByTestId("lyrics-editor-original");
+  await editor.fill("alpha  \nbeta");
+  await page.getByTestId("lyrics-add-translation").click();
+  await editor.press("Control+Home");
+  await editor.press("Shift+End");
+  await expect(page.getByTestId("lyrics-command-keep-selection")).toBeVisible();
+  await page.getByTestId("lyrics-command-search").click();
+  await page.getByTestId("lyrics-tool-result-paste").click();
+  await expect(editor).toHaveValue("alpha\nbeta");
+  await expect(editor).toBeFocused();
+  expect(await editor.evaluate((area: HTMLTextAreaElement) => area.value.slice(area.selectionStart, area.selectionEnd))).toBe("alpha");
+});
+
 test("tool registry discovers every tool and routes previews without changing the manuscript", async ({
   page
 }) => {

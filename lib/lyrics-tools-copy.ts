@@ -2,7 +2,7 @@ import type { Locale } from "@/lib/types";
 
 const copy = {
   zh: {
-    search: "搜索工具",
+    search: "搜索歌词工具",
     placeholder: "搜索名称、关键词或同义词…",
     empty: "未找到工具，试试“空行”“LRC”或“对齐”。",
     close: "关闭搜索",
@@ -16,7 +16,7 @@ const copy = {
     keyboard: "↑ ↓ 选择 · Enter 调用 · Esc 关闭"
   },
   "zh-TW": {
-    search: "搜尋工具",
+    search: "搜尋歌詞工具",
     placeholder: "搜尋名稱、關鍵字或同義詞…",
     empty: "找不到工具，試試「空行」「LRC」或「對齊」。",
     close: "關閉搜尋",
@@ -30,7 +30,7 @@ const copy = {
     keyboard: "↑ ↓ 選取 · Enter 使用 · Esc 關閉"
   },
   en: {
-    search: "Search tools",
+    search: "Search lyric tools",
     placeholder: "Search names, keywords or synonyms…",
     empty: "No tools found. Try blank lines, LRC or alignment.",
     close: "Close search",
@@ -45,7 +45,7 @@ const copy = {
     keyboard: "↑ ↓ Select · Enter Run · Esc Close"
   },
   fr: {
-    search: "Rechercher un outil",
+    search: "Outils de paroles",
     placeholder: "Nom, mot-clé ou synonyme…",
     empty: "Aucun outil trouvé. Essayez lignes vides, LRC ou alignement.",
     close: "Fermer la recherche",
@@ -60,7 +60,7 @@ const copy = {
     keyboard: "↑ ↓ Choisir · Entrée Exécuter · Échap Fermer"
   },
   ja: {
-    search: "ツールを検索",
+    search: "歌詞ツールを検索",
     placeholder: "名前・キーワード・類義語で検索…",
     empty: "ツールが見つかりません。空行、LRC、行の対応などを試してください。",
     close: "検索を閉じる",
@@ -74,7 +74,7 @@ const copy = {
     keyboard: "↑ ↓ 選択 · Enter 実行 · Esc 閉じる"
   },
   es: {
-    search: "Buscar herramientas",
+    search: "Herramientas de letras",
     placeholder: "Nombre, palabra clave o sinónimo…",
     empty: "No se encontraron herramientas. Prueba líneas vacías, LRC o alineación.",
     close: "Cerrar búsqueda",

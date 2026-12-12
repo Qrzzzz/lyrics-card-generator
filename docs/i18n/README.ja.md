@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.10.11.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.10.12.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.11.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.10.12.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.10.11 · リリースノート
+### v6.10.12 · リリースノート
 
-**2026-12-08**
+**2026-12-12**
 
-コードベース全体のスリム化リファクタリング（Phases 1–8、純減 3,608 行）を完了しました。Electron メインプロセスと `shared/` 契約を esbuild ビルドおよび Zod 宣言的バリデーションによる単一ソースの TypeScript へ全面移行し（手書き `.d.ts` 二重契約とコード生成を廃止）、エディタの中核状態・歌詞ドキュメント・デスクトップ IPC モジュールを集約し、ユーザー設定の正規化とテスト基盤を統一しました。すべての機能、UI/UX、セキュリティ境界、性能・配布予算は完全に維持されています。
+ステップ2で歌詞と訳文の編集スペースを広げました。選択範囲の操作はツールバーに、元に戻すための通知は画面下部に表示され、編集欄の位置がずれません。上部のステップ名を左揃えにし、ステップの切り替えとサイドバーの開閉を滑らかにしました。横幅の広い画面ではステップ3から書き出しまでプレビューの位置が変わりません。上部の全体検索を廃止し、最初の画面の楽曲検索は残しました。Ctrl+K はステップ2でのみ歌詞ツールの検索を開きます。
 
-[简体中文](../releases/v6.10.11.zh-CN.md) · [繁體中文](../releases/v6.10.11.zh-TW.md) · [English](../releases/v6.10.11.en.md) · [Français](../releases/v6.10.11.fr.md) · [日本語](../releases/v6.10.11.ja.md) · [Español](../releases/v6.10.11.es.md)
+[简体中文](../releases/v6.10.12.zh-CN.md) · [繁體中文](../releases/v6.10.12.zh-TW.md) · [English](../releases/v6.10.12.en.md) · [Français](../releases/v6.10.12.fr.md) · [日本語](../releases/v6.10.12.ja.md) · [Español](../releases/v6.10.12.es.md)
 
 <a id="主な機能"></a>
 

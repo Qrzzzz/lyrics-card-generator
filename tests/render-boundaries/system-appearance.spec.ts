@@ -28,7 +28,7 @@ async function open(page: Page, settings: Partial<UserSettings>, locale: Locale 
   await expect(page.locator(".app-shell")).toHaveAttribute("data-preferences-loaded", "true");
 }
 
-test("system appearance updates shell, native material request and an already-open command portal without changing the card", async ({ page }) => {
+test("system appearance updates shell, native material request and an already-open lyrics tool palette without changing the card", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await open(page, { uiThemeMode: "system" });
   await expect(page.locator("body")).toHaveAttribute("data-ui-theme", "light");
@@ -36,7 +36,8 @@ test("system appearance updates shell, native material request and an already-op
   const card = page.locator('[data-export-card-host] [data-export-card="true"]').first();
   await expect(page.getByTestId("complete-export-button")).toBeEnabled();
   const before = await card.evaluate(node => node.outerHTML);
-  await page.keyboard.press("Control+k");
+  await page.locator('[data-step-id="lyrics"]').click();
+  await page.getByTestId("lyrics-command-search").click();
   await expect(page.getByTestId("lyrics-tool-query")).toBeFocused();
   await page.getByTestId("lyrics-tool-query").fill("settings");
   const palette = page.getByTestId("lyrics-tool-palette");

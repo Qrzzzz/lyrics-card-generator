@@ -71,6 +71,7 @@ export type EditorStepHandlers = {
   onCloseAiTranslate: () => void;
   onCancelAiTranslate: () => void;
   onConfirmAiTranslate: (presetId: string, reasoning: boolean) => void | Promise<void>;
+  onGoToLyrics: () => void;
   onStyleChange: (style: CardStyle) => void;
   onFontSchemePreviewChange: (scheme: FontScheme | null) => void;
   onExportFormatChange: (format: ExportFormatId) => void;
@@ -256,8 +257,14 @@ export function useEditorSteps({
   handlers
 }: UseEditorStepsInput): SettingsStep[] {
   const [fontSchemeEditing, setFontSchemeEditing] = useState(false);
+  const separatorRequested = useRef(false);
   const [lyricsSidebarTab, setLyricsSidebarTab] = useState<LyricsSidebarTab>("cleanup");
   const h = useStableHandlers(handlers);
+  const locateSeparator = useStableEvent(() => {
+    separatorRequested.current = true;
+    setLyricsSidebarTab("cleanup");
+    h.onGoToLyrics();
+  });
   const onFontSchemeEditingChange = useStableEvent(setFontSchemeEditing);
   const songDraft = useSongInfoDraftEditor({
     song: state.song,
@@ -362,6 +369,7 @@ export function useEditorSteps({
     content: (
       <div className="h-full min-h-0">
         <LyricsWorkspace
+          separatorRequested={separatorRequested}
           lyricDocument={state.lyricDocument}
           lyrics={state.lyrics}
           lineStatus={lyricsLayout.lineStatus}
@@ -468,6 +476,7 @@ export function useEditorSteps({
     },
     content: (
       <FontSchemeSettingsPanel
+        onLocateSeparator={fontSchemeEditing ? undefined : locateSeparator}
         style={state.style}
         onStyleChange={h.onStyleChange}
         onFontSchemePreviewChange={h.onFontSchemePreviewChange}
@@ -476,7 +485,7 @@ export function useEditorSteps({
         t={t}
       />
     )
-  }), [fontSchemeEditing, h, onFontSchemeEditingChange, state.locale, state.style, t]);
+  }), [fontSchemeEditing, locateSeparator, h, onFontSchemeEditingChange, state.locale, state.style, t]);
 
   const visualStep = useMemo<SettingsStep>(() => ({
     id: "visual",

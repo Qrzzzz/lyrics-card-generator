@@ -1,8 +1,7 @@
 "use client";
 
-import { Search, History as HistoryIcon, Music2, Settings, Trash2 } from "lucide-react";
+import { History as HistoryIcon, Music2, Settings, Trash2 } from "lucide-react";
 import type { RefObject } from "react";
-import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import { importHistoryCopy } from "@/lib/import-history-copy";
 import { settingsCopy } from "@/lib/settings/copy";
@@ -55,11 +54,6 @@ export function EditorHeaderActions({
         placement === "stepper" && "editor-header-actions--stepper"
       )}
     >
-      <button type="button" className={buttonClassName} aria-label={productivityCopy[locale].commands} aria-keyshortcuts="Control+K Meta+K"
-        title={productivityCopy[locale].commands + " · Ctrl+K"} data-testid="app-command-button"
-        onClick={() => window.dispatchEvent(new Event("lyrics-card:open-commands"))}>
-        <Search className="h-4 w-4" aria-hidden="true" /><span>{productivityCopy[locale].search}</span>
-      </button>
       <button
         ref={examplesButtonRef}
         type="button"

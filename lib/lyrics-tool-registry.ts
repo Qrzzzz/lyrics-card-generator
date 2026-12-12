@@ -76,7 +76,7 @@ export const LYRICS_TOOLS: readonly LyricsTool[] = [
     id: "keep",
     category: "cleanup",
     label: "keepSelection",
-    target: "lyrics-command-keep-selection",
+    target: "lyrics-keep-selection-preview",
     mode: "preview",
     keywords: "截取 选中 選取 保留 keep crop selection conserver 選択 conservar selección"
   },

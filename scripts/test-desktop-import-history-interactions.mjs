@@ -407,16 +407,6 @@ async function setReducedMotion() {
 try {
   await launchApp({ initializeLanguage: true });
 
-  const actionIds = await page.locator('[data-testid="editor-header-actions"] > button').evaluateAll(
-    (nodes) => nodes.map((node) => node.getAttribute("data-testid"))
-  );
-  assert.deepEqual(
-    actionIds,
-    ["app-command-button", "examples-button", "history-button", "clear-all-button", "settings-button"],
-    "desktop actions omit the retired manual-save control"
-  );
-  assert.equal(await page.getByTestId("manual-save-button").count(), 0);
-
   const emptySurface = await openHistory(0);
   await page.waitForFunction(() => document.activeElement?.getAttribute("data-testid") === "history-close-button");
   assert.equal(await page.getByTestId("editor-surface").getAttribute("aria-hidden"), "true");
