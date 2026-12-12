@@ -173,7 +173,7 @@ jobs:
       - name: Preflight locked desktop runtime advisories
         run: npm run desktop-runtime-lock-audit:check
 
-      # Source tests and full Windows interactions already passed in the
+      # Source tests and the packaged Windows smoke test already passed in the
       # authorized exact-SHA main CI. Repeat only release-specific policy;
       # fresh dependency audits and tests of newly built bytes remain below.
       - name: Validate release-only policy
@@ -249,8 +249,7 @@ jobs:
           }
 
       - name: Audit packaged Electron runtime dependency closure
-        # Deterministic audit/SBOM fixtures ran in exact-SHA CI. Recompute the
-        # actual packaged closure and query current advisories for these bytes.
+        # Audit the actual packaged closure against current advisories.
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'

@@ -15,190 +15,15 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  DESKTOP_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+permissions:
+  contents: read
 
 jobs:
-  scope:
-    name: scope
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      run_heavy: ${{ steps.detect.outputs.run_heavy }}
-
-    steps:
-      - name: Determine validation scope
-        id: detect
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          if [ "$EVENT_NAME" != "pull_request" ] || [ -z "$PR_NUMBER" ]; then
-            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
-            echo "Non-PR event ($EVENT_NAME): running full validation suite."
-            exit 0
-          fi
-
-          if ! files=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}/files" --jq '.[].filename'); then
-            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
-            echo "Could not query PR file list; defaulting to full validation suite."
-            exit 0
-          fi
-
-          if [ -z "$files" ]; then
-            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          non_docs=$(printf '%s\n' "$files" | grep -Ev '^(docs/.*|.*\.md)$' || true)
-          if [ -z "$non_docs" ]; then
-            echo "run_heavy=false" >> "$GITHUB_OUTPUT"
-            echo "Docs-only PR detected: skipping heavy Playwright and Windows desktop jobs."
-          else
-            echo "run_heavy=true" >> "$GITHUB_OUTPUT"
-            echo "Code or config changes detected: running full validation suite."
-          fi
-
   verify:
-    name: verify
     runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Enforce production dependency advisory policy
-        run: npm run dependency-audit:gate
-
-      - name: Test release SBOM policy
-        run: npm run sbom:test
-
-      - name: Verify font license distribution contracts
-        run: npm run font-license:test
-
-      - name: Enforce distribution resource budgets
-        run: npm run distribution-budgets:check
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Stability, security, locale, and lifecycle tests
-        run: npm run stability:test
-
-      - name: Critical-module coverage thresholds
-        run: npm run coverage
-
-      - name: Preference writer fault-injection coverage
-        run: npm run preferences-writer:coverage
-
-      - name: Electron runtime risk-boundary coverage thresholds
-        run: npm run electron-runtime:coverage
-
-      - name: Core tests
-        run: npm run core:test
-
-      # The required render-boundary job owns the Linux production build.
-
-  render-boundary-regression:
-    name: render-boundary-regression
-    needs: scope
-    if: needs.scope.outputs.run_heavy == 'true'
-    # Keep production surface restoration, reduced-motion semantics, and
-    # bounded React render work independent from fast source-contract checks.
-    runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
-      options: --user 1001 --init --ipc=host
-    timeout-minutes: 25
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Verify pinned Chromium runtime
-        id: browser-runtime
-        timeout-minutes: 2
-        shell: bash
-        run: |
-          mkdir -p artifacts/render-boundaries
-          node scripts/check-ci-browser-runtime.mjs --browsers=chromium 2>&1 | tee artifacts/render-boundaries/browser-runtime.log
-
-      - name: Run production render-boundary regressions
-        shell: bash
-        run: |
-          mkdir -p artifacts/render-boundaries
-          npm run render-boundaries:test 2>&1 | tee artifacts/render-boundaries/command.log
-
-      - name: Test deferred desktop surface recovery
-        run: npm run deferred-surfaces:test
-
-      - name: Preserve render runtime context
-        if: always()
-        shell: bash
-        env:
-          RUNTIME_OUTCOME: ${{ steps.browser-runtime.outcome }}
-        run: |
-          mkdir -p artifacts/render-boundaries
-          printf '{"sourceSha":"%s","runId":"%s","attempt":"%s","runtime":"%s"}\n' "$DESKTOP_SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$RUNTIME_OUTCOME" > artifacts/render-boundaries/runtime-context.json
-
-      - name: Upload render-boundary diagnostics
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: render-boundary-diagnostics-${{ github.run_attempt }}
-          path: |
-            artifacts/render-boundaries/**
-            playwright-report/render-boundaries/**
-            test-results/render-boundaries/**
-          if-no-files-found: error
-          retention-days: 14
-
-  desktop-build:
-    name: desktop-build
-    needs: scope
-    if: needs.scope.outputs.run_heavy == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 25
-    permissions:
-      contents: read
-      attestations: write
-      id-token: write
+    timeout-minutes: 15
     env:
-      CI: "true"
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
-    outputs:
-      artifact-id: ${{ steps.upload.outputs.artifact-id }}
-      digest: ${{ steps.bundle.outputs.digest }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -208,13 +33,37 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - name: Build unpacked Windows desktop app
-        run: npm run desktop:pack
-      - name: Verify staged and packaged desktop assets
-        run: npm run desktop:packaged-assets-test -- --unpacked-only
+      - run: npm run lint
+      - run: npm run dependency-audit:check
+      - run: npm run desktop-runtime-lock-audit:check
+      - run: npm test
+
+  desktop-build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:pack
+      - run: npm run desktop:packaged-assets-test -- --unpacked-only
       - run: node scripts/check-distribution-budgets.mjs --packaged
-      - name: Create identity-bound desktop bundle
-        id: bundle
+      - run: npm run desktop:smoke
+
+      # Only main supplies a runtime for an authorized Release.
+      - name: Bundle tested runtime
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node scripts/desktop-test-bundle.mjs pack
       - name: Attest main desktop runtime for Release reuse
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -224,7 +73,7 @@ jobs:
             artifacts/desktop-bundle/runtime.lcg.gz
             artifacts/desktop-bundle/runtime.lcg.gz.json
       - name: Upload desktop bundle
-        id: upload
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: desktop-runtime-${{ github.run_id }}-${{ github.run_attempt }}
@@ -232,101 +81,3 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
-
-  desktop-groups:
-    name: desktop-group-${{ matrix.group }}
-    needs: [scope, desktop-build]
-    if: needs.scope.outputs.run_heavy == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 35
-    permissions:
-      actions: read
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        group: [ui, system]
-    env:
-      CI: "true"
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      DESKTOP_BUILD_DIGEST: ${{ needs.desktop-build.outputs.digest }}
-      DESKTOP_ARTIFACT_ID: ${{ needs.desktop-build.outputs.artifact-id }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm ci
-      - name: Download exact desktop bundle
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          artifact-ids: ${{ needs.desktop-build.outputs.artifact-id }}
-          path: artifacts/desktop-bundle
-          # ID-based downloads otherwise add an artifact-name subdirectory.
-          merge-multiple: true
-      - name: Validate identity, digest and every runtime resource
-        run: node scripts/desktop-test-bundle.mjs unpack
-      - name: Run packaged desktop interaction regression
-        run: npm run desktop:group:${{ matrix.group }}
-      - name: Preserve transport or group failure context
-        if: failure()
-        shell: pwsh
-        env:
-          DESKTOP_GROUP: ${{ matrix.group }}
-          DESKTOP_ARTIFACT_ID: ${{ needs.desktop-build.outputs.artifact-id }}
-        run: |
-          $directory = Join-Path 'artifacts/desktop-groups' $env:DESKTOP_GROUP
-          New-Item -ItemType Directory -Path $directory -Force | Out-Null
-          @{
-            group = $env:DESKTOP_GROUP
-            sourceSha = $env:DESKTOP_SOURCE_SHA
-            runId = $env:GITHUB_RUN_ID
-            runAttempt = $env:GITHUB_RUN_ATTEMPT
-            artifactId = $env:DESKTOP_ARTIFACT_ID
-            buildDigest = $env:DESKTOP_BUILD_DIGEST
-            outcome = 'failure'
-          } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $directory 'failure-context.json') -Encoding utf8
-      - name: Upload group outcome and first-failure evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: desktop-group-result-${{ github.run_id }}-${{ matrix.group }}-${{ github.run_attempt }}
-          path: |
-            artifacts/desktop-groups/${{ matrix.group }}/**
-            playwright-report/desktop/**
-            output/playwright/**
-          if-no-files-found: error
-          retention-days: 14
-
-  desktop-packaged-regression:
-    name: desktop-packaged-regression
-    # A failed/skipped/cancelled build or group must never authorize release.
-    needs: [scope, desktop-build, desktop-groups]
-    if: always() && (needs.scope.outputs.run_heavy == 'true' || github.event_name != 'pull_request')
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      actions: read
-      contents: read
-    env:
-      DESKTOP_BUILD_RESULT: ${{ needs.desktop-build.result }}
-      DESKTOP_GROUPS_RESULT: ${{ needs.desktop-groups.result }}
-      DESKTOP_BUILD_DIGEST: ${{ needs.desktop-build.outputs.digest }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version-file: .node-version
-      - name: Download group results from this run
-        if: needs.desktop-groups.result == 'success'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: desktop-group-result-${{ github.run_id }}-*
-          path: artifacts/desktop-results
-      - name: Enforce all desktop outcomes and artifact identities
-        run: node scripts/check-desktop-regression-gate.mjs

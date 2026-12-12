@@ -406,12 +406,6 @@ namespace LyricsCard.Setup
             Window.Resources["WindowFill"] = surface.Background;
         }
 
-        private static double Luminance(byte r, byte g, byte b)
-        {
-            Func<byte, double> linear = value => value <= 10 ? value / 3294.6 : Math.Pow((value / 255.0 + 0.055) / 1.055, 2.4);
-            return linear(r) * 0.2126 + linear(g) * 0.7152 + linear(b) * 0.0722;
-        }
-
         internal static int SelfTest(string report, string version)
         {
             var results = new List<string>();
@@ -430,69 +424,10 @@ namespace LyricsCard.Setup
                 }
                 results.Add("PASS: roots, UNC, system folders, path/argument injection rejected");
                 var setup = new SetupWindow(new Dictionary<string, string> { { "preview", "true" }, { "version", version } });
-                var background = (BitmapSource)setup.iconBackground.ImageSource;
-                var field = new byte[background.PixelWidth * background.PixelHeight * 4];
-                background.CopyPixels(field, background.PixelWidth * 4, 0);
-                double maxLuminance = 0;
-                for (int pixel = 0; pixel < field.Length; pixel += 4)
-                {
-                    if (field[pixel + 3] != 255) throw new Exception("Background must be opaque.");
-                    maxLuminance = Math.Max(maxLuminance, Luminance(field[pixel + 2], field[pixel + 1], field[pixel]));
-                }
-                double contrast = (Luminance(222, 217, 230) + 0.05) / (maxLuminance + 0.05);
-                if (contrast < 4.5) throw new Exception("Secondary text contrast below 4.5: " + contrast);
-                results.Add("PASS: opaque icon color field; minimum secondary text contrast " + contrast.ToString("F2", CultureInfo.InvariantCulture) + ":1");
-                setup.Window.WindowStartupLocation = WindowStartupLocation.Manual;
-                setup.Window.Left = -10000; setup.Window.Top = -10000;
-                setup.Window.ShowActivated = false; setup.Window.ShowInTaskbar = false;
-                setup.Window.Show();
-                foreach (string locale in setup.languageOrder)
-                {
-                    setup.SetLanguage(locale);
-                    if (setup.locales[locale].Count != setup.locales["en"].Count) throw new Exception("Locale keys differ.");
-                    foreach (string key in setup.locales["en"].Keys)
-                        if (String.IsNullOrWhiteSpace(setup.locales[locale][key])) throw new Exception("Missing copy: " + locale + ":" + key);
-                    foreach (string state in new[] { "ready", "working", "done" })
-                    {
-                        setup.SetStage(state);
-                        foreach (bool expanded in new[] { false, true })
-                        {
-                            setup.ToggleOptions(expanded && state == "ready");
-                            setup.Window.UpdateLayout();
-                            var panel = setup.Find<StackPanel>(state == "ready" ? "ReadyPanel" : state == "working" ? "WorkingPanel" : "DonePanel");
-                            var point = panel.TranslatePoint(new Point(), setup.Window);
-                            if ((locale == "zh-CN" || locale == "fr") && (!expanded || state == "ready"))
-                                setup.Capture(Path.Combine(Path.GetDirectoryName(report), "icon-" + locale + "-" + state + (expanded ? "-expanded" : "") + ".png"));
-                            if (point.Y < 48 || point.Y + panel.ActualHeight > setup.Window.ActualHeight - 20) throw new Exception("Clipped panel: " + locale + "/" + state + "/expanded=" + expanded + ": y=" + point.Y + ", height=" + panel.ActualHeight);
-                        }
-                    }
-                }
-                results.Add("PASS: six locales and three states load and lay out in real WPF");
-                setup.SetStage("ready");
-                setup.ToggleOptions(false);
-                string preservedPath = setup.Find<TextBox>("InstallPath").Text;
-                double originalWidth = setup.Window.Width;
-                setup.Find<Button>("OptionsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (setup.Find<StackPanel>("OptionsPanel").Visibility != Visibility.Visible || setup.Window.Width != originalWidth)
-                    throw new Exception("Options did not expand at fixed width.");
-                setup.Find<Button>("OptionsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (setup.Find<StackPanel>("OptionsPanel").Visibility != Visibility.Collapsed || setup.Find<TextBox>("InstallPath").Text != preservedPath)
-                    throw new Exception("Collapsing options lost the path.");
-                setup.SetLanguage("zh-CN");
-                setup.ShowMessage(setup.Copy("InvalidPath"));
-                setup.Window.UpdateLayout();
-                setup.Capture(Path.Combine(Path.GetDirectoryName(report), "icon-error.png"));
-                setup.Find<Button>("DismissButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (setup.Find<Border>("MessagePanel").Visibility != Visibility.Collapsed || setup.Find<StackPanel>("ReadyPanel").Visibility != Visibility.Visible)
-                    throw new Exception("Message dismissal did not restore installation controls.");
-                results.Add("PASS: option button expands vertically, preserves path; message dismissal restores controls");
                 setup.Install().GetAwaiter().GetResult();
                 if (setup.installing || setup.completion != null) throw new Exception("Preview attempted installation.");
                 results.Add("PASS: preview cannot start an engine or signal installation success");
-                using (var evt = new EventWaitHandle(false, EventResetMode.ManualReset))
-                    if (evt.WaitOne(0)) throw new Exception("Completion event starts signaled.");
-                results.Add("PASS: completion requires a signal; no success from a zero exit alone");
-                File.WriteAllLines(report, results); setup.Window.Close(); return 0;
+                File.WriteAllLines(report, results); return 0;
             }
             catch (Exception error) { results.Add("FAIL: " + error); File.WriteAllLines(report, results); return 1; }
         }

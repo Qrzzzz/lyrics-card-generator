@@ -19,18 +19,12 @@
 3. 运行：
 
    ```bash
-   npm run examples:generate-palettes
+   npx tsx scripts/generate-example-palettes.ts
    ```
 
 4. 脚本将封面临时写入 `tmp/example-covers/`，通过开发专用页面提取 2 至 6 个颜色，并更新 `lib/examples.ts` 的 `palette.colors`。
 5. 审阅差异，确认只提交预期的文字与颜色元数据，没有封面文件或临时目录。
-6. 运行：
-
-   ```bash
-   npx tsx scripts/test-examples.ts
-   npm run core:test
-   ```
-
+6. 在应用中打开示例，核对歌词、封面与配色并试导出。
 
 ## 呈现与交互契约
 

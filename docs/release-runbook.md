@@ -8,9 +8,8 @@
 
 ### 发布候选准备
 
-界面、文案或交互契约变化时，同步检查受影响的行为测试，例如窗口最小尺寸、
-紧凑布局顺序、提示展示位置、焦点和选区恢复。开发完成前运行相关独立场景，
-记录命令、提交与结果；完整回归继续由 CI 负责，不增加无条件本地全量门禁。
+改动影响导入、编辑、保存、导出、安全或发布行为时，更新相应测试并运行相关场景。
+界面和文案按实际用户需求验收。记录命令、提交与结果，完整回归由 CI 负责。
 PR 提交前使用[准备清单](../.github/PULL_REQUEST_TEMPLATE.md)。标准发布入口
 使用版本说明作为 PR 正文，因此 Agent 仍须遵守根目录 AGENTS.md 的准备要求。
 
@@ -105,14 +104,13 @@ Pages 有独立工作流；本入口确认桌面 Release，不声称已验证 Pa
 
 ## main 运行时复用
 
-PR/main 构建一次 unpacked 程序，由 `ui`（六个 scenario 与偏好/工作区设置）与 `system`
-（数据恢复与桌面原生能力）两个平衡后的 Windows runner 共享验证，保持全部场景覆盖。
-`scope` 作业仅在纯文档 PR（只改动 `docs/**` 或 `*.md`）时跳过重型 Playwright 与桌面任务，
-代码 PR 与 `main` push 仍完整运行全部三个必需检查（`desktop-legacy` 与 `desktop_shared_groups` 已退役）。
+PR 与 main 的 CI 均要求 `verify` 和 `desktop-build` 两项检查成功。Windows 在同一任务中
+构建并验收 unpacked 程序，只有 main 推送才为 Release 生成并上传带来源证明的运行包。
+详见[CI 与发布门禁职责](./testing/ci-gates.md)。
 
 Release 先对锁定 Electron 运行时闭包执行实时审计，尽早拒绝已知漏洞；最终
 安装包仍执行完整运行时审计。只复用授权的**同一最终 main SHA** 的成功 CI
-运行时，核验当前 attempt、三个检查、精确 artifact ID、main OIDC 来源证明、
+运行时，核验当前 attempt、两项检查、精确 artifact ID、main OIDC 来源证明、
 源码树、lockfile、测试/打包契约、Node/Electron/builder 版本及逐文件摘要。
 PR 或其他 SHA 的结果与产物不会替代最终 main 证据，即使 Git tree 相同。
 
@@ -155,24 +153,6 @@ CLI 已增加等待阶段的开始/结束时间、阶段与本次调用累计耗
 约 7 分 59 秒。PR/main/Release 的串行等待是现行授权链的成本；多轮测试修复
 是本次额外耗时的主要来源。35–40 分钟仅为本次成功路径的粗估，25–30 分钟
 是优化候选目标，均不是交付时限或硬编码 CI 性能门槛。
-
-发布入口改进优先修改 `scripts/release-cli.mjs`，复用
-`scripts/test-release-cli.mjs` 和现有 Git 元数据状态文件；不另建发布入口。
-
-- [x] 新 PR 的检查尚未登记时，在有上限的登记等待期内继续等待，并输出原因；
-  不把所有 CLI 非零退出都吞成等待。权限、认证、网络及格式错误明确报错。
-- [x] 等待和恢复始终验证当前 PR head、check/run SHA 与 attempt；旧提交成功、
-  缺失检查、失败、取消或跳过的必需检查不能授权合并或发布。
-- [x] 输出阶段开始时间、累计耗时、run URL 和失败 job/step；进度只由发布进程
-  统一查询，不引入另一个并行轮询进程，不记录凭证或用户数据。
-- [x] 若持久化新增进度字段，旧状态兼容；恢复后重新读取远端证据，不凭本地
-  完成标记跳过检查，也不重复创建 PR、合并、推送标签或触发 Release。
-- [x] 为登记延迟、登记超时、认证失败、head 变化、缺失/失败检查、恢复与
-  重复调用增加确定性用例；验证现有来源授权、工作流契约和 PowerShell 检查。
-
-桌面回归的分组、制品共享和稳定性验收并入
-[CI 门禁职责](./testing/ci-gates.md#桌面回归实施与观测)。上述勾选仅表示本地实现及确定性用例，
-不表示远端 CI/发布验证或 Issue 已关闭。至少三次发布的耗时与首次通过率仍待观测。
 
 PR 等待改用 Actions REST API：精确 PR head、CI workflow、关联 PR、当前 run attempt
 及必需 jobs 一并验证。没有 run 或没有任何必需 job 时，登记等待最多 10 分钟；

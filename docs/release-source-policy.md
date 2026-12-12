@@ -55,8 +55,7 @@ GitHub Release.
 
 ## Required GitHub rules
 
-The three required checks are `verify`, `render-boundary-regression`, and
-`desktop-packaged-regression`. Their ownership is described in
+The required checks are `verify` and `desktop-build`. Their ownership is described in
 [CI gate ownership](./testing/ci-gates.md). Repository rules must use the exact
 current names from `security/release-source-policy.json`.
 

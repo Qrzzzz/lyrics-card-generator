@@ -1,4 +1,4 @@
 {
-  "removeCheck": "desktop-packaged-regression",
+  "removeCheck": "desktop-build",
   "expectedError": "required_ci_not_successful"
 }

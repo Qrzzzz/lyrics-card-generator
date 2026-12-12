@@ -76,7 +76,6 @@ import { hasCurrentLandscapePlan } from "@/lib/landscape-measurement-key";
 import { EditorAILifecycle } from "@/lib/editor/ai-translation-orchestrator";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";
 import type { AISettingsSummary } from "@/lib/ai/client";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { hasAuthoredDocument } from "@/lib/editor/document-transactions";
 import type {
   SettingsPersistenceIssue,
@@ -96,7 +95,6 @@ const reducedSurfaceTransition: Transition = {
 };
 
 export function LyricEditor() {
-  recordRenderBoundary("LyricEditor");
   const [store] = useState(createEditorStore);
   const storeState = useEditorSelector(store, (s) => s);
   const {

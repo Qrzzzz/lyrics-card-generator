@@ -9,7 +9,6 @@ This is the English development entry point for Lyrics Card Generator and is lin
 - Git.
 - Node.js 22, matching CI and release workflows, with the bundled npm.
 - Windows 10/11 x64 for building and validating Windows desktop artifacts. The Web app and most pure Node.js tests can run elsewhere, but that does not validate desktop artifacts.
-- The relevant Playwright Chromium runtime for browser tests.
 
 The project does not require a repository-level `.env` file. AI provider URLs, models, and API keys are managed in app settings. Never place real secrets in source files, fixtures, logs, or commits.
 
@@ -23,12 +22,6 @@ npm ci
 
 Use `npm install` when intentionally changing dependencies in an existing checkout. Prefer `npm ci` for normal checkouts, CI reproduction, and clean verification because it follows `package-lock.json` exactly.
 
-Install browser runtimes when needed:
-
-```bash
-npx playwright install chromium
-```
-
 ## Start development
 
 ### Desktop renderer development server
@@ -40,7 +33,8 @@ npm run dev
 Open `http://localhost:3000`. If the `.next` cache appears stale or damaged, use:
 
 ```bash
-npm run dev:clean
+node scripts/clean-next-cache.mjs
+npm run dev
 ```
 
 
@@ -79,43 +73,19 @@ These variables govern only the app mutation origin. AI provider Base URL policy
 | `components/` | Editor, preview, settings, and shared React components |
 | `lib/` | Document transactions, parsers, export, safe fetch, layout, and style logic |
 | `electron/` | Electron main process, preload, IPC, security boundaries, and desktop persistence |
-| `config/` | Playwright and dedicated TypeScript configurations |
+| `config/` | TypeScript configuration |
 | `scripts/` | Builds, regressions, audits, artifact checks, and maintenance tools |
-| `tests/` | Playwright tests and test resources |
 | `public/` | Runtime icons, fonts, and matching licenses |
 | `docs/` | Development, maintenance, security, testing, and release documentation |
 
-## Day-to-day verification
-
-Choose the smallest complete set that matches the change:
+## Daily checks
 
 ```bash
-npm run typecheck
 npm run lint
-npm run core:test
-npm run build
+npm test
 ```
 
-- Markdown-only changes: at minimum check links, heading structure, and `git diff --check`.
-- Parser, transaction, export, or security changes: run the focused test and `core:test`.
-- Electron changes: add `stability:test`, `electron-runtime:coverage`, or the relevant packaged interaction test.
-- Accessibility or responsive UI changes: run `a11y:test` and the relevant Playwright suite.
-
-The main static and Node.js CI gate is:
-
-```bash
-npm run dependency-audit:gate
-npm run sbom:test
-npm run font-license:test
-npm run typecheck
-npm run lint
-npm run stability:test
-npm run coverage
-npm run electron-runtime:coverage
-npm run core:test
-```
-
-The required render-boundary job owns the Linux production build. Browser and Windows packaging gates also run separately. A local `build` alone is not equivalent to full CI. See [CI gate ownership](./testing/ci-gates.md) for deduplication and release-stage evidence reuse.
+`npm test` builds the Electron modules first. For desktop import, editing, draft recovery or export changes, run `npm run desktop:pack` followed by `npm run desktop:smoke` on Windows. See [CI gate ownership](./testing/ci-gates.md) for dependency audits, packaged assets and release verification.
 
 ## Windows desktop builds
 
@@ -136,71 +106,11 @@ This creates the sole Windows x64 NSIS Setup artifact, `release/Lyrics.Card.Gene
 - `dist-desktop/app/`: minimal Electron app and packaging manifest.
 - `release/`: final or inspectable Windows artifacts.
 
-Treat `dist-desktop/` and `release/` as generated output, not source. See the [desktop maintenance guide](./desktop.md) for architecture, runtime boundaries, and artifact acceptance.
-
-## Common scripts
-
-### Build and static checks
-
-| Command | Purpose |
-| --- | --- |
-| `npm run clean:next` | Remove the `.next` cache |
-| `npm run dev` / `dev:clean` | Start Web development, with optional cache cleanup |
-| `npm run build` / `start` | Build and start production-mode Next.js |
-| `npm run typecheck` | Check Web and Electron TypeScript |
-| `npm run electron:typecheck` | Check only the Electron TypeScript project |
-| `npm run lint` | Run ESLint with zero warnings allowed |
-
-### Core, security, and stability
-
-| Command | Purpose |
-| --- | --- |
-| `npm run core:test` | Main pure-function, layout, font, settings, parser, and UI contract regressions |
-| `npm run p0:test` | Safe fetch, API boundary, transaction, and export P0 gates |
-| `npm run stability:test` | Settings, lifecycle, localization, Electron static, and workflow regressions |
-| `npm run coverage` | Enforce critical-module coverage thresholds |
-| `npm run electron-runtime:coverage` | Enforce per-file coverage for Electron risk boundaries |
-| `npm run security:test` | Test Safe Fetch and network security boundaries |
-| `npm run request-boundary:test` | Test application API origin and format boundaries |
-| `npm run transactions:test` | Test document, AI translation, and desktop cancellation transactions |
-| `npm run export:test` / `export-readiness:test` | Test immutable export transactions and export gates |
-| `npm run parse:test` | Test supported music-platform link parsing |
-| `npm run music-search:normalize-test` | Test NetEase search-result normalization |
-| `npm run music-search:test` | Run the live-network NetEase search test; it is not an offline deterministic gate |
-
-### Visual, browser, and performance
-
-| Command | Purpose |
-| --- | --- |
-| `npm run palette:test` | Test album-art palette extraction |
-| `npm run color-field:test` | Test the spatial color field |
-| `npm run background-composition:test` | Run the deterministic background composition matrix |
-| `npm run background-composition:benchmark` | Run the large-canvas browser benchmark and diagnostics |
-| `npm run render-boundaries:test` | Build and run production render-boundary regressions |
-| `npm run deferred-surfaces:test` | Test recovery of deferred editor surfaces |
-| `npm run a11y:test` | Run the axe accessibility gate |
-| `npm run click-spark:test` | Test Click Spark animation boundaries |
-
-### Desktop, assets, and release helpers
-
-| Command | Purpose |
-| --- | --- |
-| `npm run desktop:interaction-test` | Packaged single-instance, startup-origin, settings, and import-history regressions |
-| `npm run desktop:final-artifact-smoke` | Install, launch, verify, close, and uninstall the final Setup bytes; reject extra executables |
-| `npm run desktop:packaged-assets-test` | Verify packaged static assets and the runtime manifest |
-| `npm run desktop:startup-test` / `desktop:startup-benchmark` | Test or measure packaged-server startup |
-| `npm run desktop:size` | Audit desktop artifact size |
-| `npm run examples:generate-palettes` | Regenerate example palettes from temporary development covers |
-| `npm run readme:media` / `readme:media:check` | Generate or verify README screenshots and example cards |
-| `npm run font-license:test` | Verify font and license distribution contracts |
-| `npm run dependency-audit:gate` | Enforce the production dependency advisory policy |
-| `npm run sbom:prepare` / `sbom:inspect -- <file>` | Prepare and inspect the release SBOM runtime view |
-
-Additional diagnostics and focused regressions remain in `package.json`. Read the matching file under `scripts/` before invoking an unfamiliar command so you know whether it expects packaged artifacts, browsers, network access, or extra arguments.
+See the [desktop maintenance guide](./desktop.md) for packaging and release checks.
 
 ## Commit and PR checklist
 
 1. Keep the change focused; do not modify versions or release notes incidentally.
 2. Run scope-appropriate checks and record expensive or platform-specific gates that were not run.
-4. Check `git diff --check`, documentation links, generated files, and secrets.
-5. In the PR body, state the change, verification results, and anything left for CI or Windows-only execution.
+3. Check `git diff --check`, documentation links, generated files, and secrets.
+4. In the PR body, state the change, verification results, and anything left for CI or Windows-only execution.

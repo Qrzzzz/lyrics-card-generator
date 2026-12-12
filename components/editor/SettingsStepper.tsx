@@ -12,7 +12,6 @@ import {
 import {
   usePreviewWorkbenchSplit
 } from "@/components/editor/hooks/useResizableSplit";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { MotionPresence, useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { StarBorder } from "@/components/ui/StarBorder";
 import { getReadableForegroundColor } from "@/lib/contrast-color";
@@ -194,7 +193,6 @@ export function SettingsStepper({
   workbenchResizeLabel = "Resize settings and preview panes",
   onNavigationBlocked
 }: SettingsStepperProps) {
-  recordRenderBoundary("Stepper");
   const reduceMotion = Boolean(useAppReducedMotion());
   const previousStepRef = useRef(currentStep);
   const previousStep = previousStepRef.current;

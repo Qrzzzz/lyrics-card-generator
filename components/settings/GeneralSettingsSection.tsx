@@ -3,7 +3,6 @@
 import { SettingsGrid } from "@/components/ui/SettingsLayout";
 import { LanguageSettingsSection } from "@/components/settings/LanguageSettingsSection";
 import { SettingsGroup, SettingsRow } from "@/components/settings/SettingsLayout";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { ActionButton, FieldLabel, SelectField, ToggleRow } from "@/components/ui/controls";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import {
@@ -34,7 +33,6 @@ export function GeneralSettingsSection({
   onLocaleChange: (locale: Locale) => void;
   onChange: (settings: UserSettings, options?: AppPreferencesPersistenceOptions) => void;
 }) {
-  recordRenderBoundary("SettingsGeneral");
   const historyCopy = importHistoryCopy[locale];
 
   function historyLimitRank(limit: ImportHistoryLimit) {

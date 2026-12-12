@@ -4,7 +4,6 @@ import { SettingsGroup } from "@/components/settings/SettingsLayout";
 import { InterfaceTextSize } from "@/components/settings/InterfaceTextSize";
 import { ColorSwatches, CustomColorInput } from "@/components/ui/ColorPicker";
 import { useEffect, useState } from "react";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { ActionButton, FieldLabel, SegmentedControl, TextInput, ToggleRow } from "@/components/ui/controls";
 import { normalizeHexColor, UI_ACCENT_PRESETS, validateUiFontFamily } from "@/lib/settings/user-settings";
 import type { UiAccentMode, UiAccentPresetId, UiThemeMode, UiTitlebarStyle, UserSettings } from "@/lib/settings/types";
@@ -46,7 +45,6 @@ export function AppearanceSettingsSection({
   onChange: (settings: UserSettings) => void;
   isDesktopShell: boolean;
 }) {
-  recordRenderBoundary("SettingsAppearance");
   const [uiFontInput, setUiFontInput] = useState(settings.uiFontFamily);
   const acrylicDisabled = settings.uiThemeMode === "album-dynamic";
   const uiFontValidation = validateUiFontFamily(uiFontInput);

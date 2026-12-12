@@ -17,11 +17,9 @@ export async function fileDigest(file) {
 }
 export async function desktopContractDigest(root = process.cwd()) {
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  const topScripts = (await readdir(path.join(root, 'scripts'), { withFileTypes: true })).filter(entry => entry.isFile() && /(?:desktop|electron-test-lifecycle|editor-language-test|choice-test|prepare-electron-dist|build-installer|stage-updater-runtime|release-main-runtime)/.test(entry.name)).map(entry => `scripts/${entry.name}`).sort();
-  const settingsScripts = (await readdir(path.join(root, 'scripts', 'desktop-settings'))).filter(name => name.endsWith('.mjs')).sort().map(name => `scripts/desktop-settings/${name}`);
-  const scripts = [...topScripts, ...settingsScripts];
+  const topScripts = (await readdir(path.join(root, 'scripts'), { withFileTypes: true })).filter(entry => entry.isFile() && /(?:desktop|electron-test-lifecycle|editor-language-test|prepare-electron-dist|build-installer|stage-updater-runtime|release-main-runtime|check-packaged-runtime|test-font-license-distribution)/.test(entry.name)).map(entry => `scripts/${entry.name}`).sort();
   const hash = createHash('sha256').update(JSON.stringify(packageJson.scripts));
-  for (const file of ['.github/workflows/ci.yml', '.github/workflows/release.yml', 'security/release-source-policy.json', ...scripts]) {
+  for (const file of ['.github/workflows/ci.yml', '.github/workflows/release.yml', 'security/release-source-policy.json', ...topScripts]) {
     hash.update(file); hash.update((await readFile(path.join(root, file), 'utf8')).replaceAll('\r\n', '\n'));
   }
   return hash.digest('hex');
@@ -122,14 +120,9 @@ export async function unpackBundle({ file, destination, identity, expectedDigest
   } finally { input.destroy(); }
 }
 async function main() {
-  const mode = process.argv[2]; const identity = await bundleIdentity();
-  if (mode === 'pack') {
-    const result = await packBundle({ root: path.resolve('release'), file: path.resolve('artifacts/desktop-bundle/runtime.lcg.gz'), identity });
-    if (process.env.GITHUB_OUTPUT) await writeFile(process.env.GITHUB_OUTPUT, `digest=${result.buildDigest}\ncontract=${result.contractDigest}\n`, { flag: 'a' });
-    console.log(JSON.stringify(result));
-  } else if (mode === 'unpack') {
-    const result = await unpackBundle({ file: path.resolve('artifacts/desktop-bundle/runtime.lcg.gz'), destination: path.resolve('release'), identity, expectedDigest: process.env.DESKTOP_BUILD_DIGEST });
-    console.log(JSON.stringify(result));
-  } else throw Error('Select pack|unpack');
+  if (process.argv[2] !== 'pack') throw Error('Expected pack');
+  const identity = await bundleIdentity();
+  const result = await packBundle({ root: path.resolve('release'), file: path.resolve('artifacts/desktop-bundle/runtime.lcg.gz'), identity });
+  console.log(JSON.stringify(result));
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) main().catch(error => { console.error(error.message); process.exitCode = 1; });

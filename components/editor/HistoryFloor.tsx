@@ -17,7 +17,6 @@ import {
   Trash2
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { HistoryTransferDialog } from "@/components/editor/HistoryTransferDialog";
 import { historyTransferCopy, historyTransferError } from "@/lib/history-transfer-copy";
 import { editorAutosaveCopy } from "@/lib/editor-autosave-copy";
@@ -70,7 +69,6 @@ export function HistoryFloor({
   onHistoryCleared,
   onBeforeTransfer
 }: HistoryFloorProps) {
-  recordRenderBoundary("History");
   const copy = importHistoryCopy[locale];
   const transferCopy = historyTransferCopy[locale];
   const [transferOpen, setTransferOpen] = useState(false);

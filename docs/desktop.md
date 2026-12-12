@@ -47,7 +47,7 @@ The main process validates the stable tag, exact installer name, version, size a
 
 The updater dependency closure is copied from the lockfile into `resources/updater/node_modules`, independently checked against staging, included in production dependency auditing and inventoried in the SPDX SBOM. The release workflow publishes and attests `latest.yml` alongside Setup, SBOM and `SHA256SUMS`. Its version, filename, size and SHA-512 must match the tested installer. Differential downloads are disabled, so a public blockmap is not required.
 
-Validation: `npm run updater:test`, `npm run desktop:updater-test`, `npm run updater:metadata-test`, `npm run desktop:updater-install-test`, and the existing final Windows artifact smoke. `npm run updater:network-probe` is a separate live, read-only network check. The desktop updater UI test uses real HTTP downloads and checksum verification with inert fixture bytes; it replaces the final installer call. The update-install gate uses an isolated copy of the current app labeled 0.0.0, a controlled HTTP feed and the actual target Setup. It executes the real updater/NSIS path, checks byte-identical target application files, the old process exit, one reopened application window and retained settings, then uninstalls. It refuses to overwrite an existing installation or its shortcuts. Release runs this gate before publishing. A public version-to-version upgrade still requires published metadata and a newer installed version target.
+Release runs `npm run desktop:updater-install-test` and `npm run desktop:final-artifact-smoke`. The update-install gate uses an isolated copy of the current app labeled 0.0.0, a controlled HTTP feed and the actual target Setup. It executes the real updater/NSIS path, checks byte-identical target application files, the old process exit, one reopened application window and retained settings, then uninstalls. It refuses to overwrite an existing installation or its shortcuts. Release runs this gate before publishing. A public version-to-version upgrade still requires published metadata and a newer installed version target.
 
 During an update, NSIS launches the installed executable directly through electron-builder's unelevated-user launcher. This avoids activating a rewritten Start menu shortcut, which can return success without reopening the app. Normal installer UI and shortcuts remain unchanged.
 
@@ -65,15 +65,7 @@ Earlier builds only offered a release-page link. They need one manual installati
 
 The canonical commands and environment setup are documented in the [development guide](./development.en.md). The desktop pipeline is:
 
-```text
-npm run typecheck
-        ↓
-npm run build
-        ↓
-npm run desktop:prepare
-        ↓
-electron-builder
-```
+`npm run desktop:prepare` typechecks Electron, runs the Next.js production build with type checking, then compiles and stages the desktop runtime. Both `desktop:pack` and `desktop:build` use that same preparation step.
 
 Generated locations:
 
@@ -94,51 +86,36 @@ Do not patch generated files in `dist-desktop/` or `release/`. Fix their source 
 ```bash
 npm run typecheck
 npm run lint
-npm run stability:test
-npm run electron-runtime:coverage
-npm run core:test
+npm test
 ```
-
-These gates cover Electron static policy, single-instance ownership, settings and history behavior, shutdown coordination, IPC/runtime boundaries, and shared product contracts.
 
 ### Packaged directory
 
 ```bash
 npm run desktop:pack
 npm run desktop:packaged-assets-test -- --unpacked-only
-npm run desktop:interaction-test
+node scripts/check-distribution-budgets.mjs --packaged
+npm run desktop:smoke
 ```
 
-The interaction suite expects a current unpacked build and covers single-instance behavior, startup origin, settings, and import/history flows. Rebuild before interpreting a failure against source changes.
+The smoke test uses a temporary profile and fixed provider responses. It imports a song, edits both lyric tracks, verifies recovery after restart and checks a real PNG download.
 
 ### Final Setup bytes
 
 ```bash
 npm run desktop:build
 npm run desktop:final-artifact-smoke
-npm run desktop:size
 ```
 
 Final-artifact smoke is distinct from testing `win-unpacked`: it silently installs the actual Setup bytes, launches the installed app, verifies the packaged Electron/runtime and font-license contracts, closes it, and uninstalls it. Release owns this check and rejects any extra executable, including a portable build. Ordinary Windows CI uses `desktop:pack` and tests the unpacked production app; it does not generate or install Setup. Installer-specific failures are therefore caught at release time, or by running the commands above before tagging.
-
-Optional diagnostics:
-
-```bash
-npm run desktop:startup-test
-npm run desktop:startup-benchmark
-npm run desktop:visual-diagnostic
-```
-
-Use performance and visual diagnostics for evidence, not as substitutes for deterministic pass/fail gates.
 
 ## Release acceptance
 
 Before publishing a desktop release, bind results to the exact tag commit and verify all of the following:
 
-- The standard CI, browser, accessibility, and render-boundary jobs pass.
+- Both `verify` and `desktop-build` pass on the exact main push commit.
 - The production dependency advisory gate and font-license gate pass.
 - The sole Windows x64 Setup output is produced from the tag commit.
-- Full desktop interactions pass in the required Windows CI job for that exact final main-push SHA. Release reuses this source-level result rather than running the suite a third time after PR and main CI.
 - Packaged assets pass again on the newly built release outputs, and final-artifact smoke validates the actual Setup; unpacked CI execution is not evidence of installation or uninstallation.
 - The unpacked app and installed Setup app exit without orphaned product processes, and silent uninstall succeeds.
 - Required hashes, SBOM, attestations, and release assets are generated and verified by the release workflow.
@@ -150,8 +127,8 @@ Building locally does not authorize a tag or GitHub Release and is not proof tha
 
 1. Confirm the source commit and whether `release/` was built from that commit.
 2. Delete stale generated output through the normal build scripts, then rebuild; do not hand-edit it.
-3. Run the narrow startup, static-asset, IPC, settings, or history test that matches the symptom.
-4. Distinguish a product failure from missing Playwright browsers, locked files, antivirus interference, or a stale unpacked directory.
+3. Run `npm test` for data and IPC failures or `npm run desktop:smoke` for packaged editor failures.
+4. Distinguish a product failure from locked files, antivirus interference, or a stale unpacked directory.
 5. Preserve logs and process evidence before changing the environment when the failure will be used as release evidence.
 
 The Windows build is currently unsigned, so SmartScreen may warn on first launch. That user-facing warning is not itself a startup-test failure.

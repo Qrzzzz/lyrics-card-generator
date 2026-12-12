@@ -24,22 +24,12 @@
 ## 本地构建和验证
 
 ```powershell
-npm run installer-theme:test
 npm run desktop:build
 ```
 
-`desktop:prepare` 在 Windows 上编译并嵌入 WPF 外壳。编译产物仅位于 `dist-desktop/installer`，不进入已安装应用。Windows 构建使用系统 .NET Framework C# 编译器，不引入新的 npm/NuGet 依赖。
+`scripts/prepare-electron-dist.mjs` 在 Windows 上编译并嵌入 WPF 外壳。编译产物仅位于 `dist-desktop/installer`，不进入已安装应用。Windows 构建使用系统 .NET Framework C# 编译器，不引入新的 npm/NuGet 依赖。
 
-已有 unpacked 候选时，可仅重新生成安装包；这验证安装器变更，不等同于重新验证整个应用源码：
-
-```powershell
-node scripts/build-installer-shell.mjs
-$packaged = (Resolve-Path release/win-unpacked).Path
-node node_modules/electron-builder/cli.js --win nsis --x64 --publish never --projectDir dist-desktop/app --prepackaged $packaged '-c.directories.buildResources=../../build' '-c.directories.output=../../release/minimal-installer'
-./scripts/test-custom-installer.ps1 -Installer ./release/minimal-installer/Lyrics.Card.Generator.Setup.6.2.13.exe
-```
-
-集成测试会拒绝覆盖已有安装或已有快捷方式，在临时 Unicode/空格路径执行真实新装、同版本覆盖和静默卸载。报告位于 `dist-desktop/installer/integration.txt`。所有用户/UAC、跨版本升级以及其他 Windows 版本仍需单独验收。
+CI 的 `npm run desktop:packaged-assets-test -- --unpacked-only` 会通过 `--self-test` 验证安装路径、参数和预览模式的安全边界，不执行安装。正式 Release 使用实际 Setup 验证安装、更新和卸载。
 
 仅检查界面时：
 
@@ -49,4 +39,4 @@ node node_modules/electron-builder/cli.js --win nsis --x64 --publish never --pro
 ./dist-desktop/installer/LyricsSetup.exe --preview --expanded
 ```
 
-`--preview` 禁止启动安装和应用。`--capture <绝对PNG路径>` 生成应用自己的 WPF 排版渲染和 DWM 属性回读 JSON。`installer-theme:test` 会检查六种语言、三个状态和展开布局，并输出中法文预览 PNG；截图使用不透明背景，不依赖桌面合成材质。
+`--preview` 禁止启动安装和应用。`--capture <绝对PNG路径>` 生成应用自己的 WPF 排版渲染和 DWM 属性回读 JSON。

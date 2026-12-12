@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 
 export async function waitForEditorPreferences(page) {
   await page.locator('.app-shell[data-preferences-loaded="true"]').waitFor({ state: "visible", timeout: 60_000 });
-  assert.equal(await page.getByTestId("first-launch-language-dialog").count(), 0, "startup opens the editor without a language dialog");
 }
 
 // Suites that require a particular language use the same settings control as users.

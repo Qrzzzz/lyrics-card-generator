@@ -1,6 +1,6 @@
 {
   "overrideCheck": {
-    "name": "render-boundary-regression",
+    "name": "desktop-build",
     "status": "completed",
     "conclusion": "failure"
   },

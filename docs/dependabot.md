@@ -5,8 +5,8 @@ Starting with v6.3.5, npm and GitHub Actions updates are included in the normal 
 ## Incorporate an update
 
 1. Review the PR's manifest, lockfile or pinned Actions changes. Keep unrelated product changes separate and record the PR number and head SHA in the version notes.
-2. On the integration branch, run `npm run dependencies:prepare`. This installs the exact lockfile and runs the production dependency advisory gate.
-4. Use the regular PR and release validation path. Passing dependency checks alone does not authorize a release or merge.
+2. On the integration branch, run `npm ci`, `npm run dependency-audit:check` and `npm run desktop-runtime-lock-audit:check`.
+3. Use the regular PR and release validation path. Passing dependency checks alone does not authorize a release or merge.
 
 ## v6.3.5 intake
 
@@ -20,11 +20,4 @@ PR #269 (`55acb7a5d13b23e58b4df1a9c53335eb181a4b2e`) updates the npm compatible
 group, including Next.js 15.5.29, strtok3 10.7.0 and Playwright 1.65.0. This is
 main-branch maintenance after v6.10.2, not a replacement of its published bytes.
 
-Playwright also requires the matching Noble browser image in CI and the manual
-benchmark. Both workflows and `security/ci-browser-runtime.json` use the same
-MCR manifest digest. Browser versions follow the upstream v1.65.0 manifest:
-Chromium 158.0.8127.18, Firefox 159.0 and WebKit 27.2.
-
-- Image manifest: `sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe`.
-- Browser manifest: https://github.com/microsoft/playwright/blob/v1.65.0/packages/playwright-core/browsers.json
-  source, browser and packaged desktop checks before merging.
+CI drives the packaged Electron app with Playwright. Validate Playwright upgrades with `npm run desktop:smoke` after packaging on Windows.

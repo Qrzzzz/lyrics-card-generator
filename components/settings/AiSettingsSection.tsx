@@ -18,7 +18,6 @@ import {
   Trash2
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { normalizeAIErrorMessage } from "@/components/editor/utils/normalizeAIErrorMessage";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import {
@@ -69,7 +68,6 @@ export function AiSettingsSection({
   onTestConnection: (signal: AbortSignal) => Promise<void>;
   onNavigate: (path: string[], options?: { replace?: boolean }) => void;
 }) {
-  recordRenderBoundary("SettingsAi");
   const promptCopy = getAIPromptUiCopy(locale);
   const [draftPreset, setDraftPreset] = useState<AICustomPreset | null>(null);
   const page = resolveAISettingsPage(path);

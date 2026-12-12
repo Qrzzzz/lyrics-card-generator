@@ -1,6 +1,5 @@
 import { ChevronRight, ExternalLink, FileText, Heart } from "lucide-react";
 import { UpdateButton } from "@/components/editor/UpdateButton";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import { SettingsGroup } from "@/components/settings/SettingsLayout";
 import { APP_VERSION } from "@/lib/app-version";
 import {
@@ -22,7 +21,6 @@ const EXTERNAL_LINKS = [
 ] as const;
 
 export function AboutSettingsSection({ copy, t, locale, onSupport }: { copy: typeof settingsCopy[Locale]; t: ReturnType<typeof createT>; locale: Locale; onSupport: () => void }) {
-  recordRenderBoundary("SettingsAbout");
   const licenseLinks = [
     [copy.sourceAvailableLicense, APP_LICENSE_URL],
     [copy.thirdPartyNotices, THIRD_PARTY_NOTICES_URL],

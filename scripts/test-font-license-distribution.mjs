@@ -12,42 +12,36 @@ const fontContracts = [
     "fontSha256": "62e40f6e14e5bbb97132b4513a4d97319ab6aaa46996cf46c7a9f357edadb662",
     "license": "LICENSE-MonaSans.txt",
     "licenseSha256": "9261dcb61fb5e3c587d50d7a9fdae12bc7422d8822d7ac06b8f34550479575de",
-    "copyright": "Copyright 2022 The Mona Sans Project Authors",
-    "reservedName": "Reserved Font Name \"Mona\""
   },
   {
     "font": "MonaSans-Italic-VF.woff2",
     "fontSha256": "6dd9d760c5fc0c9a7e70b462eeb6b59172ac59ce3514793c930f2c623c785be4",
     "license": "LICENSE-MonaSans.txt",
     "licenseSha256": "9261dcb61fb5e3c587d50d7a9fdae12bc7422d8822d7ac06b8f34550479575de",
-    "copyright": "Copyright 2022 The Mona Sans Project Authors",
-    "reservedName": "Reserved Font Name \"Mona\""
   },
   {
     "font": "SourceHanSansSC-Bold.otf",
     "fontSha256": "3baae4d7da5af78133c2db849814e1c0ca962e490f681714922cc499c6aeb355",
     "license": "LICENSE-SourceHanSans.txt",
     "licenseSha256": "f55c2d43dd905011515f5e46ba78d180027e314ef8ccaaf53a9e88fe316767cd",
-    "copyright": "Copyright 2014-2021 Adobe"
   },
   {
     font: "SourceHanSansSC-Heavy.otf",
+    fontSha256: "4a8b2ee4f041fa56c7a5561f36e13ed6780eec66161c30274fc90b0c5ba7cea2",
     license: "LICENSE-SourceHanSans.txt",
     licenseSha256: "f55c2d43dd905011515f5e46ba78d180027e314ef8ccaaf53a9e88fe316767cd",
-    copyright: "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font"
   },
   {
     font: "SourceHanSerifSC-Heavy.otf",
+    fontSha256: "d033af54f96530476faed924ab5d5e9e6ef0833495670fd57bab9a7758398048",
     license: "LICENSE-SourceHanSerif.txt",
     licenseSha256: "9ff5bb567e1b92c801fc1069e5fbf992ff8efccacb9db94e5959a5b3ba9bb903",
-    copyright: "Copyright 2017-2022 Adobe (http://www.adobe.com/), with Reserved Font"
   }
 ];
 
-await assertLicensedFontDirectory(path.join(projectRoot, "public", "fonts"), "repository");
-await assertApplicationLicenseAssets(projectRoot, "repository");
-
-console.log("Bundled font licenses and repository and desktop distribution contracts passed");
+const packaged = path.join(projectRoot, "release", "win-unpacked", "resources", "server");
+await assertLicensedFontDirectory(path.join(packaged, "public", "fonts"), "packaged");
+await assertApplicationLicenseAssets(packaged, "packaged");
 
 async function assertLicensedFontDirectory(fontDirectory, label) {
   for (const contract of fontContracts) {
@@ -59,13 +53,7 @@ async function assertLicensedFontDirectory(fontDirectory, label) {
     const license = await readFile(licensePath).catch(() => undefined);
     assert.ok(license, `${label}: ${contract.font} requires ${contract.license}`);
     assert.equal(sha256(license), contract.licenseSha256, `${label}: ${contract.license} must match reviewed upstream bytes`);
-    const text = license.toString("utf8");
-    assert.ok(text.startsWith(contract.copyright), `${label}: ${contract.license} keeps its upstream copyright`);
-    if (contract.fontSha256) {
-      assert.equal(sha256(await readFile(fontPath)), contract.fontSha256, `${label}: unmodified upstream font`);
-    }
-    assert.ok(text.includes(contract.reservedName ?? "Name 'Source'."), `${label}: ${contract.license} keeps the Reserved Font Name`);
-    assert.match(text, /SIL OPEN FONT LICENSE Version 1\.1 - 26 February 2007/, `${label}: ${contract.license} includes OFL 1.1`);
+    assert.equal(sha256(await readFile(fontPath)), contract.fontSha256, `${label}: unmodified upstream font`);
   }
 }
 

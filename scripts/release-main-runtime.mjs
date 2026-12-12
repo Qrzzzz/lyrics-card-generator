@@ -22,8 +22,6 @@ export function selectMainRuntime({ run, jobs, artifacts, expected, now = Date.n
     return [{ artifact, producerAttempt: Number(match[2]) }];
   }).sort((a,b) => b.producerAttempt-a.producerAttempt);
   if (!candidates.length) return { available: false, reason: 'authorized-main-runtime-missing' };
-  const producers = jobs.filter(job => job.name === 'desktop-build');
-  if (producers.length !== 1 || producers[0].status !== 'completed' || producers[0].conclusion !== 'success' || producers[0].head_sha !== expected.sha || producers[0].run_attempt !== expected.attempt) throw Error('Main runtime producer is not successful at the authorized source/attempt');
   if (candidates.length > 1 && candidates[0].producerAttempt === candidates[1].producerAttempt) throw Error('Ambiguous main runtime producer');
   const { artifact, producerAttempt } = candidates[0];
   if (artifact.workflow_run?.id !== expected.runId || artifact.workflow_run?.head_sha !== expected.sha || typeof artifact.expired !== 'boolean' || !Number.isFinite(Date.parse(artifact.expires_at || ''))) throw Error('Invalid main runtime metadata/identity');

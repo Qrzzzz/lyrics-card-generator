@@ -3,7 +3,6 @@
 import { motion, type Transition } from "framer-motion";
 import { Loader2, RotateCcw, Settings } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 import type { ToastNotifier } from "@/components/feedback/AppToast";
 import { SurfaceCloseButton } from "@/components/layout/SurfaceCloseButton";
 import { AboutSettingsSection } from "@/components/settings/AboutSettingsSection";
@@ -67,7 +66,6 @@ export function SettingsSurface({
   onNotify,
   onPersistenceIssueChange
 }: SettingsSurfaceProps) {
-  recordRenderBoundary("Settings");
   const copy = settingsCopy[locale];
   const aiCopy = getAIUiCopy(locale);
   const t = useMemo(() => createT(locale), [locale]);

@@ -45,11 +45,6 @@
       }
     }
   ],
-  "reviews": {
-    "200": []
-  },
-  "reviewerPermissions": {},
-  "reviewerPermissionErrors": [],
   "workflowRuns": {
     "workflow_runs": [
       {
@@ -87,8 +82,7 @@
     "9001": {
       "jobs": [
         { "id": 1, "name": "verify", "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "run_attempt": 2, "status": "completed", "conclusion": "success", "check_run_url": "https://api.github.example/check-runs/1" },
-        { "id": 2, "name": "render-boundary-regression", "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "run_attempt": 2, "status": "completed", "conclusion": "success", "check_run_url": "https://api.github.example/check-runs/2" },
-        { "id": 7, "name": "desktop-packaged-regression", "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "run_attempt": 2, "status": "completed", "conclusion": "success", "check_run_url": "https://api.github.example/check-runs/7" }
+        { "id": 2, "name": "desktop-build", "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "run_attempt": 2, "status": "completed", "conclusion": "success", "check_run_url": "https://api.github.example/check-runs/2" }
       ]
     }
   }

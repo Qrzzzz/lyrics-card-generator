@@ -1,32 +1,15 @@
 # 工程校验与输出治理
 
-[文档索引](./README.md)
+[文档索引](./README.md) · [CI 与发布门禁职责](./testing/ci-gates.md)
 
-6.5.9 对应 #204、#206–#212。修复以 6.5.8 为基线；本页描述维护契约，不代表已经发布或完成远端验收。
+## 验证范围
 
-## 请求与输出
+`npm test` 使用真实请求对象检查跨站请求和超大载荷的拒绝行为。网络测试用固定 DNS 结果、模拟传输和回环服务检查内网访问、重定向及凭据保护。历史和偏好测试使用临时目录，验证损坏数据恢复和写入失败后的原始数据。
 
-JSON 读取器只返回 `unknown`。AI HTTP 路由先校验对象、字段类型和长度、temperature 范围、reasoning 类型，再创建 provider 请求。已有缺失字段错误码保留；错类型统一返回 `400 invalid_request`。字节预算仍在读取阶段执行，超限返回 413。`request-boundary:test` 用真实 Request 验证负例且断言 provider 调用数为零。
+打包程序的导入、恢复和导出由 `npm run desktop:smoke` 验收。修改测试时，优先检查用户保存、恢复或导出的内容，以及未授权操作是否被阻止。
 
-图片代理将客户端 signal 传到 safeFetch，取消返回 499。`image-proxy:test` 覆盖预先取消、DNS、headers 和受控本地 socket 的 body 取消；本地 socket 仅是测试传输映射，产品 SSRF 策略不变。此证据不代表真实远端压力测试。
+## 构建产物和依赖
 
+`node scripts/list-output-cleanup.mjs` 列出本地输出清理候选。清理前核对路径并保留验收证据。
 
-## 测试与覆盖范围
-
-`npm run desktop:scenario-test -- --scenario=search` 可单独运行 search、song-import、examples、fonts、titlebar、lyrics-input。每个子进程重新启动应用并创建独立 userData，不继承其他场景的数据；不带参数依次运行六个隔离场景。lyrics-input 包含输入后立即更改选区的恢复竞争回归。`desktop:image-output-test` 另以独立 userData 检查真实 PNG/WebP/JPG 下载、解码格式、尺寸与快照卸载。原 `desktop:interaction-test` 连续流程作为过渡保留，像素和耗时诊断仍 opt-in。
-
-请求 schema 的错类型/超长负例、导出 late-block/mount failure/timeout 和草稿恢复负例属于行为检查。AI 传输逻辑从 main 导出为 `electron/ai-translation.js`，重定向回归直接调用该服务，取消 AST/new Function 抽取。偏好写入使用 `electron/app-preferences-writer.js`，直接校验原子文件、修订号/时间戳、并发、保存失败、队列恢复和损坏文件恢复。源码接线断言仅证明接线，不能替代运行行为。轮询间隔和受控慢 provider fixture 是调度工具；判断完成须依赖可观测状态。
-
-CI 的 `coverage` 只统计 `lib/settings/app-preferences-reconciliation.ts` 和 `lib/ai/error-copy.ts`。`electron-runtime:coverage` 只统计 package.json 中列出的 preload、IPC、URL、保存、历史、启动和 AI registry 模块，并按文件设置阈值。另有 `preferences-writer:coverage` 专门统计 `electron/app-preferences-writer.js`，门槛为语句/行/函数 90%、分支 80%；真实文件、并发、写入失败和重试注入覆盖其风险分支。这些都不是全仓覆盖率；schema 与恢复负例的证据单独报告。
-
-## 缓存与资源预算
-
-
-
-
-## 仓库与政策文档
-
-
-`npm run output:cleanup-candidates` 只列出 output 下候选及绝对路径，不删除文件。实际清理必须另行核对路径、备份/回收并保留原始验收证据和进程锁定文件。
-
-依赖豁免以 `security/npm-audit-exceptions.json` 为权威。当前文档标记区由 `dependency-docs:test` 检查；新增和撤销豁免的负例都会阻止漂移。#150 和原到期日保留在历史段；实时安全状态须由 registry audit 判断。
+生产依赖豁免以 `security/npm-audit-exceptions.json` 为准，实时检查见[依赖审计策略](./security/dependency-advisory-policy.md)。

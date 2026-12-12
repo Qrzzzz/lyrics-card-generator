@@ -21,7 +21,7 @@ This directory contains durable development, maintenance, testing, security, and
 
 ## 安全与测试 / Security and testing
 
-- [工程校验与输出治理](./engineering-validation.md)：请求 schema、共享导出、隔离场景、资源预算及文档政策。
+- [工程校验与输出治理](./engineering-validation.md)：请求、数据恢复、桌面验收与输出清理。
 
 - [CI 与发布门禁职责](./testing/ci-gates.md)
 - [Dependency advisory policy](./security/dependency-advisory-policy.md)

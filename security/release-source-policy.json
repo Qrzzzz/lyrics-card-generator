@@ -7,7 +7,6 @@
   "trustedReviewers": [],
   "requiredChecks": [
     "verify",
-    "render-boundary-regression",
-    "desktop-packaged-regression"
+    "desktop-build"
   ]
 }

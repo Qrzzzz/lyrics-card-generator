@@ -15,7 +15,6 @@ import type { Locale } from "@/lib/types";
 import { resolveExportSafetyMessage } from "@/lib/export-transaction";
 import { EXPORT_FORMAT_OPTIONS, type ExportFormatId, type ExportQualityId } from "@/lib/settings/types";
 import type { createT } from "@/lib/i18n";
-import { recordRenderBoundary } from "@/components/editor/render-boundary-diagnostics";
 
 export function ExportPanel({
   t,
@@ -48,7 +47,6 @@ export function ExportPanel({
   outputFailure?: ImageOutputFailure | null;
   onRetryOutput?: () => void | Promise<void>;
 }) {
-  recordRenderBoundary("ExportPanel");
   const readiness = useOptionalExportCardReadinessSnapshot(readinessStore);
   const resolvedBlockingMessage = blockingMessage ?? (
     readiness?.blockingReason
