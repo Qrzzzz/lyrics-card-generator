@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type Transition } from "framer-motion";
 import { Download } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { useRef } from "react";
@@ -10,6 +10,7 @@ import {
   type ExportCardReadinessStore
 } from "@/components/editor/hooks/useExportCardReadiness";
 import {
+  resolvePreviewWorkbenchTrack,
   usePreviewWorkbenchSplit
 } from "@/components/editor/hooks/useResizableSplit";
 import { MotionPresence, useAppReducedMotion } from "@/components/motion/AppMotionProvider";
@@ -171,12 +172,17 @@ function StepActions({
   );
 }
 
-function getStepperMotion(reduceMotion: boolean) {
+function getStepperMotion(reduceMotion: boolean, isWorkbenchPanelTransition: boolean) {
+  const workbenchTransition: Transition = reduceMotion
+    ? reducedMotionTransition
+    : { type: "spring", stiffness: 190, damping: 30, mass: 1.02 };
   return {
     variants: stepPanelVariants(reduceMotion),
     workbenchStepVariants: workbenchStepPanelVariants(reduceMotion),
     transition: reduceMotion ? reducedMotionTransition : { duration: motionDurations.normal, ease: motionEasings.standard },
     workbenchStepTransition: reduceMotion ? reducedMotionTransition : { duration: motionDurations.slow, ease: motionEasings.emphasized },
+    workbenchTransition,
+    workbenchLayoutTransition: reduceMotion ? reducedMotionTransition : isWorkbenchPanelTransition ? workbenchTransition : { duration: 0 }
   };
 }
 
@@ -211,7 +217,11 @@ export function SettingsStepper({
   const workbenchSplit = usePreviewWorkbenchSplit(isPreviewWorkbench);
   const exportStep = steps[steps.length - 1] ?? activeStep;
   const isExportWorkbench = isPreviewWorkbench && currentStep === steps.length - 1;
-  // Keep the last settings panel mounted so export does not reset its local state.
+  const wasExportWorkbench = isPreviewWorkbench && previousStep === steps.length - 1;
+  const isWorkbenchPanelTransition = previousStep !== currentStep && (isExportWorkbench || wasExportWorkbench);
+  const workbenchTrack = resolvePreviewWorkbenchTrack(workbenchSplit.geometry, isExportWorkbench);
+
+  // Retain the last preview settings panel while the export panel slides into its track position.
   const lastPreviewSettingsStepRef = useRef<SettingsStep | null>(null);
   if (isPreviewWorkbench && !isExportWorkbench) {
     lastPreviewSettingsStepRef.current = activeStep;
@@ -219,7 +229,8 @@ export function SettingsStepper({
   const workbenchSettingsStep = lastPreviewSettingsStepRef.current ?? steps[Math.max(0, steps.length - 2)] ?? activeStep;
   const workbenchSettingsStepIndex = Math.max(0, steps.indexOf(workbenchSettingsStep));
   const markerForegroundColor = getReadableForegroundColor(themeColor);
-  const motionSpec = getStepperMotion(reduceMotion);
+  const motionSpec = getStepperMotion(reduceMotion, isWorkbenchPanelTransition);
+
   const stepLayout = useBalancedStepperLayout({
     containerRef: stepsGridRef,
     measureRef: stepsMeasureRef,
@@ -380,15 +391,24 @@ export function SettingsStepper({
           data-export-active={isExportWorkbench ? "true" : "false"}
           data-settings-ratio={workbenchSplit.geometry.ratio.toFixed(4)}
         >
-          <div
+          <motion.div
             className="preview-workbench-track grid min-w-0 items-stretch"
             data-testid="preview-workbench-track"
             data-export-active={isExportWorkbench ? "true" : "false"}
-            style={workbenchSplit.isDesktop && workbenchSplit.geometry.viewportWidth > 0 ? {
-              gridTemplateColumns: `${workbenchSplit.geometry.settingsWidth}px minmax(0, 1fr)`
-            } : undefined}
+            initial={false}
+            animate={{
+              x: isExportWorkbench
+                ? workbenchSplit.geometry.viewportWidth > 0
+                  ? workbenchTrack.offset
+                  : "calc(-50% - 0.625rem)"
+                : 0,
+              ...(workbenchSplit.isDesktop && workbenchSplit.geometry.viewportWidth > 0
+                ? { gridTemplateColumns: `${workbenchTrack.editorWidth}px ${workbenchTrack.previewWidth}px ${workbenchTrack.exportWidth}px` }
+                : {})
+            }}
+            transition={{ x: motionSpec.workbenchTransition, gridTemplateColumns: motionSpec.workbenchLayoutTransition }}
           >
-            {/* Keep the preview in the same column across the last four steps. */}
+            {/* Offscreen track panels stay mounted for motion continuity but must remain inert. */}
             <div
               id="preview-workbench-settings-panel"
               className="preview-workbench-panel preview-workbench-editor flex min-w-0 flex-col gap-4"
@@ -437,9 +457,9 @@ export function SettingsStepper({
               <div className="relative min-w-0">{exportStep.content}</div>
               <StepActions {...sharedActionsProps} step={exportStep} stepIndex={steps.length - 1} />
             </div>
-          </div>
+          </motion.div>
           {workbenchSplit.isDesktop && !isExportWorkbench && workbenchSplit.geometry.viewportWidth > 0 ? (
-            <div
+            <motion.div
               {...workbenchSplit.separatorProps}
               role="separator"
               aria-label={workbenchResizeLabel}
@@ -454,10 +474,10 @@ export function SettingsStepper({
               className="preview-workbench-resizer"
               data-testid="preview-workbench-resizer"
               data-dragging={workbenchSplit.isDragging ? "true" : "false"}
-              style={{
-                left: workbenchSplit.geometry.settingsWidth,
-                width: workbenchSplit.geometry.gap
-              }}
+              initial={wasExportWorkbench ? { left: workbenchSplit.geometry.usableWidth / 2 } : false}
+              animate={{ left: workbenchSplit.geometry.settingsWidth }}
+              transition={motionSpec.workbenchLayoutTransition}
+              style={{ width: workbenchSplit.geometry.gap }}
             />
           ) : null}
         </div>
