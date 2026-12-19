@@ -104,7 +104,7 @@ Pages 有独立工作流；本入口确认桌面 Release，不声称已验证 Pa
 
 ## main 运行时复用
 
-PR 与 main 的 CI 均要求 `verify` 和 `desktop-build` 两项检查成功。Windows 在同一任务中
+发布候选的 PR 与 main CI 均要求 `verify` 和 `desktop-build` 两项检查成功。仅改文档等跳过 Windows 的提交不能直接用于发布。Windows 在同一任务中
 构建并验收 unpacked 程序，只有 main 推送才为 Release 生成并上传带来源证明的运行包。
 详见[CI 与发布门禁职责](./testing/ci-gates.md)。
 

@@ -9,10 +9,9 @@ on:
       - main
   workflow_dispatch:
 
-# Supersede stale runs for the same branch or pull request while keeping
-# unrelated validation independent.
+# A manual check must not cancel the push run required for release authorization.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -22,23 +21,51 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      desktop: ${{ steps.changes.outputs.desktop }}
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Check for desktop changes
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          desktop=true
+          # Compare the whole push, or only the PR's changes since its merge base.
+          # Manual runs and unavailable bases always get full validation.
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+              BASE=$(git merge-base "$BASE" HEAD)
+            fi
+            if git diff --quiet --no-renames "$BASE" HEAD -- . \
+              ':(exclude)docs/**' ':(exclude)README*' ':(exclude)promo/**' \
+              ':(exclude).github/*.md'; then
+              desktop=false
+            fi
+          fi
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck:electron
+      - run: npm run distribution-budgets:check
       - run: npm run dependency-audit:check
       - run: npm run desktop-runtime-lock-audit:check
       - run: npm test
 
   desktop-build:
+    needs: verify
+    if: needs.verify.outputs.desktop == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
@@ -56,9 +83,9 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
-      - run: npm run desktop:pack
+      - run: npm run desktop:pack:dir
       - run: npm run desktop:packaged-assets-test -- --unpacked-only
-      - run: node scripts/check-distribution-budgets.mjs --packaged
+      - run: node scripts/check-distribution-budgets.mjs --packaged-only
       - run: npm run desktop:smoke
 
       # Only main supplies a runtime for an authorized Release.
