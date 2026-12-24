@@ -650,7 +650,7 @@ export function LyricEditor() {
                 scale: isEditorSurfaceActive ? 1 : shouldReduceMotion ? 1 : 0.985
               }}
               initial={false}
-              inert={!isEditorSurfaceActive || (isDesktopShell && !autosave.ready) ? true : undefined}
+              inert={!isEditorSurfaceActive || (isDesktopShell && !autosave.ready && autosave.status !== "error") ? true : undefined}
               transition={activeSurfaceTransition}
               onAnimationStart={() => {
                 editorSurfaceRef.current?.setAttribute("data-surface-work", "running");
@@ -667,69 +667,60 @@ export function LyricEditor() {
                 }
               }}
             >
-              <div
-                className={cn(
-                  "grid min-w-0 max-w-full gap-5",
-                  isLyricsWorkspace && "h-full min-h-0 grid-rows-[minmax(0,1fr)] gap-2"
-                )}
+              <MotionPanel
+                className="grid h-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)]"
                 data-editor-presentation={activePresentation}
                 data-lyrics-viewport-mode={isLyricsWorkspace ? "immersive" : undefined}
               >
-                <div className={cn("grid min-w-0 max-w-full gap-5", isLyricsWorkspace && "h-full min-h-0")}>
-                  <MotionPanel
-                    className={cn(
-                      "grid min-w-0 gap-4",
-                      isLyricsWorkspace && "h-full min-h-0",
-                      "order-1"
-                    )}
-                  >
-                    <SettingsStepper
-                      steps={settingsSteps}
-                      currentStep={currentStep}
-                      onStepChange={changeEditorStep}
-                      backText={t("step.back")}
-                      nextText={t("step.next")}
-                      themeColor={resolvedAccentColor}
-                      compactChrome
-                      workbenchResizeLabel={t("step.resizeWorkbench")}
-                      onNavigationBlocked={(message) => showToast(message, "warning")}
-                      headerActions={
-                        <EditorHeaderActions
-                          locale={state.locale}
-                          density="compact"
-                          placement="stepper"
-                          onOpenExamples={openExamples}
-                          onOpenHistory={isDesktopShell ? openHistory : undefined}
-                          onClearAll={clearAllContent}
-                          onOpenSettings={openSettings}
-                          examplesButtonRef={examplesButtonRef}
-                          historyButtonRef={historyButtonRef}
-                          settingsButtonRef={settingsButtonRef}
-                        />
-                      }
-                      companionAside={
-                        showVisiblePreview ? (
-                          <PreviewPane
-                            isPreviewVisible={isPreviewVisible}
-                            onPreviewVisibleChange={(updater) => store.dispatch({ type: "SET_PREVIEW_VISIBLE", updater })}
-                            song={parsedState.song}
-                            lyricDocument={parsedState.lyricDocument}
-                            style={parsedState.style}
-                            coverArtwork={parsedState.coverArtwork}
-                            cardRef={previewCardRef}
-                            fontSchemePreview={fontSchemePreview}
-                            clearTransitionKey={clearTransitionKey}
-                            measurementKey={previewMeasurementKey}
-                            pressureEnabled={currentStep >= 2 && userSettings.previewMotionEnabled}
-                            locale={state.locale}
-                            t={t}
-                          />
-                        ) : activeSettingsStep?.aside
-                      }
+                <SettingsStepper
+                  pendingDraft={isDesktopShell && !autosave.ready}
+                  notices={isDesktopShell && (
+                    <AppNotifications notices={importantNotices} closeLabel={noticeCopy.close} />
+                  )}
+                  steps={settingsSteps}
+                  currentStep={currentStep}
+                  onStepChange={changeEditorStep}
+                  backText={t("step.back")}
+                  nextText={t("step.next")}
+                  themeColor={resolvedAccentColor}
+                  compactChrome
+                  workbenchResizeLabel={t("step.resizeWorkbench")}
+                  onNavigationBlocked={(message) => showToast(message, "warning")}
+                  headerActions={
+                    <EditorHeaderActions
+                      locale={state.locale}
+                      density="compact"
+                      placement="stepper"
+                      onOpenExamples={openExamples}
+                      onOpenHistory={isDesktopShell ? openHistory : undefined}
+                      onClearAll={clearAllContent}
+                      onOpenSettings={openSettings}
+                      examplesButtonRef={examplesButtonRef}
+                      historyButtonRef={historyButtonRef}
+                      settingsButtonRef={settingsButtonRef}
                     />
-                  </MotionPanel>
-                </div>
-              </div>
+                  }
+                  companionAside={
+                    showVisiblePreview ? (
+                      <PreviewPane
+                        isPreviewVisible={isPreviewVisible}
+                        onPreviewVisibleChange={(updater) => store.dispatch({ type: "SET_PREVIEW_VISIBLE", updater })}
+                        song={parsedState.song}
+                        lyricDocument={parsedState.lyricDocument}
+                        style={parsedState.style}
+                        coverArtwork={parsedState.coverArtwork}
+                        cardRef={previewCardRef}
+                        fontSchemePreview={fontSchemePreview}
+                        clearTransitionKey={clearTransitionKey}
+                        measurementKey={previewMeasurementKey}
+                        pressureEnabled={currentStep >= 2 && userSettings.previewMotionEnabled}
+                        locale={state.locale}
+                        t={t}
+                      />
+                    ) : activeSettingsStep?.aside
+                  }
+                />
+              </MotionPanel>
             </motion.div>
 
             <ExportCardHost
@@ -774,7 +765,6 @@ export function LyricEditor() {
           </div>
         </main>
       </ClickSpark>
-      <AppNotifications notices={isDesktopShell && activeSurface === "editor" ? importantNotices : []} closeLabel={noticeCopy.close} />
       <AppToast notices={toastNotices} announcement={toastAnnouncement} />
         <ExportCelebration burstKey={celebrationKey} accentColor={resolvedAccentColor} />
       </div>

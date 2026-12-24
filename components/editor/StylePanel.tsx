@@ -1,5 +1,6 @@
 "use client";
 
+import { CaseSensitive, Grid2X2, Layers, LockKeyhole, PanelsTopLeft, PenLine, Scaling, Type } from "lucide-react";
 import { PrecisionSlider } from "@/components/ui/PrecisionSlider";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import { FontSchemePanel } from "@/components/editor/font-scheme/FontSchemePanel";
@@ -22,6 +23,7 @@ import {
 import type { createT } from "@/lib/i18n";
 import { separatorCopy } from "@/lib/lyric-separator-copy";
 import {
+  INSTRUMENTAL_CARD_SIZE,
   LYRIC_LINE_HEIGHT_MAX,
   LYRIC_LINE_HEIGHT_MIN,
   LYRIC_LINE_HEIGHT_STEP
@@ -61,8 +63,7 @@ export function FontSchemeSettingsPanel({
   return (
     <SettingsLayout>
       <TypographySettings onLocateSeparator={onLocateSeparator} style={style} onStyleChange={onStyleChange} locale={locale} t={t} />
-      <SettingsGroup title={t("fontSchemeTitle")}>
-        <p className="app-text-subtle text-xs leading-5">{t("fontSchemeDescription")}</p>
+      <SettingsGroup title={t("fontSchemeTitle")} icon={CaseSensitive}>
         <FontSchemePanel
           style={style}
           onStyleChange={onStyleChange}
@@ -83,8 +84,7 @@ export function FontSchemeSettingsPanel({
 export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePanelProps) {
   const isInstrumental = style.contentMode === "instrumental";
   const layoutMode = isInstrumental ? "portrait" : style.layoutMode ?? "portrait";
-  const instrumentalLayoutLockedHint = t("instrumentalLayoutLockedHint");
-  const sizeModeOptions = isInstrumental ? [{ value: "custom", label: "1080 × 1512" }] : [
+  const sizeModeOptions: { value: CardRatio; label: string }[] = [
     { value: "1:1", label: t("square") },
     { value: "custom", label: t("custom") }
   ];
@@ -163,8 +163,13 @@ export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePa
 
   return (
     <SettingsLayout>
-      <SettingsGroup title={t("settings.canvas")}>
-        <SettingsGrid data-testid="layout-settings-grid">
+      <SettingsGroup title={t("settings.canvas")} icon={PanelsTopLeft} summary={isInstrumental && (
+        <span className="flex flex-wrap items-center gap-2 tabular-nums">
+          <LockKeyhole aria-hidden="true" className="size-3.5" />
+          {t("portraitLayout")} · {INSTRUMENTAL_CARD_SIZE.width} × {INSTRUMENTAL_CARD_SIZE.height}
+        </span>
+      )}>
+        <SettingsGrid data-testid="layout-settings-grid" className={isInstrumental ? "instrumental-settings" : undefined}>
           <SettingsField label={t("contentType")}>
             <SegmentedControl<ContentMode>
               orientation="horizontal"
@@ -177,25 +182,27 @@ export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePa
               aria-label={t("contentType")}
             />
           </SettingsField>
-          <SettingsField label={t("layoutMode")} description={isInstrumental ? instrumentalLayoutLockedHint : undefined}>
-            <SegmentedControl
-              orientation="horizontal"
-              value={layoutMode}
-              onValueChange={(value) => updateLayoutMode(value as CardLayoutMode)}
-              options={[
-                { value: "portrait", label: t("portraitLayout") },
-                { value: "landscape", label: t("landscapeLayout"), disabled: isInstrumental, title: isInstrumental ? instrumentalLayoutLockedHint : undefined }
-              ]}
-              aria-label={t("layoutMode")}
-            />
-          </SettingsField>
-          {layoutMode === "portrait" ? (
-            <SettingsField label={t("sizeMode")} description={isInstrumental ? t("instrumentalSizeLockedHint") : undefined}>
+          {!isInstrumental ? (
+            <SettingsField label={t("layoutMode")}>
+              <SegmentedControl
+                orientation="horizontal"
+                value={layoutMode}
+                onValueChange={(value) => updateLayoutMode(value as CardLayoutMode)}
+                options={[
+                  { value: "portrait", label: t("portraitLayout") },
+                  { value: "landscape", label: t("landscapeLayout") }
+                ]}
+                aria-label={t("layoutMode")}
+              />
+            </SettingsField>
+          ) : null}
+          {!isInstrumental && layoutMode === "portrait" ? (
+            <SettingsField label={t("sizeMode")}>
               <SegmentedControl<CardRatio>
                 aria-label={t("sizeMode")}
-                value={isInstrumental ? "custom" : style.ratio}
+                value={style.ratio}
                 onChange={updateRatio}
-                options={sizeModeOptions.map((option) => ({ ...option, value: option.value as CardRatio, disabled: isInstrumental }))}
+                options={sizeModeOptions}
               />
             </SettingsField>
           ) : null}
@@ -203,7 +210,7 @@ export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePa
       </SettingsGroup>
 
       {!isInstrumental && layoutMode === "portrait" && style.ratio === "custom" ? (
-        <SettingsGroup title={t("customCanvas")} summary={`${style.width} × ${style.height}`}>
+        <SettingsGroup title={t("customCanvas")} icon={Scaling} summary={`${style.width} × ${style.height}`}>
           <SettingsGrid>
             <SettingsToggle label={t("autoWidth")} checked={style.autoWidth === true} onChange={updateAutoWidth}>
               <SettingsField label={t("width")} value={style.autoWidth ? `${t("auto")} · ${style.width}px` : `${style.width}px`}>
@@ -224,7 +231,7 @@ export function LayoutSettingsPanel({ style, onStyleChange, locale, t }: StylePa
       ) : null}
 
       {!isInstrumental && layoutMode === "landscape" ? (
-        <SettingsGroup title={t("landscapeLayoutSettings")}
+        <SettingsGroup title={t("landscapeLayoutSettings")} icon={Scaling}
           summary={style.landscapePlan ? `${style.landscapePlan.canvas.width} × ${style.landscapePlan.canvas.height}` : t("auto")}>
           <SettingsGrid>
             <SettingsToggle label={t("autoWidth")} checked={landscapeSettings.autoLyricsWidth}
@@ -265,11 +272,11 @@ export function TypographySettings({ onLocateSeparator, style, onStyleChange, lo
       options={[{ value: "left", label: t("left") }, { value: "center", label: t("center") }]} />
   </SettingsField>;
   return <>
-      {style.contentMode === "instrumental" ? <SettingsGroup title={t("settings.typography")}>
+      {style.contentMode === "instrumental" ? <SettingsGroup title={t("settings.typography")} icon={Type}>
         <SettingsGrid>{alignmentControl}</SettingsGrid>
       </SettingsGroup> : null}
       {style.contentMode === "lyrics" ? (
-        <SettingsGroup title={t("settings.typography")}>
+        <SettingsGroup title={t("settings.typography")} icon={Type}>
           <SettingsGrid>
             <SettingsField label={t("fontSize")}>
               <PrecisionSlider locale={locale} settingId="fontSize" resetValue={60} unit="px" aria-label={t("fontSize")} min={36} max={72} value={style.lyricFontSize}
@@ -310,7 +317,7 @@ export function TypographySettings({ onLocateSeparator, style, onStyleChange, lo
 function BackgroundGridSettings({ style, onStyleChange, t }: StylePanelProps) {
   if (style.contentMode === "instrumental") return null;
   function update<K extends keyof CardStyle>(key: K, value: CardStyle[K]) { onStyleChange({ ...style, [key]: value }); }
-  return <SettingsGroup title={t("settings.backgroundDetails")}><SettingsGrid>
+  return <SettingsGroup title={t("settings.backgroundDetails")} icon={Grid2X2}><SettingsGrid>
           <SettingsToggle label={t("backgroundGrid")} checked={style.showFineGrid === true}
             onChange={(checked) => update("showFineGrid", checked)}>
             {style.showFineGrid === true ? (
@@ -340,6 +347,8 @@ export function VisualSettingsPanel({
     onStyleChange({ ...style, [key]: value });
   }
 
+  const titleSetting = style.contentMode === "instrumental" ? "instrumentalMultiLineTitle" : "allowMultiLineTitle";
+
   function updateProjectSignature(enabled: boolean) {
     // Preserve the legacy watermark field while the newer renderer reads the explicit field.
     onStyleChange({ ...style, showGeneratedWatermark: enabled, showWatermark: enabled });
@@ -355,7 +364,7 @@ export function VisualSettingsPanel({
 
   return (
     <SettingsLayout>
-      <SettingsGroup title={t("settings.visibleContent")}>
+      <SettingsGroup title={t("settings.visibleContent")} icon={Layers}>
         <SettingsGrid data-testid="visual-toggle-grid">
           {(style.layoutMode ?? "portrait") === "portrait" ? (
             <SettingsToggle label={t("cover")} checked={style.showCover} onChange={(checked) => update("showCover", checked)} />
@@ -363,8 +372,12 @@ export function VisualSettingsPanel({
           <SettingsToggle label={t("explicitBadge")} checked={song?.explicit === true} onChange={updateExplicitBadge} />
           <SettingsToggle label={t("showAlbumName")} checked={style.showAlbumName} onChange={(checked) => update("showAlbumName", checked)} />
           {(style.layoutMode ?? "portrait") === "portrait" ? (
-            <SettingsToggle label={t("allowMultiLineTitle")} checked={style.allowMultiLineTitle} onChange={(checked) => update("allowMultiLineTitle", checked)} />
+            <SettingsToggle label={t("allowMultiLineTitle")} checked={style[titleSetting] ?? true} onChange={(checked) => update(titleSetting, checked)} />
           ) : null}
+        </SettingsGrid>
+      </SettingsGroup>
+      <SettingsGroup title={t("settings.credits")} icon={PenLine}>
+        <SettingsGrid>
           <SettingsToggle label={t("showGeneratedWatermark")} checked={style.showGeneratedWatermark} onChange={updateProjectSignature} />
           <SettingsToggle label={t("showSharedBy")} checked={style.showSharedBy} onChange={(checked) => update("showSharedBy", checked)}>
             {style.showSharedBy ? (

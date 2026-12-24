@@ -2,9 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Music2, PencilLine, Save } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { MotionPresence } from "@/components/motion/AppMotionProvider";
-import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { MotionPresence, useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { AdaptiveAlbumArtwork } from "@/components/preview/AdaptiveAlbumArtwork";
 import { proxiedImageUrl } from "@/lib/image-utils";
 import type { createT } from "@/lib/i18n";
@@ -49,6 +48,7 @@ export function SongImportAside({
   onCancel
 }: SongImportAsideProps) {
   const reduceMotion = useAppReducedMotion();
+  const panelRef = useRef<HTMLElement | null>(null);
   const manualEditorRef = useRef<HTMLFormElement | null>(null);
   const coverPreviewHostRef = useRef<HTMLDivElement | null>(null);
   const [coverPreviewBaseSize, setCoverPreviewBaseSize] = useState(320);
@@ -61,6 +61,7 @@ export function SongImportAside({
   useEffect(() => {
     if (!manualExpanded) return;
     const frame = window.requestAnimationFrame(() => {
+      panelRef.current?.scrollTo({ top: 0 });
       manualEditorRef.current
         ?.querySelector<HTMLInputElement>('input:not([type="file"])')
         ?.focus({ preventScroll: true });
@@ -68,26 +69,31 @@ export function SongImportAside({
     return () => window.cancelAnimationFrame(frame);
   }, [manualExpanded]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Returning from the manual form mounts a new artwork host.
+    if (manualExpanded) return;
     const host = coverPreviewHostRef.current;
     if (!host) return;
-    const measure = () => setCoverPreviewBaseSize(Math.max(1, Math.round(host.clientWidth)));
+    const measure = () => {
+      if (host.clientWidth > 0) setCoverPreviewBaseSize(host.clientWidth);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(host);
     measure();
     return () => observer.disconnect();
-  }, []);
+  }, [manualExpanded]);
 
   return (
     <aside
-      className="song-import-aside grid h-full min-w-0 content-start gap-4"
+      className="song-import-aside h-full min-w-0"
       data-testid="song-import-aside"
       aria-label={t("songInfo")}
     >
       <section
+        ref={panelRef}
         id={manualRegionId}
         role="region"
-        className="glass-panel relative h-full min-w-0 overflow-hidden rounded-lg"
+        className="relative h-full min-w-0 overflow-x-hidden overflow-y-auto"
         data-song-import-panel="true"
         data-song-info-view={manualExpanded ? "editor" : "summary"}
         aria-label={manualExpanded ? t("manualOverride") : t("songInfo")}
@@ -98,7 +104,7 @@ export function SongImportAside({
               key="song-info-editor"
               ref={manualEditorRef}
               data-testid="song-info-editor"
-              className="grid h-full min-w-0 content-start p-4 [&>section]:border-0 [&>section]:pt-0"
+              className="grid min-h-full min-w-0 content-start [&>section]:border-0 [&>section]:pt-0"
               initial={reduceMotion ? { opacity: 0, x: 0 } : { opacity: 0, x: 72 }}
               animate={{ opacity: 1, x: 0 }}
               exit={reduceMotion ? { opacity: 0, x: 0 } : { opacity: 0, x: 72 }}
@@ -109,7 +115,7 @@ export function SongImportAside({
               }}
             >
               {manualForm}
-              <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-[rgb(var(--panel-border))] pt-4">
+              <div className="song-info-actions mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-[rgb(var(--panel-border))]">
                 <button
                   type="button"
                   data-testid="song-info-cancel"
@@ -134,7 +140,7 @@ export function SongImportAside({
             <motion.div
               key="song-info-summary"
               data-testid="song-info-summary"
-              className="flex h-full min-w-0 flex-col p-4"
+              className="flex min-h-full min-w-0 flex-col"
               initial={reduceMotion ? { opacity: 0, x: 0 } : { opacity: 0, x: -72 }}
               animate={{ opacity: 1, x: 0 }}
               exit={reduceMotion ? { opacity: 0, x: 0 } : { opacity: 0, x: -72 }}
@@ -150,7 +156,7 @@ export function SongImportAside({
 
               <div
                 ref={coverPreviewHostRef}
-                className="mx-auto flex w-full max-w-80 items-center justify-center min-[960px]:max-w-none"
+                className="song-info-cover mx-auto flex w-full items-center justify-center"
               >
                 {coverUrl ? (
                   <AdaptiveAlbumArtwork
@@ -168,12 +174,12 @@ export function SongImportAside({
                     data-testid="song-import-cover"
                     style={{ width: coverPreviewBaseSize, height: coverPreviewBaseSize }}
                   >
-                  <Music2 className="app-text-subtle size-10" aria-hidden="true" />
+                    <Music2 className="app-text-subtle size-10" aria-hidden="true" />
                   </div>
                 )}
               </div>
 
-              <dl className="mt-4 grid min-w-0 gap-3 border-t border-[rgb(var(--panel-border))] pt-4">
+              <dl className="my-4 grid min-w-0 gap-3 border-t border-[rgb(var(--panel-border))] pt-4">
                 <div className="min-w-0">
                   <dt className="app-text-subtle text-[10px] font-semibold uppercase tracking-[0.14em]">{t("title")}</dt>
                   <dd className="app-text-primary mt-1 truncate text-base font-semibold" title={song.title || t("untitled")}>
@@ -197,7 +203,7 @@ export function SongImportAside({
                 </div>
               </dl>
 
-              <div className="mt-auto flex justify-end border-t border-[rgb(var(--panel-border))] pt-4">
+              <div className="song-info-actions mt-auto flex justify-end border-t border-[rgb(var(--panel-border))]">
                 <button
                   ref={manualButtonRef}
                   type="button"

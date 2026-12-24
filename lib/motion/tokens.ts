@@ -57,35 +57,22 @@ export function tabPanelVariants(reducedMotion = false): Variants {
   };
 }
 
-export function stepPanelVariants(reducedMotion = false): Variants {
-  if (reducedMotion) {
-    return {
-      initial: { opacity: 0, x: 0 },
-      animate: { opacity: 1, x: 0 },
-      exit: { opacity: 0, x: 0 }
-    };
-  }
-
+// Complementary feathered edges keep labels on different pages from
+// cross-fading over one another. Account for each moving layer's local origin.
+export function settingsPageFrame(progress: number, direction: StepDirection) {
+  const edge = 112 - 132 * progress;
+  const enter = 38 * (1 - progress);
+  const leave = -26 * progress;
+  const axis = direction === 1 ? "right" : "left";
+  const mask = (shift: number, before: string, after: string) =>
+    `linear-gradient(to ${axis}, ${before} calc(${edge - 9}% - ${shift}px), ${after} calc(${edge + 9}% - ${shift}px))`;
   return {
-    initial: (direction: StepDirection) => ({ opacity: 0, x: direction > 0 ? 18 : -18 }),
-    animate: { opacity: 1, x: 0 },
-    exit: (direction: StepDirection) => ({ opacity: 0, x: direction > 0 ? -18 : 18 })
-  };
-}
-
-export function workbenchStepPanelVariants(reducedMotion = false): Variants {
-  if (reducedMotion) {
-    return {
-      initial: { opacity: 0, x: 0 },
-      animate: { opacity: 1, x: 0 },
-      exit: { opacity: 0, x: 0 }
-    };
-  }
-
-  return {
-    initial: (direction: StepDirection) => ({ opacity: 0, x: direction > 0 ? 72 : -72 }),
-    animate: { opacity: 1, x: 0 },
-    exit: (direction: StepDirection) => ({ opacity: 0, x: direction > 0 ? -72 : 72 })
+    x: direction * enter,
+    opacity: 1 - 0.42 * (1 - progress) ** 2,
+    mask: edge > -9 ? mask(enter, "transparent", "black") : "none",
+    exitX: direction * leave,
+    exitOpacity: 1 - 0.56 * progress,
+    exitMask: mask(leave, "black", "transparent")
   };
 }
 

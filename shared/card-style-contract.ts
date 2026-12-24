@@ -49,6 +49,7 @@ export const CardStyleInputsSchema = z.object({
   resolvedTextColor: boundedString(),
   translationScale: boundedNumber(),
   allowMultiLineTitle: z.boolean(),
+  instrumentalMultiLineTitle: z.boolean().optional(),
   contentMode: z.enum(["lyrics", "instrumental"]),
   instrumentalText: boundedString(),
   showCover: z.boolean(),

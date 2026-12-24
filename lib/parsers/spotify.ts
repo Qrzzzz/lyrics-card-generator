@@ -1,10 +1,10 @@
-import * as cheerio from "cheerio";
 import { extractSpotifyTrackId } from "@/shared/song-url-identity";
 import {
   buildSongInfo,
   extractMeta,
   fetchHtml,
-  fetchJson
+  fetchJson,
+  readHtmlMetadata
 } from "@/lib/parsers/shared";
 
 export { extractSpotifyTrackId };
@@ -98,13 +98,13 @@ function extractSpotifyArtistFromHtml(html: string, title: string) {
     return "";
   }
 
-  const $ = cheerio.load(html);
-  const musicianDescription = cleanSpotifyArtist($('meta[name="music:musician_description"]').attr("content") || "");
+  const metadata = readHtmlMetadata(html);
+  const musicianDescription = cleanSpotifyArtist(metadata.byName("music:musician_description"));
   if (musicianDescription) {
     return musicianDescription;
   }
 
-  const description = $('meta[name="description"]').attr("content") || "";
+  const description = metadata.byName("description");
   const songDescriptionMatch = description.match(/\bSong\s+·\s+(.+?)\s+·\s+\d{4}\b/i);
   if (songDescriptionMatch?.[1]) {
     return cleanSpotifyArtist(songDescriptionMatch[1]);
@@ -119,8 +119,8 @@ function extractSpotifyArtistFromHtml(html: string, title: string) {
   }
 
   const summaryDescriptions = [
-    $('meta[property="og:description"]').attr("content") || "",
-    $('meta[name="twitter:description"]').attr("content") || ""
+    metadata.byProperty("og:description"),
+    metadata.byName("twitter:description")
   ];
   for (const summary of summaryDescriptions) {
     const artist = extractSpotifyArtistFromDescription(summary);
@@ -130,9 +130,9 @@ function extractSpotifyArtistFromHtml(html: string, title: string) {
   }
 
   const titleCandidates = [
-    $("title").first().text(),
-    $('meta[property="og:title"]').attr("content") || "",
-    $('meta[name="twitter:title"]').attr("content") || ""
+    metadata.title,
+    metadata.byProperty("og:title"),
+    metadata.byName("twitter:title")
   ];
   for (const candidate of titleCandidates) {
     const artist = splitExplicitSpotifyTitle(candidate).artist;

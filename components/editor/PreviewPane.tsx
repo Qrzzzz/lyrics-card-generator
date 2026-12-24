@@ -149,6 +149,7 @@ export function PreviewPane({
                         cardRef={cardRef}
                         locale={locale}
                         sticky={false}
+                        fitPanel={isDesktopPreview}
                         t={t}
                         measurementKey={measurementKey}
                         pressureEnabled={pressureEnabled}

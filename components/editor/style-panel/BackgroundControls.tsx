@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Palette, WandSparkles } from "lucide-react";
 import { ActionButton, SegmentedControl } from "@/components/ui/controls";
 import { ColorSwatches, CustomColorInput } from "@/components/ui/ColorPicker";
 import { colorPickerCopy } from "@/lib/color-picker-copy";
@@ -33,24 +34,32 @@ export function BackgroundControls({ style, onStyleChange, locale }: {
   function choose(value: string) {
     onStyleChange({ ...style, solidColor: value, solidColorSource: "user" });
   }
-  return <SettingsGroup title={c[0]}>
+  const showColors = style.backgroundMode === "solid" || isInstrumental;
+  const automatic = style.solidColorSource !== "user";
+  const resetColor = showColors ? (
+    <ActionButton size="sm" className="background-auto" aria-pressed={automatic}
+      leftIcon={<WandSparkles className="size-4" />}
+      onClick={() => {
+        setResetKey((key) => key + 1);
+        onStyleChange({ ...style, solidColorSource: "auto" });
+      }}>
+      {c[7]}
+    </ActionButton>
+  ) : null;
+
+  return <SettingsGroup title={c[0]} icon={Palette} summary={resetColor}>
     {!isInstrumental ? <SegmentedControl orientation="horizontal" value={style.backgroundMode === "solid" ? "solid" : "palette"}
       onChange={(backgroundMode: "solid" | "palette") => onStyleChange({ ...style, backgroundMode })}
       options={[{ value: "palette", label: c[1] }, { value: "solid", label: c[2] }]} aria-label={c[0]} /> : null}
-    {style.backgroundMode === "solid" || isInstrumental ? <div className="grid gap-3" data-solid-controls>
+    {showColors ? <div className="grid min-w-0 gap-4" data-solid-controls>
       {candidates.source === "cover" ? <SegmentedControl value={visibleSource} onChange={setSource}
         ariaLabel={detail.source} options={[{ value: "cover", label: c[3] }, { value: "preset", label: c[4] }]} />
         : <p className="app-text-subtle text-xs">{c[4]}</p>}
-      <ColorSwatches value={color} label={c[visibleSource === "cover" ? 3 : 4]}
+      <ColorSwatches value={isInstrumental && automatic ? "" : color} label={c[visibleSource === "cover" ? 3 : 4]}
         options={colors.map((value, index) => ({ value, color: value, label: visibleSource === "cover" ? value : detail.presets[index] }))}
         onChange={(value) => { setResetKey((key) => key + 1); choose(value); }} />
-      <p className="text-xs">{c[5]}: <span className="font-mono">{color}</span> · {style.solidColorSource === "user" ? detail.manual : c[7]}</p>
       <CustomColorInput value={color} onChange={choose} label={c[6]} invalidMessage={detail.invalid}
         testId="solid-color-input" resetKey={`${resetKey}:${style.solidColorSource}`} />
-      <ActionButton className="justify-self-start" onClick={() => {
-        setResetKey((key) => key + 1);
-        onStyleChange({ ...style, solidColorSource: "auto" });
-      }}>{c[7]}</ActionButton>
     </div> : <GradientLayoutControls seed={style.gradientLayoutSeed}
       onChange={(gradientLayoutSeed) => onStyleChange({ ...style, gradientLayoutSeed })} locale={locale} />}
   </SettingsGroup>;

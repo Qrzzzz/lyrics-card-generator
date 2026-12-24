@@ -1,5 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { extractMeta, readHtmlMetadata } from "../../lib/parsers/shared";
+import { getInstrumentalCoverHeight, getInstrumentalDesign } from "../../lib/card-layout-engine";
+import { resolveCardTextColor } from "../../lib/palette-background";
+import { defaultState } from "../../components/editor/editor-defaults";
+import { __internalStepperLayout } from "../../components/editor/hooks/useBalancedStepperLayout";
 import { createLyricDocumentV2, moveUnit, serializeLyricDocument } from "../../lib/lyrics-document";
 import { DocumentTransactionController } from "../../lib/editor/document-transactions";
 import { AITranslationOrchestrator } from "../../lib/editor/ai-translation-orchestrator";
@@ -7,6 +12,30 @@ import { parseStructuredTranslation } from "../../lib/ai/structured-translation"
 import { consumeOpenAICompatibleSSE } from "../../shared/ai-stream";
 import { normalizeNeteaseLyrics, normalizeNeteaseSearchSongs } from "../../lib/music-search/netease";
 import { POST as parseLocalAudio } from "../../app/api/parse-local-audio/route";
+
+test("numbered steps share label tracks and reserve links only between columns", () => {
+  const layout = (containerWidth: number) => __internalStepperLayout.chooseStepperLayout({
+    containerWidth, itemWidths: [105, 70, 160, 110, 112, 74], stepCount: 6,
+    gapPx: 16, comfortableMinItemWidth: 64, compactMinItemWidth: 76
+  });
+  assert.deepEqual(layout(711), { columns: 6, compact: false });
+  assert.deepEqual(layout(710), { columns: 3, compact: false });
+  assert.deepEqual(layout(414), { columns: 3, compact: false });
+  assert.deepEqual(layout(413), { columns: 2, compact: false });
+  assert.deepEqual(layout(285), { columns: 2, compact: true });
+});
+
+test("instrumental artwork extends the gradient only for the first two extra title lines", () => {
+  const design = getInstrumentalDesign(1080, 1512);
+  assert.equal(design.infoBottom, 1440);
+  assert.deepEqual([1, 2, 3, 4].map(lines => getInstrumentalCoverHeight(1512, lines)), [1330, 1282, 1234, 1234]);
+});
+
+test("instrumental automatic text follows the shaded palette or the selected solid color", () => {
+  const style = { ...defaultState.style, contentMode: "instrumental" as const, solidColor: "#FFFFFF" };
+  assert.equal(resolveCardTextColor({ ...style, solidColorSource: "auto" }), "#FFFFFF");
+  assert.equal(resolveCardTextColor({ ...style, solidColorSource: "user" }), "#000000");
+});
 
 test("bilingual editing preserves whitespace and moves translations with their originals", () => {
   const source = "\nFirst line\nSecond line\n\n尾行🙂\n";
@@ -155,4 +184,25 @@ test("online and embedded MP3 lyrics remove timestamps without losing section la
     if (previousOrigin === undefined) delete process.env.LYRICS_CARD_APP_ORIGIN;
     else process.env.LYRICS_CARD_APP_ORIGIN = previousOrigin;
   }
+});
+
+test("song metadata preserves document order, entity decoding and Open Graph precedence", () => {
+  const html = [
+    "<title>Fallback &amp; Artist</title><title>Ignored</title>",
+    '<meta name="og:title" content="Named title">',
+    '<meta property="og:title" content="Song &amp; Artist">',
+    '<meta property="og:title" content="Duplicate title">',
+    '<meta name="description" content="Track description">',
+    '<meta name="music:musician_description" content="Artist &amp; Guest">',
+    '<meta property="og:image" content="/cover.png">'
+  ].join("");
+  assert.deepEqual(extractMeta(html, "https://example.com/track"), {
+    rawTitle: "Song & Artist",
+    description: "Track description",
+    image: "https://example.com/cover.png"
+  });
+  const metadata = readHtmlMetadata(html);
+  assert.equal(metadata.title, "Fallback & Artist");
+  assert.equal(metadata.byName("music:musician_description"), "Artist & Guest");
+  assert.equal(extractMeta("<title>Fallback &amp; Artist</title>", "https://example.com").rawTitle, "Fallback & Artist");
 });

@@ -227,7 +227,7 @@ export function useLyricsWorkspaceSplit(bilingual = false) {
   };
 }
 
-const DESKTOP_WORKBENCH_QUERY = "(min-width: 1024px)";
+export const DESKTOP_WORKBENCH_QUERY = "(min-width: 1024px)";
 const DEFAULT_SETTINGS_RATIO = 0.5;
 const MIN_SETTINGS_RATIO = 0.5;
 const MAX_SETTINGS_RATIO = 2 / 3;

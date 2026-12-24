@@ -293,8 +293,8 @@ export function SongSearchParser({
     <Section
       title={t("songSearchTitle")}
       eyebrow={t("songSearchSourceNetease")}
-      variant="card"
-      className="song-search-focus"
+      variant="plain"
+      className="song-search-focus border-t-0 pt-0"
       contentClassName="gap-5"
     >
       <p className="app-text-subtle max-w-2xl text-sm leading-6">{t("songSearchDescription")}</p>

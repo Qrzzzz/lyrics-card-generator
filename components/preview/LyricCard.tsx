@@ -56,6 +56,7 @@ export function LyricCard({
 
   const size = getCardSize(style);
   const activeCover = coverFailed ? "" : cover;
+  const fontStyle = cardFontStyle(style);
   const textColor = resolveCardTextColor(style);
   const contentMode = style.contentMode ?? "lyrics";
   const showGeneratedWatermark = style.showGeneratedWatermark ?? style.showWatermark;
@@ -68,7 +69,7 @@ export function LyricCard({
   return (
     <article
       className={cn("relative isolate overflow-hidden bg-[#111216] text-white", fontClassName(style.font))}
-      style={{ width: size.width, height: size.height, ...cardFontStyle(style) }}
+      style={{ width: size.width, height: size.height, ...fontStyle }}
       data-export-card="true"
     >
       <CardBackground style={style} width={size.width} height={size.height} />
@@ -162,14 +163,14 @@ export function LyricCard({
           >
             {contentMode === "instrumental" ? (
               <InstrumentalBlock
+                fontFamily={fontStyle?.fontFamily}
                 song={song}
                 coverUrl={activeCover}
-                coverArtwork={coverArtwork}
                 align={style.align}
                 onCoverError={() => setCoverFailed(true)}
                 textColor={textColor}
                 showAlbumName={style.showAlbumName}
-                allowMultiLineTitle={style.allowMultiLineTitle}
+                allowMultiLineTitle={style.instrumentalMultiLineTitle ?? true}
                 availableWidth={layout.lyricsRect.width}
                 availableHeight={layout.lyricsRect.height}
                 showGeneratedWatermark={showGeneratedWatermark}

@@ -512,7 +512,7 @@ export function useEditorSteps({
     isComplete: true,
     secondaryAction: {
       label: (
-        <span className="inline-flex items-center justify-center gap-2 whitespace-nowrap">
+        <span className="inline-flex items-center justify-center gap-2">
           <ClipboardCopy className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t("step.copyImage")}</span>
         </span>

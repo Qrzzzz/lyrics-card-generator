@@ -40,10 +40,51 @@ async function importSong(page) {
 }
 
 async function exportCard(page) {
-  // The persistent draft recovery notice can cover export controls on smaller screens.
-  await page.addLocatorHandler(page.locator('[data-notification-id^="restored-"]'), async notice => {
-    await notice.getByRole("button", { name: "Dismiss notification" }).click();
-  });
+  // Leave the restored-draft message visible throughout navigation and export.
+  const notice = page.locator('[data-notification-id^="restored-"]');
+  await expect(notice).toBeVisible();
+  const noticeActions = notice.getByRole("button");
+  await expect(noticeActions).toHaveCount(2);
+  for (const action of await noticeActions.all()) {
+    await expect(action).toHaveCSS("border-width", "0px");
+    await expect(action).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+  const layoutStep = page.locator('button[data-step-id="layout"]');
+  await layoutStep.click();
+  await expect(layoutStep).toHaveAttribute("aria-current", "step");
+  const rail = page.locator(".stepper-grid");
+  await expect(rail.getByRole("button")).toHaveCount(6);
+  await expect(layoutStep.locator(".step-current")).toHaveCSS("opacity", "1");
+  await expect(rail.locator(".step-glint")).not.toHaveCount(0);
+  await expect.poll(() => rail.locator(".step-glint").evaluateAll((lights) =>
+    lights.every((light) => getComputedStyle(light).opacity === "0")
+  )).toBe(true);
+  const workspace = page.getByTestId("preview-workbench-viewport");
+  await expect(workspace).toBeVisible();
+  const reflection = workspace.locator(".workspace-reflection");
+  const settings = workspace.getByTestId("preview-workbench-settings-transition");
+  const preview = workspace.locator('[data-workbench-panel="preview"]');
+  // The numeral fills slightly before the companion pane finishes moving.
+  await expect(preview).toHaveCSS("transform", "none");
+  await expect(reflection).toHaveCSS("opacity", "0");
+  await preview.evaluate((node) => node.setAttribute("data-motion-probe", "stable"));
+  const before = await preview.boundingBox();
+  for (const [id, direction] of [["font", "forward"], ["layout", "backward"]]) {
+    await rail.locator(`[data-step-id="${id}"]`).click();
+    const active = settings.locator(`[data-settings-step-id="${id}"]`);
+    await expect(active).toHaveAttribute("data-step-direction", direction);
+    await expect(settings.locator("[data-settings-step-id]")).toHaveCount(1);
+    await expect(active).toHaveCSS("mask-image", "none");
+    await expect(active).toHaveCSS("transform", "none");
+    await expect(reflection).toHaveCSS("opacity", "0");
+    await expect(preview).toHaveAttribute("data-motion-probe", "stable");
+    const after = await preview.boundingBox();
+    assert.ok(before && after && Math.abs(before.x - after.x) < 1 && Math.abs(before.width - after.width) < 1);
+  }
+  await expect.poll(async () => {
+    const [message, panel] = await Promise.all([notice.boundingBox(), workspace.boundingBox()]);
+    return message && panel && message.y + message.height <= panel.y;
+  }).toBe(true);
   const file = path.join(profile, "card.png");
   await app.evaluate(({ BrowserWindow }, target) => {
     BrowserWindow.getAllWindows()[0].webContents.session.once("will-download", (_event, item) => {
@@ -52,6 +93,10 @@ async function exportCard(page) {
     });
   }, file);
   await page.locator('button[data-step-id="export"]').click();
+  await expect(rail.locator('[data-step-id="export"] .step-current')).toHaveCSS("opacity", "1");
+  await expect(layoutStep.locator(".step-current")).toHaveCSS("opacity", "0");
+  await expect(reflection).toHaveCSS("opacity", "0");
+  await expect(preview).toHaveAttribute("data-motion-probe", "stable");
   const panel = page.getByTestId("export-settings-panel");
   await panel.getByTestId("complete-export-button").click();
   await expect.poll(() => app.evaluate(() => globalThis.downloadState), { timeout: 45_000 }).toBe("completed");

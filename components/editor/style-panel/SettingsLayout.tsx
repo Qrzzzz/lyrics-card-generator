@@ -1,13 +1,15 @@
 "use client";
 
 import { Children, cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import { ToggleRow } from "@/components/ui/controls";
 import { cn } from "@/lib/utils";
 
 export { SettingsLayout, SettingsGrid } from "@/components/ui/SettingsLayout";
 
-export function SettingsGroup({ title, summary, children, className }: {
+export function SettingsGroup({ title, icon: Icon, summary, children, className }: {
   title: string;
+  icon?: LucideIcon;
   summary?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -16,7 +18,10 @@ export function SettingsGroup({ title, summary, children, className }: {
   return (
     <section className={cn("editor-settings-group", className)} aria-labelledby={titleId}>
       <div className="editor-settings-group__header">
-        <h2 id={titleId} className="app-text-primary text-sm font-semibold">{title}</h2>
+        <h2 id={titleId} className="app-text-primary flex items-center gap-2 text-base font-semibold">
+          {Icon && <Icon aria-hidden="true" className="size-[18px] shrink-0" />}
+          {title}
+        </h2>
         {summary ? <span className="app-text-subtle text-xs">{summary}</span> : null}
       </div>
       {children}
