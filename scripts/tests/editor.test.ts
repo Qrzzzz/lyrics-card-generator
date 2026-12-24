@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { extractMeta, readHtmlMetadata } from "../../lib/parsers/shared";
 import { getInstrumentalCoverHeight, getInstrumentalDesign } from "../../lib/card-layout-engine";
 import { resolveCardTextColor } from "../../lib/palette-background";
 import { defaultState } from "../../components/editor/editor-defaults";
@@ -183,4 +184,25 @@ test("online and embedded MP3 lyrics remove timestamps without losing section la
     if (previousOrigin === undefined) delete process.env.LYRICS_CARD_APP_ORIGIN;
     else process.env.LYRICS_CARD_APP_ORIGIN = previousOrigin;
   }
+});
+
+test("song metadata preserves document order, entity decoding and Open Graph precedence", () => {
+  const html = [
+    "<title>Fallback &amp; Artist</title><title>Ignored</title>",
+    '<meta name="og:title" content="Named title">',
+    '<meta property="og:title" content="Song &amp; Artist">',
+    '<meta property="og:title" content="Duplicate title">',
+    '<meta name="description" content="Track description">',
+    '<meta name="music:musician_description" content="Artist &amp; Guest">',
+    '<meta property="og:image" content="/cover.png">'
+  ].join("");
+  assert.deepEqual(extractMeta(html, "https://example.com/track"), {
+    rawTitle: "Song & Artist",
+    description: "Track description",
+    image: "https://example.com/cover.png"
+  });
+  const metadata = readHtmlMetadata(html);
+  assert.equal(metadata.title, "Fallback & Artist");
+  assert.equal(metadata.byName("music:musician_description"), "Artist & Guest");
+  assert.equal(extractMeta("<title>Fallback &amp; Artist</title>", "https://example.com").rawTitle, "Fallback & Artist");
 });

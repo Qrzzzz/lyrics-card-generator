@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { parse, type DefaultTreeAdapterTypes } from "parse5";
 import { getHighResolutionCoverUrl } from "@/lib/cover-url";
 import { safeFetch } from "@/lib/safe-fetch";
 import type { SongInfo, SongSource } from "@/lib/types";
@@ -89,20 +89,44 @@ export async function fetchJson<T>(url: string, init?: Pick<RequestInit, "header
   return res.json<T>();
 }
 
+export function readHtmlMetadata(html: string) {
+  const properties = new Map<string, string>();
+  const names = new Map<string, string>();
+  let title: string | undefined;
+  const stack: DefaultTreeAdapterTypes.ChildNode[] = parse(html).childNodes.reverse();
+  // Preserve document order without recursing through untrusted markup.
+  while (stack.length) {
+    const node = stack.pop()!;
+    if (!("tagName" in node)) continue;
+    if (node.tagName === "meta") {
+      const content = node.attrs.find(({ name }) => name === "content")?.value ?? "";
+      const property = node.attrs.find(({ name }) => name === "property")?.value;
+      const name = node.attrs.find((attribute) => attribute.name === "name")?.value;
+      if (property !== undefined && !properties.has(property)) properties.set(property, content);
+      if (name !== undefined && !names.has(name)) names.set(name, content);
+    } else if (node.tagName === "title" && title === undefined) {
+      title = node.childNodes.map((child) => "value" in child ? child.value : "").join("");
+    }
+    for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]);
+  }
+  return {
+    title: title ?? "",
+    byName: (name: string) => names.get(name) ?? "",
+    byProperty: (property: string) => properties.get(property) ?? ""
+  };
+}
+
 export function extractMeta(html: string, baseUrl: string): ExtractedMeta {
-  const $ = cheerio.load(html);
+  const metadata = readHtmlMetadata(html);
   const getMeta = (name: string) =>
-    $(`meta[property="${name}"]`).attr("content") ||
-    $(`meta[name="${name}"]`).attr("content") ||
-    "";
+    metadata.byProperty(name) || metadata.byName(name);
 
   return {
-    rawTitle: cleanTitle(getMeta("og:title") || getMeta("twitter:title") || $("title").first().text() || ""),
+    rawTitle: cleanTitle(getMeta("og:title") || getMeta("twitter:title") || metadata.title),
     description: cleanDescription(
       getMeta("og:description") ||
         getMeta("twitter:description") ||
-        $("meta[name='description']").attr("content") ||
-        ""
+        metadata.byName("description")
     ),
     image: absolutizeUrl(getMeta("og:image") || getMeta("twitter:image"), baseUrl)
   };
