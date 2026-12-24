@@ -192,6 +192,7 @@ export function autoCanvasHeightMeasurementSignature(state: AppState) {
     style: {
       align: state.style.align,
       allowMultiLineTitle: state.style.allowMultiLineTitle,
+      instrumentalMultiLineTitle: state.style.instrumentalMultiLineTitle,
       autoHeight: state.style.autoHeight,
       contentMode: state.style.contentMode,
       customFontEnabled: state.style.customFontEnabled,

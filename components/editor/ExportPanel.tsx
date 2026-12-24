@@ -86,7 +86,7 @@ export function ExportPanel({
             <span>{resolvedBlockingMessage}</span>
           </div>
         ) : null}
-        <SettingsGrid>
+        <SettingsGrid className="export-settings-grid">
           <FieldLabel label={t("exportFormat")} className="gap-3">
             <SegmentedControl<ExportFormatId>
               value={exportFormat}

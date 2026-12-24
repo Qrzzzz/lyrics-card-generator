@@ -117,13 +117,6 @@ export function resolveCardContentTextShadow(textColor: string) {
   return isDarkColor(textColor) ? DARK_TEXT_SHADOW : LIGHT_TEXT_SHADOW;
 }
 
-/** Keep metadata readable over intact artwork without a veil over the cover. */
-export function resolveCardCoverTextShadow(textColor: string) {
-  return isDarkColor(textColor)
-    ? "0 1px 3px rgba(255,255,255,0.72), 0 2px 10px rgba(255,255,255,0.36)"
-    : "0 1px 3px rgba(0,0,0,0.72), 0 2px 10px rgba(0,0,0,0.36)";
-}
-
 function isDarkColor(hex: string) {
   const normalized = hex.replace("#", "");
   if (normalized.length !== 6) return false;
@@ -136,26 +129,25 @@ function isDarkColor(hex: string) {
 /** Shared design contract for the shipping card and the editable design demo. */
 export const INSTRUMENTAL_CARD_SIZE = { width: 1080, height: 1512 } as const;
 export const INSTRUMENTAL_TYPOGRAPHY = {
-  artistSize: 60, albumSize: 44, sharedBySize: 36, projectSize: 32, footerGap: 14
+  artistSize: 54, albumSize: 44, sharedBySize: 36, projectSize: 32, footerGap: 14
 } as const;
+
+export function getInstrumentalCoverHeight(height: number, lines: number) {
+  const extraLines = Math.max(0, Math.min(2, lines - 1));
+  return height - (182 + extraLines * 48) * height / INSTRUMENTAL_CARD_SIZE.height;
+}
 
 export function getInstrumentalDesign(width: number, height: number) {
   const scale = width / 1080;
   return {
-    inset: 64 * scale,
-    titleSize: width / 10,
+    inset: 68 * scale,
+    titleSize: 184 * scale,
+    titleBudget: 305 * scale,
     artistSize: INSTRUMENTAL_TYPOGRAPHY.artistSize * scale,
     albumSize: INSTRUMENTAL_TYPOGRAPHY.albumSize * scale,
-    sharedBySize: INSTRUMENTAL_TYPOGRAPHY.sharedBySize * scale,
-    projectSize: INSTRUMENTAL_TYPOGRAPHY.projectSize * scale,
-    footerGap: INSTRUMENTAL_TYPOGRAPHY.footerGap * scale,
-    infoTop: width * 0.75,
-    infoBottom: Math.min(width * 1.24, height - 112 * scale),
-    footerBottom: 64 * scale,
-    clearFraction: 0.88,
-    extensionFraction: 0.18,
-    edgeFraction: 0.10,
-    blurRadius: width * 0.08
+    infoTop: height * 0.52,
+    infoBottom: height - 72 * scale,
+    footerBottom: 56 * scale
   };
 }
 

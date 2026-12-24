@@ -29,13 +29,13 @@ import {
   type LandscapeLineLimitNotice
 } from "@/components/editor/LandscapeLineLimitAlert";
 import { createPortal } from "react-dom";
-import { Combine, Scissors, TimerOff, Plus, X } from "lucide-react";
+import { AudioLines, Combine, Scissors, TimerOff, Plus, X } from "lucide-react";
 import { formatLyricsWorkspaceCopy, getLyricsWorkspaceCopy } from "@/components/editor/lyrics-workspace-copy";
 import { useLyricsWorkspaceDocumentController } from "@/components/editor/hooks/useLyricsWorkspaceDocumentController";
 import { type LyricsEditorKey, useLyricsViewportSession } from "@/components/editor/hooks/useLyricsViewportSession";
 import { useLyricsWorkspaceSplit } from "@/components/editor/hooks/useResizableSplit";
 
-import { ActionButton, Section } from "@/components/ui/controls";
+import { ActionButton } from "@/components/ui/controls";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { createT } from "@/lib/i18n";
 import { separatorCopy } from "@/lib/lyric-separator-copy";
@@ -356,9 +356,10 @@ export function LyricsWorkspace({
 
   if (contentMode !== "lyrics") {
     return (
-      <Section title={t("lyrics")}>
-        <p className="app-text-primary text-sm font-medium">{t("instrumentalMode")}</p>
-        <p className="app-text-subtle text-sm leading-relaxed">{copy.instrumentalEmptyHint}</p>
+      <section className="flex h-full flex-col items-center gap-3 overflow-y-auto text-center [justify-content:safe_center]">
+        <AudioLines className="app-text-subtle size-9 shrink-0" aria-hidden="true" />
+        <h2 className="app-text-primary text-lg font-semibold">{t("instrumentalMode")}</h2>
+        <p className="app-text-subtle max-w-sm text-sm leading-relaxed">{copy.instrumentalEmptyHint}</p>
         {onSwitchToLyricsMode ? (
           <div>
             <ActionButton variant="primary" size="sm" data-testid="lyrics-switch-to-lyrics-mode" onClick={onSwitchToLyricsMode}>
@@ -366,7 +367,7 @@ export function LyricsWorkspace({
             </ActionButton>
           </div>
         ) : null}
-      </Section>
+      </section>
     );
   }
 

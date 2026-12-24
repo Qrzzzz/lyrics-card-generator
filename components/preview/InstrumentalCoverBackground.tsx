@@ -1,40 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { prepareInstrumentalCoverBackground } from "@/lib/palette-background";
+import { useState } from "react";
+import { getInstrumentalCoverHeight } from "@/lib/card-layout-engine";
 
 export function InstrumentalCoverBackground({
-  sourceUrl, width, height, onError
+  sourceUrl, height, lines, infoTop, onError
 }: {
   sourceUrl?: string;
-  width: number;
   height: number;
+  lines: number;
+  infoTop: number;
   onError: () => void;
 }) {
-  const key = JSON.stringify({ sourceUrl, width, height });
-  const [prepared, setPrepared] = useState<{ key: string; url: string } | null>(null);
-  const [loadedKey, setLoadedKey] = useState("");
-  useEffect(() => {
-    if (!sourceUrl) return;
-    let active = true;
-    void prepareInstrumentalCoverBackground({ sourceUrl, width, height }).then(
-      (url) => { if (active) setPrepared({ key, url }); },
-      () => { if (active) onError(); }
-    );
-    return () => { active = false; };
-  }, [sourceUrl, width, height, key, onError]);
+  const [loaded, setLoaded] = useState("");
+  const coverHeight = getInstrumentalCoverHeight(height, lines);
+  const fadeStart = Math.min(coverHeight * 0.76, infoTop - 165);
+  const fadeMid = Math.min(infoTop + 24, coverHeight - 72);
 
-  const url = prepared?.key === key ? prepared.url : undefined;
   return (
     <div
       className="pointer-events-none absolute inset-0"
       data-testid="instrumental-album-artwork"
-      data-cover-extension-state={!sourceUrl ? "fallback" : url && loadedKey === key ? "ready" : "pending"}
+      data-cover-extension-state={!sourceUrl ? "fallback" : loaded === sourceUrl ? "ready" : "pending"}
     >
-      {url ? (
-        // eslint-disable-next-line @next/next/no-img-element -- Baked pixels are shared with image export.
-        <img key={key} src={url} alt="" className="absolute inset-0 h-full w-full"
-          onLoad={() => setLoadedKey(key)} onError={onError} />
+      {sourceUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- The export host embeds the same local or proxied artwork.
+        <img src={sourceUrl} alt="" className="absolute inset-x-0 top-0 w-full object-cover"
+          style={{ height: coverHeight, maskImage: `linear-gradient(black ${fadeStart}px, rgba(0,0,0,0.28) ${fadeMid}px, transparent 100%)` }}
+          onLoad={() => setLoaded(sourceUrl)} onError={onError} />
       ) : null}
     </div>
   );

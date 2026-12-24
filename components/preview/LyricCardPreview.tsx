@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { Eye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { LyricCard, getCardSize } from "@/components/preview/LyricCard";
@@ -16,6 +17,7 @@ export function LyricCardPreview({
   cardRef,
   t,
   sticky = true,
+  fitPanel = false,
   locale = "en",
   measurementKey = 0,
   pressureEnabled = true
@@ -27,6 +29,7 @@ export function LyricCardPreview({
   cardRef: React.RefObject<HTMLElement | null>;
   t: ReturnType<typeof createT>;
   sticky?: boolean;
+  fitPanel?: boolean;
   locale?: Locale;
   measurementKey?: number;
   pressureEnabled?: boolean;
@@ -51,8 +54,8 @@ export function LyricCardPreview({
   const pressureScale = useSpring(scaleTarget, { stiffness: 420, damping: 34, mass: 0.48 });
   const size = getCardSize(style);
   // This scaled card is presentation-only; exports render a separate full-size DOM tree.
-  const widthScale = Math.max(width, 120) / size.width;
-  const heightScale = Math.max(availableHeight, 120) / size.height;
+  const widthScale = width / size.width;
+  const heightScale = availableHeight / size.height;
   const scale = Math.min(widthScale, heightScale, 0.52);
 
   useEffect(() => {
@@ -64,35 +67,28 @@ export function LyricCardPreview({
     const measure = () => {
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        const rect = shell.getBoundingClientRect();
-        // Ignore collapsed/offscreen shells so a transient zero geometry cannot shrink the preview.
-        if (rect.width <= 0 || rect.height <= 0 || rect.bottom <= 0 || rect.top >= window.innerHeight) {
-          return;
-        }
+        if (!shell.clientWidth || (fitPanel && !shell.clientHeight)) return;
         const styles = window.getComputedStyle(shell);
         const horizontalPadding = Number.parseFloat(styles.paddingLeft) + Number.parseFloat(styles.paddingRight);
         const verticalPadding = Number.parseFloat(styles.paddingTop) + Number.parseFloat(styles.paddingBottom);
         setWidth(Math.max(0, shell.clientWidth - horizontalPadding));
-        // The editor scrolls inside the window. Leave room for the panel's padding and border.
-        const bottom = Math.min(window.innerHeight, viewport?.getBoundingClientRect().bottom ?? window.innerHeight);
-        const panelInset = (shell.parentElement?.getBoundingClientRect().bottom ?? rect.bottom) - rect.bottom;
-        setAvailableHeight(Math.max(0, Math.floor(bottom - rect.top - verticalPadding - panelInset)));
+        // A stacked preview sizes to the scrollport, independent of its scroll position.
+        const height = fitPanel ? shell.clientHeight : (viewport?.clientHeight ?? window.innerHeight) * 0.75;
+        setAvailableHeight(Math.max(0, height - verticalPadding));
       });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(shell);
     if (viewport) observer.observe(viewport);
     window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, true);
     measure();
 
     return () => {
       window.cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure, true);
     };
-  }, [measurementKey]);
+  }, [measurementKey, fitPanel]);
 
   useEffect(() => {
     if (!pressureFeedbackEnabled) resetPressureFeedback();
@@ -159,21 +155,21 @@ export function LyricCardPreview({
   }
 
   return (
-    <section data-testid="lyric-card-preview" className={`glass-panel min-w-0 self-start rounded-lg p-4 ${sticky ? "sticky top-6" : ""}`}>
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div>
-          <p className="app-text-subtle text-[11px] uppercase tracking-[0.16em]">{t("livePreview")}</p>
-          <h2 className="app-text-primary text-base font-semibold">{t("exportCardOnly")}</h2>
-        </div>
-        <span className="app-text-subtle rounded-md border border-[rgb(var(--panel-border))] bg-[rgb(var(--button-bg))] px-2.5 py-1 text-xs">
-          {size.width}x{size.height}
+    <section data-testid="lyric-card-preview" className={`card-preview min-w-0 ${sticky ? "sticky top-6" : ""}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="app-text-primary flex items-center gap-2 text-base font-semibold" title={t("exportCardOnly")}>
+          <Eye aria-hidden="true" className="size-[18px]" />
+          {t("livePreview")}
+        </h2>
+        <span className="app-text-subtle text-xs font-medium tabular-nums">
+          {size.width} × {size.height}
         </span>
       </div>
       <div
         ref={shellRef}
         data-testid="lyric-card-preview-shell"
         data-preview-scale={scale.toFixed(4)}
-        className="flex min-w-0 items-center justify-center overflow-hidden rounded-lg bg-black/18 p-3"
+        className="card-preview-stage flex min-h-0 min-w-0 items-center justify-center overflow-clip"
       >
         <div
           data-testid="lyric-card-preview-pressure"

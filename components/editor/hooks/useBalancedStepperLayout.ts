@@ -46,18 +46,19 @@ function chooseStepperLayout({
     return DEFAULT_LAYOUT;
   }
 
-  // The widest natural label determines whether a row can remain untruncated.
-  const maxMeasuredItemWidth = Math.ceil(Math.max(...itemWidths));
-  const fullLabelMinimum = Math.max(maxMeasuredItemWidth, comfortableMinItemWidth);
-
   for (const columns of STEP_LAYOUT_CANDIDATES) {
     if (columns > stepCount) {
       continue;
     }
 
-    const cellWidth = getCellWidth(containerWidth, columns, gapPx);
-
-    if (cellWidth >= fullLabelMinimum) {
+    // The labels share max-content tracks across rows. Links divide the remaining space.
+    const widths = Array<number>(columns).fill(comfortableMinItemWidth);
+    itemWidths.forEach((width, index) => {
+      const track = index % columns;
+      widths[track] = Math.max(widths[track], Math.ceil(width));
+    });
+    const required = widths.reduce((sum, width) => sum + width, 0) + gapPx * (columns - 1);
+    if (containerWidth >= required) {
       return { columns, compact: false };
     }
   }
