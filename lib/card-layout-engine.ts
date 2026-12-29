@@ -184,11 +184,6 @@ export function measureTextInkInsets(element: HTMLElement) {
   if (!context) return { top: 0, bottom: 0 };
   let top = Infinity;
   let bottom = -Infinity;
-  for (const mark of element.querySelectorAll<HTMLElement>("[data-lyric-separator] > span")) {
-    const rect = mark.getBoundingClientRect();
-    top = Math.min(top, rect.top);
-    bottom = Math.max(bottom, rect.bottom);
-  }
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   let node: Node | null;

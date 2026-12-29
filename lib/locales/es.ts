@@ -4,7 +4,6 @@ const bundle: LocaleBundle = {
   "main": {
     "settings.canvas": "Contenido y lienzo",
     "settings.typography": "Tipografía",
-    "settings.backgroundDetails": "Fondo y separadores",
     "settings.visibleContent": "Contenido visible",
     "settings.credits": "Créditos",
     "appTitle": "Generador de tarjetas de letras",
@@ -467,7 +466,7 @@ const bundle: LocaleBundle = {
     "manualSaveLoaded": "Guardado manual cargado"
   },
   "lyricsWorkspace": {
-    "separatorTool": "Insertar separador",
+    "editText": "Editar texto",
     "invisibleTool": "Caracteres inusuales",
     "duplicateTool": "Líneas duplicadas",
     "longLineTool": "Líneas largas",

@@ -4,7 +4,6 @@ const bundle: LocaleBundle = {
   "main": {
     "settings.canvas": "内容とキャンバス",
     "settings.typography": "文字組み",
-    "settings.backgroundDetails": "背景と区切り",
     "settings.visibleContent": "表示内容",
     "settings.credits": "クレジット",
     "appTitle": "歌詞カードジェネレーター",
@@ -467,7 +466,7 @@ const bundle: LocaleBundle = {
     "manualSaveLoaded": "手動保存を読み込みました"
   },
   "lyricsWorkspace": {
-    "separatorTool": "区切りを挿入",
+    "editText": "テキストを編集",
     "invisibleTool": "異常な文字",
     "duplicateTool": "重複行",
     "longLineTool": "長い行",

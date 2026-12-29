@@ -2,6 +2,7 @@ import type { ImportHistoryManualSnapshot } from "@/lib/import-history";
 import type { AppState, CardSizeSnapshot, CardStyle, SongInfo } from "@/lib/types";
 import type { ExportFormatId, ExportQualityId } from "@/lib/settings/types";
 import { normalizeCardStyle } from "@/lib/card-style-normalize";
+import { migrateLyricDocumentV2 } from "@/lib/lyrics-document-migrate";
 import { withLyricDocument } from "@/lib/lyrics-document-state";
 import { proxiedImageUrl } from "@/lib/image-utils";
 
@@ -81,7 +82,7 @@ export function restoreEditorDraft(current: AppState, loaded: EditorDraftLoad): 
     lastPortraitCustomSize: snapshot.lastPortraitCustomSize,
     lastLandscapeSize: snapshot.lastLandscapeSize,
     palette: undefined, paletteWarning: "", coverArtwork: undefined
-  }, snapshot.content.lyricDocument!, snapshot.content.translationEnabled);
+  }, migrateLyricDocumentV2(snapshot.content.lyricDocument, snapshot.content), snapshot.content.translationEnabled);
 }
 
 export function draftHasContent(snapshot: EditorDraftSnapshot) {

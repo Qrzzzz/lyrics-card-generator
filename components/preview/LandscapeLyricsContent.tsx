@@ -3,8 +3,6 @@
 import { withAlpha } from "@/lib/palette-background";
 import { getLyricDocumentRows, type LyricDocumentV2 } from "@/lib/lyrics-document";
 import { cn } from "@/lib/utils";
-import { LyricSeparator } from "@/components/preview/LyricSeparator";
-import type { LyricSeparatorStyle } from "@/lib/lyric-separator";
 import { LyricTextLines } from "@/components/preview/LyricTextLines";
 
 export function LandscapeLyricsContent({
@@ -16,7 +14,6 @@ export function LandscapeLyricsContent({
   lineHeight,
   textColor,
   align,
-  separatorStyle = "dot",
   measurement = false,
   inkTop = 0,
   inkBottom = 0,
@@ -30,7 +27,6 @@ export function LandscapeLyricsContent({
   lineHeight: number;
   textColor: string;
   align: "left" | "center";
-  separatorStyle?: LyricSeparatorStyle;
   measurement?: boolean;
   inkTop?: number;
   inkBottom?: number;
@@ -42,7 +38,6 @@ export function LandscapeLyricsContent({
     : [{
         blockId: "placeholder",
         unitId: "placeholder",
-        isSeparator: false,
         source: ["Type your lyrics here..."],
         translation: [],
         isBlockStart: true,
@@ -66,7 +61,6 @@ export function LandscapeLyricsContent({
       }}
     >
       {rows.map((row, index) => {
-        if (row.isSeparator) return <LyricSeparator key={row.unitId} style={separatorStyle} fontSize={lyricFontSize} color={textColor} />;
         const hasLyric = row.source.length > 1 || row.source.some((line) => line.length > 0);
         const translation = translationEnabled ? row.translation : [];
         const gapBeforeLines = row.isBlockStart
@@ -80,7 +74,7 @@ export function LandscapeLyricsContent({
               flexShrink: 0,
               // Flex items do not collapse adjacent margins; preserve the
               // former block layout's max(previous gap, requested gap).
-              marginTop: index > 0 && !rows[index - 1]?.isSeparator ? Math.max(0, gapBeforeLines - 1) * rowGap : 0,
+              marginTop: index > 0 ? Math.max(0, gapBeforeLines - 1) * rowGap : 0,
               marginBottom: index === rows.length - 1 ? 0 : rowGap
             }}
           >

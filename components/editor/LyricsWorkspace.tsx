@@ -19,7 +19,6 @@ import {
   type LyricsCommandIntent
 } from "@/components/editor/LyricsCommandBar";
 import { LyricsReviewPanel } from "@/components/editor/LyricsReviewMenu";
-import { AtomicLyricsTextarea } from "@/components/editor/AtomicLyricsTextarea";
 import { LyricsToolPalette } from "@/components/editor/LyricsToolPalette";
 import { getLyricsToolsCopy } from "@/lib/lyrics-tools-copy";
 import { LYRICS_TOOLS, type LyricsTool } from "@/lib/lyrics-tool-registry";
@@ -38,7 +37,6 @@ import { useLyricsWorkspaceSplit } from "@/components/editor/hooks/useResizableS
 import { ActionButton } from "@/components/ui/controls";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { createT } from "@/lib/i18n";
-import { separatorCopy } from "@/lib/lyric-separator-copy";
 import {
   analyzeLyricsDocument,
   type ExportLyricLineStatus,
@@ -61,7 +59,6 @@ type LyricsWorkspaceProps = {
   lineStatus: ExportLyricLineStatus;
   landscapeLineLimitNotice: LandscapeLineLimitNotice | null;
   onDismissLandscapeLineLimitNotice: () => void;
-  separatorRequested: React.RefObject<boolean>;
   sidebarTab: LyricsSidebarTab;
   onSidebarTabChange: (tab: LyricsSidebarTab) => void;
   onLyricsChange: (lyrics: string) => void;
@@ -92,7 +89,6 @@ export function LyricsWorkspace({
   landscapeLineLimitNotice,
   onDismissLandscapeLineLimitNotice,
   sidebarTab,
-  separatorRequested,
   onSidebarTabChange,
   translationEnabled,
   translationText,
@@ -114,7 +110,6 @@ export function LyricsWorkspace({
 }: LyricsWorkspaceProps) {
   const copy = getLyricsWorkspaceCopy(locale);
   const nav = getLyricsToolsCopy(locale);
-  const separatorLabels = separatorCopy[locale];
   const workspaceRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lyricsRef = useRef<HTMLTextAreaElement>(null);
@@ -144,7 +139,7 @@ export function LyricsWorkspace({
   const [footer, setFooter] = useState<HTMLElement | null>(null);
   const [keepPreview, setKeepPreview] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [toolRequest, setToolRequest] = useState<{ tool: LyricsTool; locateOnly?: boolean } | null>(null);
+  const [toolRequest, setToolRequest] = useState<{ tool: LyricsTool } | null>(null);
   const [translationHome, setTranslationHome] = useState(false);
   const [focusIntent, setFocusIntent] = useState<LyricsCommandIntent | null>(null);
 
@@ -212,7 +207,6 @@ export function LyricsWorkspace({
 
   const documentController = useLyricsWorkspaceDocumentController({
     copy,
-    separatorLabels,
     lyricDocument,
     lyrics,
     translationText,
@@ -304,7 +298,7 @@ export function LyricsWorkspace({
           ? target.closest<HTMLElement>('[role="tabpanel"]') ?? getEditor(activeEditorRef.current)
           : target;
         focusTarget?.focus({ preventScroll: true });
-        if (toolRequest.tool.id !== "keep" && toolRequest.tool.mode !== "locate" && !toolRequest.locateOnly && !disabled) {
+        if (toolRequest.tool.id !== "keep" && toolRequest.tool.mode !== "locate" && !disabled) {
           // Release drawer inertness before the document controller restores the selection.
           if (!sideBySide && toolRequest.tool.mode === "run") setMobileSidebarOpen(false);
           target.click();
@@ -314,14 +308,6 @@ export function LyricsWorkspace({
     });
     return () => cancelAnimationFrame(frame);
   }, [toolRequest, sidebarTab, sidebarCollapsed, mobileSidebarOpen, sideBySide, getEditor]);
-
-  // The typography shortcut only locates the insertion control, never edits the document.
-  useEffect(() => {
-    if (!separatorRequested.current || !split.geometry.viewportWidth) return;
-    separatorRequested.current = false;
-    if (!sideBySide) setMobileSidebarOpen(true);
-    setToolRequest({ tool: LYRICS_TOOLS.find(tool => tool.id === "separator")!, locateOnly: true });
-  }, [separatorRequested, sideBySide, split.geometry.viewportWidth]);
 
   function activateTool(tool: LyricsTool) {
     if (tool.id === "keep") {
@@ -563,7 +549,6 @@ export function LyricsWorkspace({
                   column={column}
                   active={documentController.activeEditor === column.key}
                   activeLabel={copy.activeColumn}
-                  separatorHint={separatorLabels.tooltip}
                   canUndo={documentController.canUndo}
                   canRedo={documentController.canRedo}
                   onUndo={documentController.undoOperation}
@@ -640,7 +625,6 @@ export function LyricsWorkspace({
           onBlankCleanup={documentController.blankCleanup}
           showKeepPreview={keepPreview}
           onKeepSelection={() => { setKeepPreview(false); documentController.keepSelection(); }}
-          onInsertSeparator={documentController.insertSeparatorAtCursor}
           onCleanPaste={documentController.cleanPaste}
           onStripLrc={documentController.cleanLrc}
           onMergeSelectedLines={documentController.mergeLines}
@@ -676,7 +660,6 @@ function ManuscriptColumn({
   column,
   active,
   activeLabel,
-  separatorHint,
   canUndo,
   canRedo,
   onUndo,
@@ -687,7 +670,6 @@ function ManuscriptColumn({
   column: ManuscriptColumnConfig;
   active: boolean;
   activeLabel: string;
-  separatorHint: string;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -706,13 +688,21 @@ function ManuscriptColumn({
         {column.action ? <div className="shrink-0">{column.action}</div> : null}
       </div>
       <div className="relative min-w-0">
-        <AtomicLyricsTextarea
+        <textarea
           ref={column.textareaRef}
-          separatorHint={separatorHint}
-          onUndo={onUndo}
-          onRedo={onRedo}
-          canUndo={canUndo}
-          canRedo={canRedo}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            const node = event.currentTarget;
+            if (event.key === "Escape") node.setSelectionRange(node.selectionEnd, node.selectionEnd);
+            if ((!event.ctrlKey && !event.metaKey) || event.altKey) return;
+            const key = event.key.toLowerCase();
+            if (key !== "z" && key !== "y") return;
+            const redo = key === "y" || event.shiftKey;
+            if (redo ? canRedo : canUndo) {
+              event.preventDefault();
+              (redo ? onRedo : onUndo)();
+            }
+          }}
           id={column.id}
           value={column.value}
           onChange={column.onChange}

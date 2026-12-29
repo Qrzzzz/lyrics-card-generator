@@ -1,4 +1,3 @@
-import { isSeparatorLine, isSeparatorUnit, LYRIC_SEPARATOR } from "@/lib/lyric-separator";
 import type { CardLayoutMode, ContentMode, Locale } from "@/lib/types";
 import {
   isLyricDocumentV2 as validateSharedLyricDocumentV2,
@@ -38,7 +37,6 @@ export type LyricBlockFormatting = {
 };
 export type LyricDocumentPlainText = { source: string; translation: string };
 export type LyricDocumentRow = {
-  isSeparator?: boolean;
   blockId: string;
   unitId: string;
   source: string[];
@@ -148,9 +146,8 @@ export function getLyricDocumentRows(document: LyricDocumentV2): LyricDocumentRo
     block.units.map((unit, unitIndex) => ({
       blockId: block.id,
       unitId: unit.id,
-      ...(isSeparatorUnit(unit) ? { isSeparator: true } : {}),
-      source: isSeparatorUnit(unit) ? [] : [...unit.source],
-      translation: isSeparatorUnit(unit) ? [] : [...(unit.translation ?? [])],
+      source: [...unit.source],
+      translation: [...(unit.translation ?? [])],
       isBlockStart: unitIndex === 0,
       sourceGapBeforeLines: unitIndex === 0 ? sourceGaps[blockIndex] : 0,
       translationGapBeforeLines: unitIndex === 0 ? translationGaps[blockIndex] : 0
@@ -162,7 +159,6 @@ export function hasAuthoredLyrics(document: LyricDocumentV2) {
   return document.blocks.some((block) =>
     block.units.some(
       (unit) =>
-        !isSeparatorUnit(unit) &&
         (unit.source.some((line) => line.trim().length > 0) || unit.translation?.some((line) => line.trim().length > 0))
     )
   );
@@ -173,7 +169,6 @@ export function countLyricDocumentLines(document: LyricDocumentV2, translationEn
   let translation = 0;
   for (const block of document.blocks) {
     for (const unit of block.units) {
-      if (isSeparatorUnit(unit)) continue;
       source += unit.source.filter((line) => line.trim().length > 0).length;
       if (translationEnabled) translation += (unit.translation ?? []).filter((line) => line.trim().length > 0).length;
     }
@@ -228,7 +223,6 @@ export function mergeUnits(document: LyricDocumentV2, firstUnitId: string, secon
     const upper = Math.max(firstIndex, secondIndex);
     const first = block.units[lower];
     const second = block.units[upper];
-    if (isSeparatorUnit(first) || isSeparatorUnit(second)) return document;
     const merged: LyricUnit = {
       id: first.id,
       source: [...first.source, ...second.source],
@@ -254,7 +248,6 @@ export function splitUnit(
     const nextId = idFactory("unit");
     assertAvailableLyricId(document, nextId);
     const unit = block.units[index];
-    if (isSeparatorUnit(unit)) return block;
     const sourceSplit = clamp(sourceIndex, 0, unit.source.length);
     const translation = unit.translation ?? [];
     const translationSplit = clamp(translationIndex, 0, translation.length);
@@ -295,7 +288,7 @@ export function applyUnitTranslations(
   if (document.revision !== expectedRevision) return null;
   const updateMap = new Map(updates.map((u) => [u.id, Array.isArray(u.translation) ? u.translation : [u.translation]]));
   const knownIds = new Set(
-    document.blocks.flatMap((block) => block.units.filter((unit) => !isSeparatorUnit(unit)).map((unit) => unit.id))
+    document.blocks.flatMap((block) => block.units.map((unit) => unit.id))
   );
   if (updates.some((update) => !knownIds.has(update.id)) || updateMap.size !== updates.length) return null;
   let changed = false;
@@ -366,28 +359,11 @@ function parseDocumentDraft(source: string, translation: string) {
     const sourceLines = sourceBlock?.lines ?? [];
     const translationLines = translationBlock?.lines ?? [];
     const units: BlockDraft["units"] = [];
-    let sourceIndex = 0;
-    let translationIndex = 0;
-    while (sourceIndex < sourceLines.length || translationIndex < translationLines.length) {
-      const sourceLine = sourceLines[sourceIndex];
-      const translationLine = translationLines[translationIndex];
-      const sourceSeparator = sourceLine !== undefined && isSeparatorLine(sourceLine);
-      const translationSeparator = translationLine !== undefined && isSeparatorLine(translationLine);
-      if (sourceSeparator || translationSeparator) {
-        units.push({
-          source: sourceSeparator ? [sourceLine] : [],
-          ...(translationSeparator ? { translation: [translationLine] } : {})
-        });
-        if (sourceSeparator) sourceIndex++;
-        if (translationSeparator) translationIndex++;
-        continue;
-      }
+    for (let i = 0; i < Math.max(sourceLines.length, translationLines.length); i++) {
       units.push({
-        source: sourceLine === undefined ? [] : [sourceLine],
-        ...(translationLine === undefined ? {} : { translation: [translationLine] })
+        source: i < sourceLines.length ? [sourceLines[i]] : [],
+        ...(i < translationLines.length ? { translation: [translationLines[i]] } : {})
       });
-      if (sourceLine !== undefined) sourceIndex++;
-      if (translationLine !== undefined) translationIndex++;
     }
     blocks.push({
       units,
@@ -581,7 +557,7 @@ export type ExportLyricLineStatusInput = {
 };
 
 export function countNonEmptyLogicalLines(text: string) {
-  return text.split(/\r\n?|\n/).filter((line) => line.trim().length > 0 && !isSeparatorLine(line)).length;
+  return text.split(/\r\n?|\n/).filter((line) => line.trim().length > 0).length;
 }
 
 export function getExportLyricLineStatus({
@@ -834,13 +810,8 @@ export function mergeSelectedLyricsLines(text: string, selection: LyricsTextSele
   return applyScopedTransform(text, selection, (source) => {
     const lines = normalizeNewlines(source).split("\n");
     if (lines.length < 2) return { text: source, stats: { mergedLines: 0 } };
-    const groups: string[][] = [[]];
-    for (const line of lines) {
-      if (isSeparatorLine(line)) groups.push([LYRIC_SEPARATOR], []);
-      else groups[groups.length - 1].push(line.trim());
-    }
     return {
-      text: groups.map((group) => group.filter(Boolean).join(" ")).filter(Boolean).join("\n"),
+      text: lines.map((line) => line.trim()).filter(Boolean).join(" "),
       stats: { mergedLines: Math.max(0, lines.length - 1), removedLines: Math.max(0, lines.length - 1) }
     };
   });
@@ -921,8 +892,7 @@ export function analyzeLyricsDocument(params: {
   const longLineThreshold = params.longLineThreshold ?? 80;
   const authoredLines = (text: string) =>
     editorLines(text)
-      .map((line, index) => ({ text: line, line: index + 1 }))
-      .filter((entry) => !isSeparatorLine(entry.text));
+      .map((line, index) => ({ text: line, line: index + 1 }));
   const originalLines = authoredLines(params.lyrics);
   const translationLines = params.translationEnabled ? authoredLines(params.translationText) : [];
   const issues = [
@@ -946,10 +916,6 @@ function analyzeLyricsText(text: string, editor: LyricsWorkbenchEditor, longLine
   const issues: LyricsIssue[] = [];
   let previous = "";
   editorLines(text).forEach((line, index) => {
-    if (isSeparatorLine(line)) {
-      previous = "";
-      return;
-    }
     const lineNumber = index + 1;
     const trimmed = line.trim();
     const excerpt = (v: string) => Array.from(v.trim()).slice(0, 48).join("");
@@ -1048,10 +1014,7 @@ export function splitAlternatingLyrics(text: string, translationLocale: Locale =
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    if (line === "<separator />") {
-      lyricLines.push(line);
-      translationLines.push(line);
-    } else if (isTranslationLine(line, translationLocale)) {
+    if (isTranslationLine(line, translationLocale)) {
       translationLines.push(line);
     } else {
       lyricLines.push(line);

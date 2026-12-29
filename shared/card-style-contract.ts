@@ -61,7 +61,6 @@ export const CardStyleInputsSchema = z.object({
   showWatermark: z.boolean(),
   showFineGrid: z.boolean(),
   fineGridDensity: z.enum(["sparse", "medium", "dense"]),
-  separatorStyle: z.enum(["dot", "line"]).optional(),
   coverCropScale: boundedNumber(),
   watermark: boundedString(),
   landscapeLayout: LandscapeLayoutInputsSchema.optional()

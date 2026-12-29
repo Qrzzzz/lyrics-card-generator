@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { ActionButton, FieldLabel, TextInput } from "@/components/ui/controls";
+import { RotateCcw, Shuffle } from "lucide-react";
+import { ActionButton, TextInput } from "@/components/ui/controls";
 import { MAX_GRADIENT_LAYOUT_SEED, nextGradientLayoutSeed, normalizeGradientLayoutSeed } from "@/lib/palette-background";
 import type { Locale } from "@/lib/types";
 
@@ -25,11 +26,10 @@ export function GradientLayoutControls({ seed, onChange, locale }: {
   const valid = /^\d{1,6}$/.test(draft) && Number(draft) <= MAX_GRADIENT_LAYOUT_SEED;
   useEffect(() => { setDraft(String(value)); }, [value]);
   function choose(next: number) { setDraft(String(next)); onChange(next); }
-  return <div className="grid gap-3" data-gradient-controls>
-    <ActionButton variant="primary" className="justify-self-start" data-testid="gradient-layout-shuffle"
-      aria-describedby={hintId} onClick={() => choose(nextGradientLayoutSeed(value))}>{c.shuffle}</ActionButton>
-    <FieldLabel label={c.label}>
-      <TextInput data-testid="gradient-layout-seed" aria-label={c.label} inputMode="numeric"
+  return <div className="gradient-layout" data-gradient-controls>
+    <label className="app-text-primary text-sm font-medium" htmlFor={hintId + "-seed"}>{c.label}</label>
+    <div className="flex min-w-0 items-center gap-2">
+      <TextInput className="min-w-0 flex-1 tabular-nums" id={hintId + "-seed"} data-testid="gradient-layout-seed" aria-label={c.label} inputMode="numeric"
         value={draft} maxLength={6} autoComplete="off" spellCheck={false}
         aria-invalid={!valid} aria-describedby={valid ? hintId : `${hintId} ${errorId}`}
         onChange={(event) => {
@@ -39,11 +39,14 @@ export function GradientLayoutControls({ seed, onChange, locale }: {
         }}
         onBlur={() => { if (valid) setDraft(String(value)); }}
         onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setDraft(String(value)); } }} />
-    </FieldLabel>
-    <div className="flex flex-wrap gap-2">
-      <ActionButton data-testid="gradient-layout-reset" onClick={() => choose(0)}>{c.reset}</ActionButton>
+      <ActionButton size="sm" variant="icon" data-testid="gradient-layout-shuffle" title={c.shuffle}
+        aria-label={c.shuffle} aria-describedby={hintId} onClick={() => choose(nextGradientLayoutSeed(value))}
+        icon={<Shuffle className="size-4" />} />
+      <ActionButton size="sm" variant="icon" data-testid="gradient-layout-reset" title={c.reset}
+        aria-label={c.reset} onClick={() => choose(0)}
+        icon={<RotateCcw className="size-4" />} />
     </div>
-    <p id={hintId} className="app-text-subtle text-xs">{c.hint}</p>
+    <p id={hintId} className="sr-only">{c.hint}</p>
     {!valid ? <p id={errorId} className="app-text-primary text-xs" role="status">{c.invalid}</p> : null}
   </div>;
 }

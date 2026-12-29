@@ -17,7 +17,6 @@ import {
   type LyricsWorkspaceCopy
 } from "@/components/editor/lyrics-workspace-copy";
 import type { LyricsEditorKey } from "@/components/editor/hooks/useLyricsViewportSession";
-import { insertSeparator, isSeparatorLine } from "@/lib/lyric-separator";
 import {
   cleanPastedLyrics,
   cleanSynchronizedBlankRows,
@@ -52,7 +51,6 @@ import {
 
 type UseLyricsWorkspaceDocumentControllerOptions = {
   copy: LyricsWorkspaceCopy;
-  separatorLabels: { insert: string; edit: string };
   lyricDocument: LyricDocumentV2;
   lyrics: string;
   translationText: string;
@@ -80,7 +78,6 @@ type OperationFeedback = {
 
 export function useLyricsWorkspaceDocumentController({
   copy,
-  separatorLabels,
   lyricDocument,
   lyrics,
   translationText,
@@ -232,26 +229,12 @@ export function useLyricsWorkspaceDocumentController({
   function commitEditorInput(event: ChangeEvent<HTMLTextAreaElement>, editor: LyricsWorkbenchEditor) {
     const node = event.currentTarget;
     commitOperation({
-      label: separatorLabels.edit,
+      label: copy.editText,
       next: editor === "translation"
         ? { ...documentSnapshot, translationText: node.value }
         : { ...documentSnapshot, lyrics: node.value },
       afterSelection: { editor, start: node.selectionStart, end: node.selectionEnd },
       message: ""
-    });
-  }
-
-  function insertSeparatorAtCursor() {
-    const selection = captureCurrentSelection();
-    const text = selection.editor === "translation" ? translationText : lyrics;
-    const result = insertSeparator(text, selection.end);
-    commitOperation({
-      label: separatorLabels.insert,
-      next: selection.editor === "translation"
-        ? { ...documentSnapshot, translationText: result.text }
-        : { ...documentSnapshot, lyrics: result.text },
-      afterSelection: { editor: selection.editor, ...result.selection },
-      message: separatorLabels.insert
     });
   }
 
@@ -559,7 +542,6 @@ export function useLyricsWorkspaceDocumentController({
     feedback,
     formatTranslation,
     handleTranslationEnabledChange,
-    insertSeparatorAtCursor,
     keepSelection,
     locateIssue,
     mergeLines,
@@ -587,7 +569,7 @@ function cursorForSelection(
 
 function getTextStats(text: string) {
   const lines = text ? text.split(/\r?\n/u).length : 0;
-  return { lines, characters: text.split(/\r?\n/u).filter((line) => !isSeparatorLine(line)).join("\n").length };
+  return { lines, characters: text.length };
 }
 
 function clampSelection(
