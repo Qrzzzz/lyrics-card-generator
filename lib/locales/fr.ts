@@ -4,7 +4,6 @@ const bundle: LocaleBundle = {
   "main": {
     "settings.canvas": "Contenu et canevas",
     "settings.typography": "Typographie",
-    "settings.backgroundDetails": "Fond et séparateurs",
     "settings.visibleContent": "Contenu visible",
     "settings.credits": "Crédits",
     "appTitle": "Générateur de cartes de paroles",
@@ -467,7 +466,7 @@ const bundle: LocaleBundle = {
     "manualSaveLoaded": "Sauvegarde manuelle chargée"
   },
   "lyricsWorkspace": {
-    "separatorTool": "Insérer un séparateur",
+    "editText": "Modifier le texte",
     "invisibleTool": "Caractères inhabituels",
     "duplicateTool": "Lignes en double",
     "longLineTool": "Lignes longues",

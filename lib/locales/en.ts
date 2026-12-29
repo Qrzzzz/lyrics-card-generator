@@ -2,7 +2,6 @@ const enBundle = {
   "main": {
     "settings.canvas": "Content and canvas",
     "settings.typography": "Typography",
-    "settings.backgroundDetails": "Background and separators",
     "settings.visibleContent": "Visible content",
     "settings.credits": "Credits",
     "appTitle": "Lyric Card Generator",
@@ -465,7 +464,7 @@ const enBundle = {
     "manualSaveLoaded": "Manual save loaded"
   },
   "lyricsWorkspace": {
-    "separatorTool": "Insert separator",
+    "editText": "Edit text",
     "invisibleTool": "Unusual characters",
     "duplicateTool": "Duplicate lines",
     "longLineTool": "Long lines",

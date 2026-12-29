@@ -5,6 +5,7 @@ import { getInstrumentalCoverHeight, getInstrumentalDesign } from "../../lib/car
 import { resolveCardTextColor } from "../../lib/palette-background";
 import { defaultState } from "../../components/editor/editor-defaults";
 import { __internalStepperLayout } from "../../components/editor/hooks/useBalancedStepperLayout";
+import { migrateLyricDocumentV2 } from "../../lib/lyrics-document-migrate";
 import { createLyricDocumentV2, moveUnit, serializeLyricDocument } from "../../lib/lyrics-document";
 import { DocumentTransactionController } from "../../lib/editor/document-transactions";
 import { AITranslationOrchestrator } from "../../lib/editor/ai-translation-orchestrator";
@@ -35,6 +36,15 @@ test("instrumental automatic text follows the shaded palette or the selected sol
   const style = { ...defaultState.style, contentMode: "instrumental" as const, solidColor: "#FFFFFF" };
   assert.equal(resolveCardTextColor({ ...style, solidColorSource: "auto" }), "#FFFFFF");
   assert.equal(resolveCardTextColor({ ...style, solidColorSource: "user" }), "#000000");
+});
+
+test("opening a legacy draft removes separator units without shifting translations", () => {
+  const draft = createLyricDocumentV2("First\nSecond", "第一行\n第二行");
+  const units = draft.blocks[0].units;
+  units.splice(1, 0, { id: "legacy-divider", source: ["<separator />"] });
+  const restored = migrateLyricDocumentV2(draft);
+  assert.deepEqual(restored.blocks[0].units, [units[0], units[2]]);
+  assert.deepEqual(serializeLyricDocument(restored), { source: "First\nSecond", translation: "第一行\n第二行" });
 });
 
 test("bilingual editing preserves whitespace and moves translations with their originals", () => {

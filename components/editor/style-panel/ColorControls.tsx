@@ -1,17 +1,20 @@
 "use client";
 
-import { Input, SegmentedControl } from "@/components/ui/controls";
-import { SettingsGrid, SettingsField } from "./SettingsLayout";
+import { CustomColorInput } from "@/components/ui/ColorPicker";
+import { colorPickerCopy } from "@/lib/color-picker-copy";
+import { SegmentedControl } from "@/components/ui/controls";
+import { SettingsField } from "./SettingsLayout";
 import type { createT } from "@/lib/i18n";
-import type { CardStyle } from "@/lib/types";
+import type { CardStyle, Locale } from "@/lib/types";
 
 type ColorControlsProps = {
   style: CardStyle;
+  locale: Locale;
   onStyleChange: (style: CardStyle) => void;
   t: ReturnType<typeof createT>;
 };
 
-export function ColorControls({ style, onStyleChange, t }: ColorControlsProps) {
+export function ColorControls({ style, onStyleChange, locale, t }: ColorControlsProps) {
   const selectedColorMode = style.textColorMode === "custom" ? "custom" : style.textColorMode === "auto" ? "auto" : "white";
 
   function selectColorMode(mode: "auto" | "white" | "custom") {
@@ -43,8 +46,10 @@ export function ColorControls({ style, onStyleChange, t }: ColorControlsProps) {
   }
 
   return (
-    <SettingsGrid>
+    <>
+      <SettingsField label={t("textColor")}>
         <SegmentedControl<"auto" | "white" | "custom">
+          orientation="horizontal"
           value={selectedColorMode}
           onChange={selectColorMode}
           options={[
@@ -54,18 +59,11 @@ export function ColorControls({ style, onStyleChange, t }: ColorControlsProps) {
           ]}
           aria-label={t("textColor")}
         />
-      {selectedColorMode === "custom" ? (
-        <SettingsField label={t("custom")} value={style.resolvedTextColor}>
-          <Input
-            aria-label={t("custom")}
-            type="color"
-            value={style.customTextColor}
-            onInput={(event) => updateCustomColor(event.currentTarget.value)}
-            onChange={(event) => updateCustomColor(event.target.value)}
-            className="h-11 p-1"
-          />
-        </SettingsField>
-      ) : null}
-    </SettingsGrid>
+      </SettingsField>
+      {selectedColorMode === "custom" && (
+        <CustomColorInput value={style.customTextColor} onChange={updateCustomColor}
+          label={t("custom")} invalidMessage={colorPickerCopy[locale].invalid} />
+      )}
+    </>
   );
 }

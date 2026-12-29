@@ -125,7 +125,6 @@ export function AutoWidthMeasurementHost({
         style={{ ...cardFontStyle(state.style), width: initialCandidate.contentWidth }}
       >
         <LyricsBlock
-          separatorStyle={state.style.separatorStyle}
           lyricDocument={state.lyricDocument}
           translationEnabled={state.style.translationEnabled}
           lyricFontSize={state.style.lyricFontSize}
@@ -180,7 +179,6 @@ export function LandscapeLayoutMeasurementHost({
     >
       <div data-landscape-lyrics-candidate className={fontClass} style={{ ...fontStyle, width: widths[0] }}>
         <LandscapeLyricsContent
-          separatorStyle={state.style.separatorStyle}
           lyricDocument={state.lyricDocument}
           translationEnabled={state.style.translationEnabled}
           lyricFontSize={state.style.lyricFontSize}

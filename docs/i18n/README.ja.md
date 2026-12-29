@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.11.0.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.11.1.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.11.0.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.11.1.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.11.0 · リリースノート
+### v6.11.1 · リリースノート
 
-**2026-12-12**
+**2026-12-29**
 
-ステップ2で歌詞と訳文の編集スペースを広げました。選択範囲の操作はツールバーに、元に戻すための通知は画面下部に表示され、編集欄の位置がずれません。上部のステップ名を左揃えにし、ステップの切り替えとサイドバーの開閉を滑らかにしました。横幅の広い画面ではステップ3から書き出しまでプレビューの位置が変わりません。上部の全体検索を廃止し、最初の画面の楽曲検索は残しました。Ctrl+K はステップ2でのみ歌詞ツールの検索を開きます。
+ステップ 3～5 の設定をキャンバス、背景、フォント、文字組み、クレジットごとに整理しました。手動サイズ、グリッド密度、共有者名は必要に応じて表示されます。書体見本を比較でき、文字色には HEX 値を入力できます。歌詞の区切り機能を削除しました。以前の下書きでは独立した区切りを読み飛ばし、原文と訳文の対応を維持します。
 
-[简体中文](../releases/v6.11.0.zh-CN.md) · [繁體中文](../releases/v6.11.0.zh-TW.md) · [English](../releases/v6.11.0.en.md) · [Français](../releases/v6.11.0.fr.md) · [日本語](../releases/v6.11.0.ja.md) · [Español](../releases/v6.11.0.es.md)
+[简体中文](../releases/v6.11.1.zh-CN.md) · [繁體中文](../releases/v6.11.1.zh-TW.md) · [English](../releases/v6.11.1.en.md) · [Français](../releases/v6.11.1.fr.md) · [日本語](../releases/v6.11.1.ja.md) · [Español](../releases/v6.11.1.es.md)
 
 <a id="主な機能"></a>
 

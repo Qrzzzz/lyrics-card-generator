@@ -59,10 +59,15 @@ export function SettingsField({ label, value, description, children, className }
 }
 
 /** A switch and its dependent controls stay in the same grid cell and DOM order. */
-export function SettingsToggle({ children, ...props }: ComponentProps<typeof ToggleRow> & { children?: ReactNode }) {
+export function SettingsToggle({ children, icon: Icon, ...props }: ComponentProps<typeof ToggleRow> & { children?: ReactNode; icon?: LucideIcon }) {
   return (
     <div className="editor-settings-field editor-settings-toggle">
-      <ToggleRow {...props} />
+      <ToggleRow {...props} label={Icon ? (
+        <span className="flex items-center gap-3">
+          <Icon aria-hidden="true" className="app-text-muted size-4 shrink-0" />
+          {props.label}
+        </span>
+      ) : props.label} />
       {children}
     </div>
   );

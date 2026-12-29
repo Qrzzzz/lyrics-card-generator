@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeftRight, Check, ChevronRight, RotateCcw, Search, X } from "lucide-react";
+import { ArrowLeftRight, Check, SlidersHorizontal, ChevronRight, RotateCcw, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { MotionPresence } from "@/components/motion/AppMotionProvider";
@@ -249,24 +249,19 @@ export function FontSchemePanel({
                     key={presetId}
                     data-testid={`apply-font-preset-${presetId}`}
                     aria-pressed={active}
+                    title={presetDescription(presetId, t)}
                     onClick={() => applyPreset(preset)}
                     className={cn(
                       "editor-font-option control-focus rounded-lg border text-left transition",
                       active ? "border-[var(--control-selected-border)] bg-[var(--control-selected-bg)]" : "app-border bg-[rgb(var(--panel-bg))]"
                     )}
                   >
-                    <div className="editor-font-option__heading">
-                      <div>
-                        <h4 className="app-text-primary text-sm font-semibold">{presetName(presetId, t)}</h4>
-                        <p className="app-text-primary mt-1 text-xs leading-5" style={{ fontFamily: `${quoteSingleFontFamily(preset.cjkFontFamily)}, ${genericFallback}` }}>{preset.cjkFontFamily}</p>
-                      </div>
-                      {active ? (
-                        <span className="app-text-primary rounded-full bg-[rgb(var(--elevated-panel-bg))] px-2 py-1 text-xs font-semibold">
-                          {t("fontSchemeSelected")}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="app-text-muted text-xs leading-5">{presetDescription(presetId, t)}</p>
+                    <span className="font-sample" aria-hidden="true"
+                      style={{ fontFamily: [preset.latinFontFamily, preset.cjkFontFamily].map(quoteSingleFontFamily).join(", ") + ", " + genericFallback }}>
+                      {presetId === "mona-sans" ? "Aa" : "字"}
+                    </span>
+                    <span className="min-w-0 text-sm font-medium">{presetName(presetId, t)}</span>
+                    {active && <Check className="size-4" aria-hidden="true" />}
                   </button>
                 );
               })}
@@ -275,6 +270,8 @@ export function FontSchemePanel({
               ref={customSchemeTriggerRef}
               type="button"
               data-testid="edit-custom-font-scheme"
+              aria-pressed={!currentPresetId}
+              title={t("fontSchemePickerDescription")}
               onClick={openFontSchemePicker}
               className={cn(
                 "editor-font-option control-focus w-full rounded-lg border text-left transition",
@@ -283,52 +280,22 @@ export function FontSchemePanel({
                   : "border-[var(--control-selected-border)] bg-[var(--control-selected-bg)]"
               )}
             >
-              <span className="editor-font-option__heading">
-                <span className="min-w-0">
-                  <span className="app-text-primary block text-sm font-semibold">{t("fontSchemeCustomName")}</span>
-                  <span className="app-text-subtle mt-1 block text-xs leading-relaxed">{t("fontSchemePickerDescription")}</span>
-                </span>
-                <span className="app-text-primary flex shrink-0 items-center gap-1.5 text-xs font-semibold">
-                  {t("fontSchemeEdit")}
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </span>
+              <SlidersHorizontal className="size-5 justify-self-center" aria-hidden="true" />
+              <span className="min-w-0 text-sm font-medium">
+                {t("fontSchemeCustomName")}
+                {!currentPresetId && (
+                  <span className="app-text-muted mt-1 block truncate text-xs">
+                    {[...new Set([currentScheme.cjkFontFamily, currentScheme.latinFontFamily])].join(" · ")}
+                  </span>
+                )}
               </span>
-
-              {!currentPresetId ? (
-                <span className="grid gap-3 border-t border-[rgb(var(--panel-border))] pt-3">
-                  <span className="flex justify-start">
-                    <SelectedBadge label={t("fontSchemeSelected")} />
-                  </span>
-                  <span className="grid min-w-0 gap-2">
-                    <FontRoleSummary label={t("fontSchemeCjkFont")} value={currentScheme.cjkFontFamily} />
-                    <FontRoleSummary label={t("fontSchemeLatinFont")} value={currentScheme.latinFontFamily} />
-                  </span>
-                </span>
-              ) : null}
+              <ChevronRight className="size-4" aria-hidden="true" />
             </button>
             </SettingsGrid>
           </motion.div>
         )}
       </MotionPresence>
     </section>
-  );
-}
-
-function SelectedBadge({ label }: { label: string }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1 app-text-primary rounded-full bg-[rgb(var(--elevated-panel-bg))] px-2 py-1 text-xs font-semibold">
-      <Check className="size-3" aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
-
-function FontRoleSummary({ label, value }: { label: string; value: string }) {
-  return (
-    <span className="grid min-w-0 gap-1">
-      <span className="app-text-subtle text-[11px] font-semibold">{label}</span>
-      <span className="app-text-primary min-w-0 break-words text-sm font-semibold">{value}</span>
-    </span>
   );
 }
 

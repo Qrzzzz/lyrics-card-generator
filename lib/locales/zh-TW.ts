@@ -4,7 +4,6 @@ const bundle: LocaleBundle = {
   "main": {
     "settings.canvas": "內容與畫布",
     "settings.typography": "文字排版",
-    "settings.backgroundDetails": "背景與分隔",
     "settings.visibleContent": "顯示內容",
     "settings.credits": "署名",
     "appTitle": "歌詞卡片生成器",
@@ -467,7 +466,7 @@ const bundle: LocaleBundle = {
     "manualSaveLoaded": "手動存檔已載入"
   },
   "lyricsWorkspace": {
-    "separatorTool": "插入分隔符",
+    "editText": "編輯文字",
     "invisibleTool": "異常字元",
     "duplicateTool": "重複行",
     "longLineTool": "超長行",

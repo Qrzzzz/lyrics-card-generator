@@ -7,7 +7,8 @@ import { ColorSwatches, CustomColorInput } from "@/components/ui/ColorPicker";
 import { colorPickerCopy } from "@/lib/color-picker-copy";
 import { resolveSolidColor, solidCandidates, SOLID_PRESETS } from "@/lib/palette-background";
 import type { CardStyle, Locale } from "@/lib/types";
-import { SettingsGroup } from "./SettingsLayout";
+import type { createT } from "@/lib/i18n";
+import { SettingsField, SettingsGroup, SettingsToggle } from "./SettingsLayout";
 import { GradientLayoutControls } from "./GradientLayoutControls";
 
 const copy: Record<Locale, string[]> = {
@@ -19,8 +20,8 @@ const copy: Record<Locale, string[]> = {
   es: ["Fondo", "Degradado fluido", "Color sólido", "Colores de portada", "Colores predefinidos", "Color actual", "Color personalizado", "Automático"]
 };
 
-export function BackgroundControls({ style, onStyleChange, locale }: {
-  style: CardStyle; onStyleChange: (style: CardStyle) => void; locale: Locale;
+export function BackgroundControls({ style, onStyleChange, locale, t }: {
+  style: CardStyle; onStyleChange: (style: CardStyle) => void; locale: Locale; t: ReturnType<typeof createT>;
 }) {
   const c = copy[locale];
   const isInstrumental = style.contentMode === "instrumental";
@@ -60,7 +61,23 @@ export function BackgroundControls({ style, onStyleChange, locale }: {
         onChange={(value) => { setResetKey((key) => key + 1); choose(value); }} />
       <CustomColorInput value={color} onChange={choose} label={c[6]} invalidMessage={detail.invalid}
         testId="solid-color-input" resetKey={`${resetKey}:${style.solidColorSource}`} />
-    </div> : <GradientLayoutControls seed={style.gradientLayoutSeed}
-      onChange={(gradientLayoutSeed) => onStyleChange({ ...style, gradientLayoutSeed })} locale={locale} />}
+    </div> : <>
+      <GradientLayoutControls seed={style.gradientLayoutSeed}
+        onChange={(gradientLayoutSeed) => onStyleChange({ ...style, gradientLayoutSeed })} locale={locale} />
+      <SettingsToggle label={t("backgroundGrid")} checked={style.showFineGrid === true}
+        onChange={(showFineGrid) => onStyleChange({ ...style, showFineGrid })}>
+        {style.showFineGrid && (
+          <SettingsField label={t("backgroundGridDensity")}>
+            <SegmentedControl orientation="horizontal" value={style.fineGridDensity ?? "medium"}
+              onChange={(fineGridDensity: "sparse" | "medium" | "dense") => onStyleChange({ ...style, fineGridDensity })}
+              options={[
+                { value: "sparse", label: t("gridSparse") },
+                { value: "medium", label: t("gridMedium") },
+                { value: "dense", label: t("gridDense") }
+              ]} />
+          </SettingsField>
+        )}
+      </SettingsToggle>
+    </>}
   </SettingsGroup>;
 }

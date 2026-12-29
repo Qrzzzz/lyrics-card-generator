@@ -81,14 +81,6 @@ export const LYRICS_TOOLS: readonly LyricsTool[] = [
     keywords: "截取 选中 選取 保留 keep crop selection conserver 選択 conservar selección"
   },
   {
-    id: "separator",
-    category: "cleanup",
-    label: "separatorTool",
-    target: "lyrics-tool-insert-separator",
-    mode: "run",
-    keywords: "分隔符 分隔线 分隔線 separator stanza séparateur 区切り separador"
-  },
-  {
     id: "translation",
     category: "translation",
     label: "translationHeading",

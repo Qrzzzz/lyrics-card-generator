@@ -550,7 +550,6 @@ export function LyricEditor() {
       onCloseAiTranslate: closeAITranslate,
       onCancelAiTranslate: cancelAITranslation,
       onConfirmAiTranslate: translateWithAI,
-      onGoToLyrics: () => changeEditorStep(1),
       onStyleChange: handleStyleChange,
       onFontSchemePreviewChange: (preview) => store.dispatch({ type: "SET_FONT_SCHEME_PREVIEW", preview }),
       onExportFormatChange: (format) => store.dispatch({ type: "SET_EXPORT_FORMAT", format }),

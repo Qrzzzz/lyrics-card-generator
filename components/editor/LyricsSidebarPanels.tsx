@@ -49,7 +49,6 @@ export type LyricsSidebarPanelProps = {
   onBlankCleanup: (mode: LyricsBlankMode, synchronized: boolean) => void;
   showKeepPreview: boolean;
   onKeepSelection: () => void;
-  onInsertSeparator: () => void;
   onCleanPaste: () => void;
   onStripLrc: () => void;
   onMergeSelectedLines: () => void;
@@ -75,7 +74,6 @@ export function LyricsCleanupPanel({
   onCleanPaste,
   showKeepPreview,
   onKeepSelection,
-  onInsertSeparator,
   onStripLrc,
   onMergeSelectedLines,
   onRemoveParagraphTags,
@@ -167,7 +165,6 @@ export function LyricsCleanupPanel({
       <PanelSection title={copy.commonCleanupHeading} testId="lyrics-cleanup-section-common">
         <OperationGroup testId="lyrics-cleanup-section-paste">
           <ToolButton label={copy.cleanPaste} hint={copy.cleanPasteHint} onClick={onCleanPaste} testId="lyrics-cleanup-paste" />
-          <ToolButton label={copy.separatorTool} testId="lyrics-tool-insert-separator" onClick={onInsertSeparator} />
         </OperationGroup>
         <OperationGroup title={copy.blankLinesHeading}>
           {blankCleanupActions.map((item) => (
