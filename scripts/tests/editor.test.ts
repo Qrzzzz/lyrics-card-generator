@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { extractMeta, readHtmlMetadata } from "../../lib/parsers/shared";
 import { getInstrumentalCoverHeight, getInstrumentalDesign } from "../../lib/card-layout-engine";
 import { resolveCardTextColor } from "../../lib/palette-background";
+import { inkFor } from "../../lib/lyric-light";
+import { normalizeDraftStyle } from "../../shared/card-style-contract";
 import { defaultState } from "../../components/editor/editor-defaults";
 import { __internalStepperLayout } from "../../components/editor/hooks/useBalancedStepperLayout";
 import { migrateLyricDocumentV2 } from "../../lib/lyrics-document-migrate";
@@ -30,6 +32,25 @@ test("instrumental artwork extends the gradient only for the first two extra tit
   const design = getInstrumentalDesign(1080, 1512);
   assert.equal(design.infoBottom, 1440);
   assert.deepEqual([1, 2, 3, 4].map(lines => getInstrumentalCoverHeight(1512, lines)), [1330, 1282, 1234, 1234]);
+});
+
+test("lyric material survives draft loading independently of the solid text color", () => {
+  const { lyricMaterial, ...legacy } = defaultState.style;
+  assert.equal(lyricMaterial, "solid");
+  assert.equal(normalizeDraftStyle(legacy)?.lyricMaterial, undefined);
+  const restored = normalizeDraftStyle({ ...legacy, lyricMaterial: "light", textColorMode: "custom", customTextColor: "#234567" });
+  assert.equal(restored?.lyricMaterial, "light");
+  assert.equal(restored?.customTextColor, "#234567");
+});
+
+test("luminous ink preserves neutral colors and responds to the green channel", () => {
+  for (const bright of [true, false]) {
+    const [r, g, b] = inkFor(80, 80, 80, bright);
+    assert.equal(r, g);
+    assert.equal(g, b);
+    const green = inkFor(80, 180, 80, bright);
+    assert.ok(green[1] > green[0] && green[1] > green[2]);
+  }
 });
 
 test("instrumental automatic text follows the shaded palette or the selected solid color", () => {

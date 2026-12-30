@@ -6,6 +6,7 @@ import { LandscapeAccessories } from "@/components/preview/CardFooter";
 import { LandscapeLyricsContent } from "@/components/preview/LandscapeLyricsContent";
 import { LandscapeSongMetadata } from "@/components/preview/LandscapeSongMetadata";
 import { CardBackground } from "@/components/preview/CardBackground";
+import { LyricLightLayer } from "@/components/preview/LyricLightLayer";
 import { resolveCardTextColor } from "@/lib/palette-background";
 import {
   CARD_ARTWORK_BOX_SHADOW,
@@ -35,7 +36,7 @@ export function LandscapeLyricCard({
   const cover = song.proxiedCoverUrl || proxiedImageUrl(song.coverUrl);
   const [coverFailed, setCoverFailed] = useState(false);
   const activeCover = coverFailed ? "" : cover;
-  const textColor = resolveCardTextColor(style);
+  const textColor = style.lyricMaterial === "light" ? "#FFFFFF" : resolveCardTextColor(style);
   const showGeneratedWatermark = style.showGeneratedWatermark ?? style.showWatermark;
 
   useEffect(() => setCoverFailed(false), [cover]);
@@ -51,6 +52,9 @@ export function LandscapeLyricCard({
       data-landscape-footer={plan?.accessoriesPlacement}
     >
       <CardBackground style={style} width={size.width} height={size.height} />
+      {plan && style.lyricMaterial === "light" && (
+        <LyricLightLayer song={song} style={style} lyrics={lyricDocument} rect={plan.lyricsRect} />
+      )}
       {plan ? (
         <>
           <div
@@ -84,6 +88,7 @@ export function LandscapeLyricCard({
 
             <div
               data-card-header
+              data-card-song-info
               className="absolute z-10"
               style={{
                 left: plan.metadataRect.x,

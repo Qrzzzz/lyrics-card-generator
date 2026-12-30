@@ -106,7 +106,8 @@ export type CopyImageDependencies = {
 
 const defaultDependencies: ExportImageDependencies = {
   renderNode: async (node, format, options) => {
-    const canvas = await toCanvas(node, options);
+    const card = node.querySelector<HTMLElement>("[data-lyric-light]")?.parentElement;
+    const canvas = card ? await captureLightCard(node, card, options) : await toCanvas(node, options);
     const formatOption = EXPORT_FORMAT_OPTIONS.find((option) => option.id === format);
     if (!formatOption) throw new Error(`Unsupported export format: ${format}`);
     const dataUrl = canvas.toDataURL(formatOption.mimeType, format === "png" ? undefined : 0.94);
@@ -127,6 +128,24 @@ const defaultDependencies: ExportImageDependencies = {
     link.click();
   }
 };
+
+async function captureLightCard(node: HTMLElement, card: HTMLElement, options: ExportImageRenderOptions) {
+  const { renderLyricLight } = await import("@/lib/render-lyric-light");
+  const mask = await renderLyricLight(card, options.pixelRatio);
+  // Preserve layout while the capture replaces the native text with the shaded mask.
+  card.setAttribute("data-light-capture", "");
+  try {
+    const canvas = await toCanvas(node, {
+      ...options,
+      fetchRequestInit: { cache: "no-store" },
+      filter: (element) => !element.matches?.("[data-lyric-light]")
+    });
+    canvas.getContext("2d")!.drawImage(mask, 0, 0);
+    return canvas;
+  } finally {
+    card.removeAttribute("data-light-capture");
+  }
+}
 
 const defaultCopyDependencies: CopyImageDependencies = {
   renderNode: defaultDependencies.renderNode,

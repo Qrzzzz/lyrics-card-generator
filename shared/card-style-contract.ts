@@ -43,6 +43,7 @@ export const CardStyleInputsSchema = z.object({
   lyricFontSize: boundedNumber(),
   lineHeight: boundedNumber(),
   align: z.enum(["left", "center"]),
+  lyricMaterial: z.enum(["solid", "light"]).optional(),
   textColorMode: z.enum(["auto", "preset", "custom"]),
   textColorPreset: z.enum(["white", "black", "warmWhite", "cream", "charcoal", "softBlue", "softGold"]),
   customTextColor: boundedString(),
