@@ -7,6 +7,7 @@ import { InstrumentalBlock } from "@/components/preview/InstrumentalBlock";
 import { LandscapeLyricCard } from "@/components/preview/LandscapeLyricCard";
 import { LyricsBlock } from "@/components/preview/LyricsBlock";
 import { CardBackground } from "@/components/preview/CardBackground";
+import { LyricLightLayer } from "@/components/preview/LyricLightLayer";
 import { resolveCardTextColor } from "@/lib/palette-background";
 import { PortraitFooter } from "@/components/preview/CardFooter";
 import { ExplicitBadge } from "@/components/preview/ExplicitBadge";
@@ -57,8 +58,9 @@ export function LyricCard({
   const size = getCardSize(style);
   const activeCover = coverFailed ? "" : cover;
   const fontStyle = cardFontStyle(style);
-  const textColor = resolveCardTextColor(style);
   const contentMode = style.contentMode ?? "lyrics";
+  const lightMaterial = contentMode === "lyrics" && style.lyricMaterial === "light";
+  const textColor = lightMaterial ? "#FFFFFF" : resolveCardTextColor(style);
   const showGeneratedWatermark = style.showGeneratedWatermark ?? style.showWatermark;
   const layout = getPortraitLayout(size, style, song, {
     sourceUrl: activeCover,
@@ -73,6 +75,9 @@ export function LyricCard({
       data-export-card="true"
     >
       <CardBackground style={style} width={size.width} height={size.height} />
+      {lightMaterial && (
+        <LyricLightLayer song={song} style={style} lyrics={lyricDocument} rect={layout.lyricsRect} />
+      )}
       <div
         data-card-safe
         className="absolute"
@@ -108,7 +113,7 @@ export function LyricCard({
                 />
               ) : null}
               {style.showSongInfo ? (
-                <div className="flex min-h-[196px] min-w-0 flex-col justify-center py-0">
+                <div data-card-song-info className="flex min-h-[196px] min-w-0 flex-col justify-center py-0">
                   <h1
                     className={cn(
                       "text-[51px] font-black leading-[1.48] tracking-normal",

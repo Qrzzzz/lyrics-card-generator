@@ -16,6 +16,7 @@ type ColorControlsProps = {
 
 export function ColorControls({ style, onStyleChange, locale, t }: ColorControlsProps) {
   const selectedColorMode = style.textColorMode === "custom" ? "custom" : style.textColorMode === "auto" ? "auto" : "white";
+  const lightMaterial = style.contentMode === "lyrics" && style.lyricMaterial === "light";
 
   function selectColorMode(mode: "auto" | "white" | "custom") {
     if (mode === "auto") { onStyleChange({ ...style, textColorMode: "auto" }); return; }
@@ -47,7 +48,21 @@ export function ColorControls({ style, onStyleChange, locale, t }: ColorControls
 
   return (
     <>
-      <SettingsField label={t("textColor")}>
+      {style.contentMode === "lyrics" && (
+        <SettingsField label={t("lyricMaterial")}>
+          <SegmentedControl<"solid" | "light">
+            orientation="horizontal"
+            value={style.lyricMaterial ?? "solid"}
+            onChange={(lyricMaterial) => onStyleChange({ ...style, lyricMaterial })}
+            options={[
+              { value: "solid", label: t("solidInk") },
+              { value: "light", label: t("lightInk") }
+            ]}
+            aria-label={t("lyricMaterial")}
+          />
+        </SettingsField>
+      )}
+      {!lightMaterial && <SettingsField label={t("textColor")}>
         <SegmentedControl<"auto" | "white" | "custom">
           orientation="horizontal"
           value={selectedColorMode}
@@ -59,8 +74,8 @@ export function ColorControls({ style, onStyleChange, locale, t }: ColorControls
           ]}
           aria-label={t("textColor")}
         />
-      </SettingsField>
-      {selectedColorMode === "custom" && (
+      </SettingsField>}
+      {!lightMaterial && selectedColorMode === "custom" && (
         <CustomColorInput value={style.customTextColor} onChange={updateCustomColor}
           label={t("custom")} invalidMessage={colorPickerCopy[locale].invalid} />
       )}

@@ -2762,6 +2762,10 @@ body[data-reduce-motion="true"] .app-button:active:not(:disabled), body[data-red
 .card-font-serif-heavy { font-family: var(--font-source-han-serif-heavy), ui-serif, Georgia, serif; }
 .card-font-system-sans { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .card-font-system-serif { font-family: ui-serif, Georgia, "Times New Roman", serif; }
+
+/* Keep native lines in flow for measurement and accessibility. */
+[data-lyric-light]:not(:empty) ~ * :is([data-card-lyrics], [data-card-song-info], [data-card-credits]),
+[data-light-capture] :is([data-card-lyrics], [data-card-song-info], [data-card-credits]) { opacity: 0; }
 .multi-line-title {
   white-space: normal;
   overflow-wrap: anywhere;

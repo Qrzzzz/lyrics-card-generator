@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.11.1.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.11.2.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.11.1.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.11.2.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.11.1 · Notas de la versión
+### v6.11.2 · Notas de la versión
 
 **2026-12-29**
 
 Los pasos 3 a 5 agrupan los ajustes de lienzo, fondo, fuentes, tipografía y créditos. Las dimensiones manuales, la densidad de la cuadrícula y el nombre de quien comparte aparecen cuando se necesitan. Puedes comparar muestras de fuentes e introducir colores de texto en formato HEX. Se han retirado los separadores de letras. Los borradores anteriores conservan la correspondencia entre las líneas originales y sus traducciones.
 
-[简体中文](../releases/v6.11.1.zh-CN.md) · [繁體中文](../releases/v6.11.1.zh-TW.md) · [English](../releases/v6.11.1.en.md) · [Français](../releases/v6.11.1.fr.md) · [日本語](../releases/v6.11.1.ja.md) · [Español](../releases/v6.11.1.es.md)
+[简体中文](../releases/v6.11.2.zh-CN.md) · [繁體中文](../releases/v6.11.2.zh-TW.md) · [English](../releases/v6.11.2.en.md) · [Français](../releases/v6.11.2.fr.md) · [日本語](../releases/v6.11.2.ja.md) · [Español](../releases/v6.11.2.es.md)
 
 <a id="funciones-principales"></a>
 

@@ -71,6 +71,7 @@ export const defaultState: AppState = {
     lyricFontSize: 60,
     lineHeight: DEFAULT_LYRIC_LINE_HEIGHT,
     align: "left",
+    lyricMaterial: "solid",
     textColorMode: "auto",
     textColorPreset: "white",
     customTextColor: "#FFFFFF",
