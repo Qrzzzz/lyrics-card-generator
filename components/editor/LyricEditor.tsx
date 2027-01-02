@@ -594,7 +594,6 @@ export function LyricEditor() {
         data-desktop-shell={isDesktopShell ? "true" : "false"}
         data-reduce-motion={!preferencesLoaded || shouldReduceMotion ? "true" : "false"}
         style={{
-          visibility: preferencesLoaded ? undefined : "hidden",
           "--app-font-family": userSettings.uiFontFamily || undefined,
           "--app-accent": resolvedAccentColor,
           ...resolvedThemeTokens,

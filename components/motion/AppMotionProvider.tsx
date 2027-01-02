@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from "framer-motion";
 import type { ComponentPropsWithoutRef } from "react";
 import { panelTransition, panelVariants, reducedMotionTransition } from "@/lib/motion/tokens";
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
@@ -23,7 +23,7 @@ export function MotionPresence({
   );
 }
 
-type MotionPanelProps = ComponentPropsWithoutRef<typeof motion.div> & {
+type MotionPanelProps = ComponentPropsWithoutRef<typeof m.div> & {
   children: ReactNode;
 };
 
@@ -41,7 +41,7 @@ export function MotionPanel({
 
   // Hold the initial state until persisted motion preferences load to avoid a startup animation flash.
   return (
-    <motion.div
+    <m.div
       initial={motionReady ? initial : false}
       animate={motionReady ? animate : "initial"}
       exit={exit}
@@ -50,7 +50,7 @@ export function MotionPanel({
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -68,11 +68,13 @@ export function AppMotionProvider({
   const value = useMemo(() => ({ reduceMotion, ready }), [ready, reduceMotion]);
 
   return (
-    <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
-      <AppMotionContext.Provider value={value}>
-        {children}
-      </AppMotionContext.Provider>
-    </MotionConfig>
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion={reduceMotion ? "always" : "user"}>
+        <AppMotionContext.Provider value={value}>
+          {children}
+        </AppMotionContext.Provider>
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 
