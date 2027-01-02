@@ -34,7 +34,7 @@ import { useLyricsWorkspaceDocumentController } from "@/components/editor/hooks/
 import { type LyricsEditorKey, useLyricsViewportSession } from "@/components/editor/hooks/useLyricsViewportSession";
 import { useLyricsWorkspaceSplit } from "@/components/editor/hooks/useResizableSplit";
 
-import { ActionButton } from "@/components/ui/controls";
+import { ActionButton, SegmentedControl } from "@/components/ui/controls";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { createT } from "@/lib/i18n";
 import {
@@ -80,6 +80,7 @@ type LyricsWorkspaceProps = {
   showAiTranslate?: boolean;
   canFetchLyrics?: boolean;
   onSwitchToLyricsMode?: () => void;
+  onContentModeChange?: (mode: ContentMode) => void;
 };
 
 export function LyricsWorkspace({
@@ -106,7 +107,8 @@ export function LyricsWorkspace({
   t,
   showAiTranslate = true,
   canFetchLyrics = true,
-  onSwitchToLyricsMode
+  onSwitchToLyricsMode,
+  onContentModeChange
 }: LyricsWorkspaceProps) {
   const copy = getLyricsWorkspaceCopy(locale);
   const nav = getLyricsToolsCopy(locale);
@@ -340,20 +342,39 @@ export function LyricsWorkspace({
 
   const hasLrcInScope = /^\s*\[(?:\d{1,3}:\d{2}|(?:ar|ti|al|by|offset):)/imu.test(documentController.activeScope.text);
 
+  const contentModeControl = onContentModeChange ? (
+    <div className="mb-2 flex shrink-0 items-center justify-between gap-3 px-1" data-testid="lyrics-content-mode-switch">
+      <span className="app-text-subtle text-xs font-medium">{t("contentType")}</span>
+      <SegmentedControl<ContentMode>
+        orientation="horizontal"
+        value={contentMode}
+        onChange={onContentModeChange}
+        options={[
+          { value: "lyrics", label: t("lyricsMode") },
+          { value: "instrumental", label: t("instrumentalMode") }
+        ]}
+        aria-label={t("contentType")}
+      />
+    </div>
+  ) : null;
+
   if (contentMode !== "lyrics") {
     return (
-      <section className="flex h-full flex-col items-center gap-3 overflow-y-auto text-center [justify-content:safe_center]">
-        <AudioLines className="app-text-subtle size-9 shrink-0" aria-hidden="true" />
-        <h2 className="app-text-primary text-lg font-semibold">{t("instrumentalMode")}</h2>
-        <p className="app-text-subtle max-w-sm text-sm leading-relaxed">{copy.instrumentalEmptyHint}</p>
-        {onSwitchToLyricsMode ? (
-          <div>
-            <ActionButton variant="primary" size="sm" data-testid="lyrics-switch-to-lyrics-mode" onClick={onSwitchToLyricsMode}>
-              {copy.switchToLyricsMode}
-            </ActionButton>
-          </div>
-        ) : null}
-      </section>
+      <div className="flex h-full min-h-0 flex-col">
+        {contentModeControl}
+        <section className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto text-center [justify-content:safe_center]">
+          <AudioLines className="app-text-subtle size-9 shrink-0" aria-hidden="true" />
+          <h2 className="app-text-primary text-lg font-semibold">{t("instrumentalMode")}</h2>
+          <p className="app-text-subtle max-w-sm text-sm leading-relaxed">{copy.instrumentalEmptyHint}</p>
+          {onSwitchToLyricsMode ? (
+            <div>
+              <ActionButton variant="primary" size="sm" data-testid="lyrics-switch-to-lyrics-mode" onClick={onSwitchToLyricsMode}>
+                {copy.switchToLyricsMode}
+              </ActionButton>
+            </div>
+          ) : null}
+        </section>
+      </div>
     );
   }
 
@@ -421,6 +442,7 @@ export function LyricsWorkspace({
       data-lyrics-viewport-mode="immersive"
       data-testid="lyrics-workspace"
     >
+      {contentModeControl}
       <LyricsCommandBar
         copy={copy}
         activeTab={sidebarTab}
