@@ -1,6 +1,7 @@
 import { createExportSnapshot, type ExportSnapshot, getClipboardRasterSizeIssue, getExportRasterSizeIssue, runExportTransaction, type ExportTransactionMutex, ClipboardRasterSizeLimitError, ExportRasterSizeLimitError, ExportRasterSizeMismatchError, getExpectedExportRasterSize } from "@/lib/export-transaction";
 import type { AppState } from "@/lib/types";
 import { toCanvas } from "html-to-image";
+import { buildExportFontEmbedCSS } from "@/lib/export-font-embed";
 import { writePngDataUrlToClipboard } from "@/lib/image-clipboard";
 import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import { EXPORT_FORMAT_OPTIONS, type ExportFormatId } from "@/lib/settings/types";
@@ -88,6 +89,7 @@ export type ExportImageRenderOptions = {
   width: number;
   height: number;
   style: Record<string, string>;
+  fontEmbedCSS?: string;
 };
 
 export type ExportImageDependencies = {
@@ -106,8 +108,10 @@ export type CopyImageDependencies = {
 
 const defaultDependencies: ExportImageDependencies = {
   renderNode: async (node, format, options) => {
+    const fontEmbedCSS = options.fontEmbedCSS ?? await buildExportFontEmbedCSS(node);
+    const renderOptions = fontEmbedCSS !== undefined ? { ...options, fontEmbedCSS } : options;
     const card = node.querySelector<HTMLElement>("[data-lyric-light]")?.parentElement;
-    const canvas = card ? await captureLightCard(node, card, options) : await toCanvas(node, options);
+    const canvas = card ? await captureLightCard(node, card, renderOptions) : await toCanvas(node, renderOptions);
     const formatOption = EXPORT_FORMAT_OPTIONS.find((option) => option.id === format);
     if (!formatOption) throw new Error(`Unsupported export format: ${format}`);
     const dataUrl = canvas.toDataURL(formatOption.mimeType, format === "png" ? undefined : 0.94);
