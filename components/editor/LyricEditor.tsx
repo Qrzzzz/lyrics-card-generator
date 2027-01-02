@@ -2,21 +2,19 @@
 
 import { motion, useReducedMotion, type Transition } from "framer-motion";
 import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
-import { createEditorStore, EditorStoreContext, useEditorSelector, type DeferredSurface } from "@/components/editor/editor-store";
+import { createEditorStore, EditorStoreContext, shallowEqual, useEditorSelector, type DeferredSurface } from "@/components/editor/editor-store";
 import { useInterfaceTextSize } from "@/components/settings/useInterfaceTextSize";
 import { EditorHeaderActions } from "@/components/editor/EditorHeader";
 import {
-  DeferredExamplesSurface,
-  DeferredHistorySurface,
-  DeferredSettingsSurface
-} from "@/components/editor/DeferredEditorSurfaces";
+  selectLyricEditorRootSlice,
+  StoreDeferredExamplesAndHistory,
+  StoreDeferredSettings,
+  StoreEditorNotices,
+  StorePreviewPane
+} from "@/components/editor/EditorStoreSlices";
 import { ExportCelebration } from "@/components/effects/ExportCelebration";
 import { AppToast } from "@/components/feedback/AppToast";
-import { AppNotifications, type AppNotification } from "@/components/feedback/AppNotifications";
-import { notificationCopy } from "@/lib/notification-copy";
-import { editorAutosaveCopy } from "@/lib/editor-autosave-copy";
 import { editorRecoveryCopy } from "@/lib/editor-recovery-copy";
-import { importHistoryCopy } from "@/lib/import-history-copy";
 import { useToastQueue } from "@/components/feedback/useToastQueue";
 import {
   DEFAULT_INSTRUMENTAL_TEXT,
@@ -33,7 +31,6 @@ import { useEditorPreferences } from "@/components/editor/hooks/useEditorPrefere
 import { useEditorAutosave } from "@/components/editor/hooks/useEditorAutosave";
 import { AppMotionProvider } from "@/components/motion/AppMotionProvider";
 import { MotionPanel } from "@/components/motion/AppMotionProvider";
-import { PreviewPane } from "@/components/editor/PreviewPane";
 import {
   AutoWidthMeasurementHost,
   ExportCardHost,
@@ -96,24 +93,17 @@ const reducedSurfaceTransition: Transition = {
 
 export function LyricEditor() {
   const [store] = useState(createEditorStore);
-  const storeState = useEditorSelector(store, (s) => s);
+  const storeState = useEditorSelector(store, selectLyricEditorRootSlice, shallowEqual);
   const {
     doc: state,
     currentStep,
     activeSurface,
-    mountedSurfaces,
-    requestedSettingsTab,
-    fontSchemePreview,
-    isPreviewVisible,
     landscapeLineLimitNoticeRevision,
     songLinkAutoParseVisitIntent,
-    previewMeasurementKey,
     exportFormat,
     exportQuality,
     songInfoDraft,
-    restoredSongInfoDraft,
-    settingsPersistenceIssues,
-    historyRecoveryMessage
+    restoredSongInfoDraft
   } = storeState;
   const setState = useCallback((updater: SetStateAction<AppState>) => {
     store.dispatch({ type: "SET_DOC", updater });
@@ -151,17 +141,25 @@ export function LyricEditor() {
   const isSettingsSurfaceOpen = activeSurface === "settings";
   const isEditorSurfaceActive = activeSurface === "editor";
 
+  // Keep resolved style reference stable across lyric-only edits so background layers stay memoized.
+  const resolvedLandscapePlan = hasCurrentLandscapePlan(state) ? state.style.landscapePlan : undefined;
+  const resolvedPalette = state.palette ?? DEFAULT_PALETTE;
+  const resolvedStyle = useMemo(
+    () => ({
+      ...state.style,
+      landscapePlan: resolvedLandscapePlan,
+      extractedPalette: resolvedPalette
+    }),
+    [state.style, resolvedLandscapePlan, resolvedPalette]
+  );
+
   // Inject the resolved palette into render/export state without mutating the editable document.
   const parsedState = useMemo(
     () => ({
       ...state,
-      style: {
-        ...state.style,
-        landscapePlan: hasCurrentLandscapePlan(state) ? state.style.landscapePlan : undefined,
-        extractedPalette: state.palette ?? DEFAULT_PALETTE
-      }
+      style: resolvedStyle
     }),
-    [state]
+    [state, resolvedStyle]
   );
   const landscapeCandidateLineStatus = useMemo(() => getExportLyricLineStatus({
     lyricDocument: reconcileLyricDocumentV2(
@@ -224,6 +222,27 @@ export function LyricEditor() {
   const dismissLandscapeLineLimitNotice = useCallback(() => {
     store.dispatch({ type: "DISMISS_LANDSCAPE_NOTICE" });
   }, [store]);
+  const handleSongInfoDraftChange = useCallback(
+    (draft: AppState["song"] | undefined) => store.dispatch({ type: "SET_SONG_INFO_DRAFT", draft }),
+    [store]
+  );
+  const handleFontSchemePreviewChange = useCallback(
+    (preview: Parameters<typeof store.dispatch>[0] extends never ? never : AppState["style"]["fontScheme"] | null) =>
+      store.dispatch({ type: "SET_FONT_SCHEME_PREVIEW", preview: preview ?? null }),
+    [store]
+  );
+  const handleExportFormatChange = useCallback(
+    (format: typeof exportFormat) => store.dispatch({ type: "SET_EXPORT_FORMAT", format }),
+    [store]
+  );
+  const handleExportQualityChange = useCallback(
+    (quality: typeof exportQuality) => store.dispatch({ type: "SET_EXPORT_QUALITY", quality }),
+    [store]
+  );
+  const handleNavigationBlocked = useCallback(
+    (message: string) => showToast(message, "warning"),
+    [showToast]
+  );
 
   useSyncedCoverProxy(state, setState);
   useCoverPalette(coverForPalette, setState);
@@ -290,30 +309,6 @@ export function LyricEditor() {
         songInfoDraft: view.songInfoDraft
       });
     }
-  });
-
-  const noticeCopy = notificationCopy[state.locale];
-  const importantNotices: AppNotification[] = Object.entries(settingsPersistenceIssues).map(([source, issue]) => ({
-    id: `settings-${source}`, title: noticeCopy.settingsFailed,
-    message: issue.message, tone: "error", persistenceSource: source,
-    action: { label: issue.retryLabel, run: issue.retry }
-  }));
-  if (autosave.status === "error") importantNotices.push({
-    id: "draft-save-error", title: autosave.ready ? noticeCopy.saveFailed : noticeCopy.loadFailed,
-    message: autosave.failureCode === "history_storage_limit" ? editorAutosaveCopy[state.locale].storageLimit
-      : autosave.ready ? noticeCopy.saveDetail : importHistoryCopy[state.locale].loadFailed,
-    tone: "error", action: autosave.failureCode === "history_storage_limit" && autosave.ready
-      ? { label: noticeCopy.history, run: openHistory }
-      : { label: autosave.ready ? noticeCopy.retry : importHistoryCopy[state.locale].retry, run: autosave.retry }
-  });
-  if (historyRecoveryMessage) importantNotices.push({
-    id: "history-recovered", title: noticeCopy.historyRecovered, message: importHistoryCopy[state.locale].corruptRecovered,
-    tone: "warning", action: { label: noticeCopy.history, run: () => { openHistory(); store.dispatch({ type: "SET_HISTORY_RECOVERY_MESSAGE", message: "" }); } }
-  });
-  if (autosave.restoredDraft) importantNotices.push({
-    id: `restored-${autosave.restoredDraft.recordId}`, title: noticeCopy.restored,
-    message: `${autosave.restoredDraft.title.trim() || editorAutosaveCopy[state.locale].untitled} — ${noticeCopy.restoredDetail}`,
-    tone: "success", action: { label: noticeCopy.history, run: openHistory }
   });
 
   const {
@@ -504,7 +499,7 @@ export function LyricEditor() {
 
   const settingsSteps: SettingsStep[] = useEditorSteps({
     restoredSongInfoDraft,
-    onSongInfoDraftChange: (draft) => store.dispatch({ type: "SET_SONG_INFO_DRAFT", draft }),
+    onSongInfoDraftChange: handleSongInfoDraftChange,
     state,
     t,
     canFetchLyrics,
@@ -551,9 +546,9 @@ export function LyricEditor() {
       onCancelAiTranslate: cancelAITranslation,
       onConfirmAiTranslate: translateWithAI,
       onStyleChange: handleStyleChange,
-      onFontSchemePreviewChange: (preview) => store.dispatch({ type: "SET_FONT_SCHEME_PREVIEW", preview }),
-      onExportFormatChange: (format) => store.dispatch({ type: "SET_EXPORT_FORMAT", format }),
-      onExportQualityChange: (quality) => store.dispatch({ type: "SET_EXPORT_QUALITY", quality }),
+      onFontSchemePreviewChange: handleFontSchemePreviewChange,
+      onExportFormatChange: handleExportFormatChange,
+      onExportQualityChange: handleExportQualityChange,
       onExport: completeAndExport,
       onCopyImage: copyImageToClipboard,
       onRetryOutput: retryOutput
@@ -576,11 +571,18 @@ export function LyricEditor() {
   const isLyricsWorkspace = activePresentation === "lyrics-workspace";
   const showVisiblePreview = activePresentation === "preview-workbench";
 
-  const { resolvedThemeTokens, customThemeTokens } = resolveEditorThemeTokens({
-    userSettings,
-    systemDark,
-    palette: state.palette
+  const retryAutosaveEvent = useStableEvent(() => {
+    void autosave.retry().catch(() => undefined);
   });
+  const { resolvedThemeTokens, customThemeTokens } = useMemo(
+    () =>
+      resolveEditorThemeTokens({
+        userSettings,
+        systemDark,
+        palette: state.palette
+      }),
+    [userSettings, systemDark, state.palette]
+  );
 
   return (
     <EditorStoreContext.Provider value={store}>
@@ -601,35 +603,26 @@ export function LyricEditor() {
         } as unknown as React.CSSProperties}
       >
       <DesktopTitleBar locale={state.locale} titlebarStyle={userSettings.uiTitlebarStyle} autosaveStatus={autosave.status}
-        onRetryAutosave={() => void autosave.retry().catch(() => undefined)} />
+        onRetryAutosave={retryAutosaveEvent} />
       <DynamicAppBackground palette={state.palette} settings={userSettings} systemDark={systemDark} />
       <ClickSpark enabled={userSettings.sparkCursorEnabled} themeColor={resolvedAccentColor}>
         <main className="app-main-content lyric-editor-main relative z-10 min-h-screen px-4 py-5 sm:px-6 lg:px-8">
           <div className="lyric-editor-stage relative mx-auto min-w-0 max-w-[1520px] overflow-clip">
-            <DeferredExamplesSurface
-              mounted={mountedSurfaces.examples}
-              isActive={isExamplesSurfaceOpen}
+            <StoreDeferredExamplesAndHistory
+              isDesktopShell={isDesktopShell}
               locale={state.locale}
-              onLoad={loadExampleEvent}
-              onClose={closeExamples}
               transition={activeSurfaceTransition}
+              reduceMotion={shouldReduceMotion}
+              onLoadExample={loadExampleEvent}
+              onCloseExamples={closeExamples}
+              onRecoveryNotice={handleHistoryRecoveryNotice}
+              onCloseHistory={closeHistory}
+              onReplay={reimportHistoryEvent}
+              onNotify={showToast}
+              onRecordRemoved={recordRemovedEvent}
+              onHistoryCleared={historyClearedEvent}
+              onBeforeTransfer={flushRemoteHistoryEvent}
             />
-            {isDesktopShell ? (
-              <DeferredHistorySurface
-                onRecoveryNotice={handleHistoryRecoveryNotice}
-                mounted={mountedSurfaces.history}
-                isActive={isHistorySurfaceOpen}
-                locale={state.locale}
-                transition={activeSurfaceTransition}
-                reduceMotion={shouldReduceMotion}
-                onClose={closeHistory}
-                onReplay={reimportHistoryEvent}
-                onNotify={showToast}
-                onRecordRemoved={recordRemovedEvent}
-                onHistoryCleared={historyClearedEvent}
-                onBeforeTransfer={flushRemoteHistoryEvent}
-              />
-            ) : null}
 
             <motion.div
               ref={editorSurfaceRef}
@@ -673,7 +666,15 @@ export function LyricEditor() {
                 <SettingsStepper
                   pendingDraft={isDesktopShell && !autosave.ready}
                   notices={isDesktopShell && (
-                    <AppNotifications notices={importantNotices} closeLabel={noticeCopy.close} />
+                    <StoreEditorNotices
+                      locale={state.locale}
+                      autosaveStatus={autosave.status}
+                      autosaveReady={autosave.ready}
+                      autosaveFailureCode={autosave.failureCode}
+                      autosaveRestoredDraft={autosave.restoredDraft}
+                      onRetryAutosave={autosave.retry}
+                      onOpenHistory={openHistory}
+                    />
                   )}
                   steps={settingsSteps}
                   currentStep={currentStep}
@@ -683,7 +684,7 @@ export function LyricEditor() {
                   themeColor={resolvedAccentColor}
                   compactChrome
                   workbenchResizeLabel={t("step.resizeWorkbench")}
-                  onNavigationBlocked={(message) => showToast(message, "warning")}
+                  onNavigationBlocked={handleNavigationBlocked}
                   headerActions={
                     <EditorHeaderActions
                       locale={state.locale}
@@ -700,17 +701,13 @@ export function LyricEditor() {
                   }
                   companionAside={
                     showVisiblePreview ? (
-                      <PreviewPane
-                        isPreviewVisible={isPreviewVisible}
-                        onPreviewVisibleChange={(updater) => store.dispatch({ type: "SET_PREVIEW_VISIBLE", updater })}
+                      <StorePreviewPane
                         song={parsedState.song}
                         lyricDocument={parsedState.lyricDocument}
                         style={parsedState.style}
                         coverArtwork={parsedState.coverArtwork}
                         cardRef={previewCardRef}
-                        fontSchemePreview={fontSchemePreview}
                         clearTransitionKey={clearTransitionKey}
-                        measurementKey={previewMeasurementKey}
                         pressureEnabled={currentStep >= 2 && userSettings.previewMotionEnabled}
                         locale={state.locale}
                         t={t}
@@ -744,10 +741,7 @@ export function LyricEditor() {
               />
             ) : null}
 
-            <DeferredSettingsSurface
-              mounted={mountedSurfaces.settings}
-              isActive={isSettingsSurfaceOpen}
-              requestedTab={requestedSettingsTab}
+            <StoreDeferredSettings
               locale={state.locale}
               userSettings={userSettings}
               isDesktopShell={isDesktopShell}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { memo, useId, useMemo } from "react";
 import { BACKGROUND_GRID_SIZE_BY_DENSITY, resolveBackgroundGridDensity } from "@/lib/palette-background";
 import { DEFAULT_PALETTE } from "@/lib/palette-background";
 import {
@@ -10,7 +10,7 @@ import {
 } from "@/lib/spatial-color-field";
 import type { BackgroundGridDensity, ExtractedPalette } from "@/lib/types";
 
-export function PaletteBackground({
+export const PaletteBackground = memo(function PaletteBackground({
   palette,
   width = 1080,
   height = 1350,
@@ -91,4 +91,4 @@ export function PaletteBackground({
       ) : null}
     </div>
   );
-}
+});

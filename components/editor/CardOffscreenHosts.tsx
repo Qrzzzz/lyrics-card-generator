@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import { memo, useMemo, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { LandscapeAccessories, hasLandscapeAccessories } from "@/components/preview/CardFooter";
 import { LandscapeLyricsContent } from "@/components/preview/LandscapeLyricsContent";
 import { LandscapeSongMetadata } from "@/components/preview/LandscapeSongMetadata";
@@ -67,7 +67,7 @@ export type ExportCardHostProps = {
  * The off-screen positioning belongs to the outer shell so the referenced node
  * can be cloned by html-to-image without inheriting hiding or transform styles.
  */
-export function ExportCardHost({
+export const ExportCardHost = memo(function ExportCardHost({
   song,
   lyricDocument,
   style,
@@ -77,46 +77,63 @@ export function ExportCardHost({
   snapshotId
 }: ExportCardHostProps) {
   const size = getCardSize(style);
+  const shellStyle = useMemo(
+    () => ({ ...OFFSCREEN_BASE_STYLE, width: size.width, height: size.height }),
+    [size.width, size.height]
+  );
+  const contentStyle = useMemo(
+    () => ({ width: size.width, height: size.height }),
+    [size.width, size.height]
+  );
+
   return (
     <OffscreenHostShell
       data-export-card-host
-      style={{ ...OFFSCREEN_BASE_STYLE, width: size.width, height: size.height }}
+      style={shellStyle}
     >
       <div
         ref={exportCardRef as RefObject<HTMLDivElement | null>}
         data-export-card-host-content
         data-export-snapshot-id={snapshotId}
-        style={{ width: size.width, height: size.height }}
+        style={contentStyle}
       >
         <LyricCard song={song} lyricDocument={lyricDocument} style={style} coverArtwork={coverArtwork} locale={locale} />
       </div>
     </OffscreenHostShell>
   );
-}
+});
 
 /** Renders one inert, full-fidelity lyric tree that is reused across candidate widths. */
-export function AutoWidthMeasurementHost({
+export const AutoWidthMeasurementHost = memo(function AutoWidthMeasurementHost({
   state,
   hostRef
 }: {
   state: AppState;
   hostRef: RefObject<HTMLDivElement | null>;
 }) {
-  if (!isAutoWidthMeasurementEnabled(state)) return null;
+  const enabled = isAutoWidthMeasurementEnabled(state);
+  const { initialCandidate, serializedGrid } = useMemo(() => {
+    if (!enabled) {
+      return { initialCandidate: null, serializedGrid: "" };
+    }
+    const measurementGrid = getAutoWidthCandidates().map((canvasWidth) => {
+      const candidateStyle = { ...state.style, width: canvasWidth };
+      const layout = getPortraitLayout({ width: canvasWidth, height: state.style.height }, candidateStyle, state.song);
+      return { canvasWidth, contentWidth: layout.lyricsRect.width };
+    });
+    return {
+      initialCandidate: measurementGrid[0] ?? null,
+      serializedGrid: JSON.stringify(measurementGrid)
+    };
+  }, [enabled, state.song, state.style]);
 
-  const measurementGrid = getAutoWidthCandidates().map((canvasWidth) => {
-    const candidateStyle = { ...state.style, width: canvasWidth };
-    const layout = getPortraitLayout({ width: canvasWidth, height: state.style.height }, candidateStyle, state.song);
-    return { canvasWidth, contentWidth: layout.lyricsRect.width };
-  });
-  const initialCandidate = measurementGrid[0];
-  if (!initialCandidate) return null;
+  if (!enabled || !initialCandidate) return null;
 
   return (
     <OffscreenHostShell
       hostRef={hostRef}
       data-auto-width-measurement-host
-      data-auto-width-measurement-grid={JSON.stringify(measurementGrid)}
+      data-auto-width-measurement-grid={serializedGrid}
       style={MEASUREMENT_SHELL_STYLE}
     >
       <div
@@ -137,28 +154,45 @@ export function AutoWidthMeasurementHost({
       </div>
     </OffscreenHostShell>
   );
-}
+});
 
-export function LandscapeLayoutMeasurementHost({
+export const LandscapeLayoutMeasurementHost = memo(function LandscapeLayoutMeasurementHost({
   state,
   hostRef
 }: {
   state: AppState;
   hostRef: RefObject<HTMLDivElement | null>;
 }) {
-  if ((state.style.layoutMode ?? "portrait") !== "landscape" || state.style.contentMode !== "lyrics") {
-    return null;
-  }
-
-  const settings = normalizeLandscapeLayoutSettings(state.style.landscapeLayout, state.lastLandscapeSize);
-  const widths = getLandscapeLyricsWidthCandidates(settings);
+  const enabled = (state.style.layoutMode ?? "portrait") === "landscape" && state.style.contentMode === "lyrics";
   const activeCover = state.song.proxiedCoverUrl || proxiedImageUrl(state.song.coverUrl);
-  const coverSize = resolveAdaptiveArtworkSize({
-    baseSize: LEFT_BASE_WIDTH,
-    aspectRatio: getArtworkAspectRatio(activeCover, state.coverArtwork),
-    maxWidth: LEFT_BASE_WIDTH,
-    maxHeight: LEFT_BASE_WIDTH
-  });
+
+  const { widths, serializedWidths, coverSize, serializedCoverSize } = useMemo(() => {
+    if (!enabled) {
+      return {
+        widths: [] as number[],
+        serializedWidths: "",
+        coverSize: { width: LEFT_BASE_WIDTH, height: LEFT_BASE_WIDTH },
+        serializedCoverSize: ""
+      };
+    }
+    const settings = normalizeLandscapeLayoutSettings(state.style.landscapeLayout, state.lastLandscapeSize);
+    const nextWidths = getLandscapeLyricsWidthCandidates(settings);
+    const nextCoverSize = resolveAdaptiveArtworkSize({
+      baseSize: LEFT_BASE_WIDTH,
+      aspectRatio: getArtworkAspectRatio(activeCover, state.coverArtwork),
+      maxWidth: LEFT_BASE_WIDTH,
+      maxHeight: LEFT_BASE_WIDTH
+    });
+    return {
+      widths: nextWidths,
+      serializedWidths: JSON.stringify(nextWidths),
+      coverSize: nextCoverSize,
+      serializedCoverSize: JSON.stringify({ width: nextCoverSize.width, height: nextCoverSize.height })
+    };
+  }, [activeCover, enabled, state.coverArtwork, state.lastLandscapeSize, state.style.landscapeLayout]);
+
+  if (!enabled) return null;
+
   const showGeneratedWatermark = state.style.showGeneratedWatermark ?? state.style.showWatermark;
   const hasAccessories = hasLandscapeAccessories({
     showSharedBy: state.style.showSharedBy,
@@ -173,8 +207,8 @@ export function LandscapeLayoutMeasurementHost({
     <OffscreenHostShell
       hostRef={hostRef}
       data-landscape-measurement-host
-      data-landscape-measurement-widths={JSON.stringify(widths)}
-      data-landscape-cover-size={JSON.stringify({ width: coverSize.width, height: coverSize.height })}
+      data-landscape-measurement-widths={serializedWidths}
+      data-landscape-cover-size={serializedCoverSize}
       style={MEASUREMENT_SHELL_STYLE}
     >
       <div data-landscape-lyrics-candidate className={fontClass} style={{ ...fontStyle, width: widths[0] }}>
@@ -209,4 +243,4 @@ export function LandscapeLayoutMeasurementHost({
       ) : null}
     </OffscreenHostShell>
   );
-}
+});

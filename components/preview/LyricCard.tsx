@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { AdaptiveAlbumArtwork } from "@/components/preview/AdaptiveAlbumArtwork";
 import { InstrumentalBlock } from "@/components/preview/InstrumentalBlock";
@@ -29,7 +29,7 @@ export function getCardSize(style: CardStyle) {
   return resolveCardSize(style);
 }
 
-export function LyricCard({
+export const LyricCard = memo(function LyricCard({
   song,
   lyricDocument,
   style: rawStyle,
@@ -213,7 +213,7 @@ export function LyricCard({
       </div>
     </article>
   );
-}
+});
 
 function AlbumCover({
   coverUrl,
