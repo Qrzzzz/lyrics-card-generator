@@ -343,6 +343,9 @@ export function measureLandscapeLayoutHost(host: HTMLElement): {
   const accessoriesHeight = accessories ? accessories.getBoundingClientRect().height - accessoriesInsets.top - accessoriesInsets.bottom : 0;
   const accessoriesWidth = accessories?.clientWidth ?? metadata.clientWidth;
   const originalAccessoriesWidth = accessories?.style.width;
+  const lyricsContent = candidate.querySelector("[data-landscape-lyrics-content]");
+  const rowCount = lyricsContent?.children.length ?? 0;
+  const canDistributeRows = rowCount > 1;
   const lyricsCandidates = widths.map((lyricsWidth) => {
     candidate.style.width = `${lyricsWidth}px`;
     if (accessories) accessories.style.width = `${lyricsWidth}px`;
@@ -366,8 +369,8 @@ export function measureLandscapeLayoutHost(host: HTMLElement): {
       naturalHeight: candidate.getBoundingClientRect().height - ink.top - ink.bottom,
       inkTop: ink.top,
       inkBottom: ink.bottom,
-      canDistributeRows: candidate.querySelector("[data-landscape-lyrics-content]")!.children.length > 1,
-      rowCount: candidate.querySelector("[data-landscape-lyrics-content]")!.children.length,
+      canDistributeRows,
+      rowCount,
       rightAccessoriesHeight: accessories ? accessories.getBoundingClientRect().height - rightInsets.top - rightInsets.bottom : 0,
       rightAccessoriesInkTop: rightInsets.top,
       lines

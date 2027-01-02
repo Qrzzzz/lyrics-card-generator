@@ -12,6 +12,10 @@ import {
 
 const ALBUM_DYNAMIC_OVERLAY_OPACITY = 0.46;
 
+function buildAmbientGlow(color: string, peakAlpha: number) {
+  return `radial-gradient(ellipse at center, ${withAlpha(color, peakAlpha)} 0%, ${withAlpha(color, peakAlpha * 0.45)} 38%, transparent 72%)`;
+}
+
 export function DynamicAppBackground({
   palette,
   settings,
@@ -83,26 +87,26 @@ export function DynamicAppBackground({
   return (
     <div className="dynamic-app-background absolute inset-0 z-0 overflow-hidden bg-[#080910] transition-colors duration-700" aria-hidden="true">
       <div
-        className="absolute inset-0 transition-colors duration-700"
+        className="absolute inset-0 transition-opacity duration-700"
         style={{
           opacity: isAlbumDynamic ? 1 : 0,
           background: `linear-gradient(135deg, ${mixColors(activePalette.dark, "#05060A", 0.58)}, ${mixColors(primary, "#05060A", 0.54)} 52%, #07080E)`
         }}
       />
       <div
-        className="absolute -left-[18vw] -top-[20vh] h-[58vh] w-[62vw] rounded-full blur-[120px] transition-colors duration-700"
-        style={{ background: withAlpha(primary, 0.5 * shapeOpacity), opacity: isAlbumDynamic ? 1 : 0 }}
+        className="absolute -left-[24vw] -top-[26vh] h-[74vh] w-[78vw] rounded-full transition-opacity duration-700"
+        style={{ background: buildAmbientGlow(primary, 0.5 * shapeOpacity), opacity: isAlbumDynamic ? 1 : 0 }}
       />
       <div
-        className="absolute -right-[20vw] top-[6vh] h-[64vh] w-[66vw] rounded-full blur-[150px] transition-colors duration-700"
-        style={{ background: withAlpha(secondary, 0.44 * shapeOpacity), opacity: isAlbumDynamic ? 1 : 0 }}
+        className="absolute -right-[26vw] top-[0vh] h-[82vh] w-[84vw] rounded-full transition-opacity duration-700"
+        style={{ background: buildAmbientGlow(secondary, 0.44 * shapeOpacity), opacity: isAlbumDynamic ? 1 : 0 }}
       />
       <div
-        className="absolute bottom-[-26vh] left-[20vw] h-[60vh] w-[68vw] rounded-full blur-[170px] transition-colors duration-700"
-        style={{ background: withAlpha(accent, 0.38 * shapeOpacity), opacity: isAlbumDynamic ? 1 : 0 }}
+        className="absolute bottom-[-34vh] left-[12vw] h-[78vh] w-[86vw] rounded-full transition-opacity duration-700"
+        style={{ background: buildAmbientGlow(accent, 0.38 * shapeOpacity), opacity: isAlbumDynamic ? 1 : 0 }}
       />
       <div
-        className="absolute inset-0 transition-colors duration-700"
+        className="absolute inset-0 transition-opacity duration-700"
         style={{ background: `rgba(0,0,0,${ALBUM_DYNAMIC_OVERLAY_OPACITY})` }}
       />
       <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(255,255,255,0.08),transparent_25%,rgba(255,255,255,0.04)_48%,transparent_72%)]" />

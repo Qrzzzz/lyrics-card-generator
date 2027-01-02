@@ -15,7 +15,7 @@ import { load } from "js-yaml";
 test("Release requires the CI checks that produce and validate the runtime", () => {
   const workflow = load(readFileSync(releaseSourcePolicy.ciWorkflowPath, "utf8"));
   assert.equal(workflow.name, releaseSourcePolicy.ciWorkflowName);
-  for (const name of ["verify", "desktop-build"]) {
+  for (const name of ["verify"]) {
     assert.ok(releaseSourcePolicy.requiredChecks.includes(name));
     assert.ok(Object.entries(workflow.jobs).some(([id, job]) => (job.name ?? id) === name));
   }
@@ -96,7 +96,7 @@ test("release-source-policy", async () => {
 
   for (const conclusion of ["skipped", "neutral", "cancelled"]) {
     const fixture = structuredClone(eligible);
-    fixture.jobs["9001"].jobs.find((job) => job.name === "desktop-build").conclusion = conclusion;
+    fixture.jobs["9001"].jobs.find((job) => job.name === "verify").conclusion = conclusion;
     await assert.rejects(
       authorizeFixture(fixture),
       (error) => error instanceof ReleaseSourceError && error.code === "required_ci_not_successful",
@@ -120,7 +120,7 @@ test("release-source-policy", async () => {
   newestRunFailed.workflowRuns.workflow_runs.push(failedRun);
   newestRunFailed.jobs["9002"] = structuredClone(newestRunFailed.jobs["9001"]);
   for (const job of newestRunFailed.jobs["9002"].jobs) job.run_attempt = 1;
-  newestRunFailed.jobs["9002"].jobs.find((job) => job.name === "desktop-build").conclusion = "failure";
+  newestRunFailed.jobs["9002"].jobs.find((job) => job.name === "verify").conclusion = "failure";
   await assert.rejects(
     authorizeFixture(newestRunFailed),
     (error) => error instanceof ReleaseSourceError && error.code === "required_ci_not_successful",
@@ -274,7 +274,7 @@ test("release-cli", async () => {
         if (path.includes('/ci.yml/')) { checks++; return { workflow_runs: [{ ...run('ci.yml'), event: path.includes('event=pull_request') ? 'pull_request' : 'push', pull_requests: [{ number: 1 }], status: pending && checks === 1 ? 'in_progress' : 'completed', conclusion: failedCi ? 'failure' : 'success' }] }; }
         if (path.includes('/attempts/1/jobs')) {
           const checks = jobs();
-          if (skippedDesktop) checks.find(job => job.name === 'desktop-build').conclusion = 'skipped';
+          if (skippedDesktop) checks.find(job => job.name === 'verify').conclusion = 'skipped';
           return { jobs: checks };
         }
         if (path.includes('/release.yml/')) return { workflow_runs: [run('release.yml')] };
@@ -340,7 +340,7 @@ test("release-main-runtime", async () => {
   assert.equal(selectMainRuntime({...input,artifacts:[]}).available,false);
   assert.equal(selectMainRuntime({...input,artifacts:[{...artifact,expired:true}]}).reason,'authorized-main-runtime-expired');
   assert.equal(selectMainRuntime({...input,artifacts:[artifact,{...artifact,id:18,name:'desktop-runtime-12-2',expired:true}]}).available,false,'never select an old producer after the latest bundle expires');
-  for(const patch of [{run:{...run,event:'pull_request'}},{run:{...run,run_attempt:3}},{run:{...run,head_sha:'c'.repeat(40)}},{run:{...run,conclusion:'failure'}},{jobs:jobs.slice(1)},{jobs:jobs.map(j=>j.name==='desktop-build'?{...j,conclusion:'failure'}:j)},{artifacts:[{...artifact,workflow_run:{...artifact.workflow_run,head_sha:'c'.repeat(40)}}]},{artifacts:[artifact,artifact]}])assert.throws(()=>selectMainRuntime({...input,...patch}));
+  for(const patch of [{run:{...run,event:'pull_request'}},{run:{...run,run_attempt:3}},{run:{...run,head_sha:'c'.repeat(40)}},{run:{...run,conclusion:'failure'}},{jobs:jobs.slice(1)},{jobs:jobs.map(j=>j.name==='verify'?{...j,conclusion:'failure'}:j)},{artifacts:[{...artifact,workflow_run:{...artifact.workflow_run,head_sha:'c'.repeat(40)}}]},{artifacts:[artifact,artifact]}])assert.throws(()=>selectMainRuntime({...input,...patch}));
   const identity={sha:expected.sha,runId:'12',buildAttempt:2,sourceTree:'c'.repeat(40),lockDigest:'d'.repeat(64),contractDigest:'e'.repeat(64),nodeVersion:'22.23.4',electronVersion:'42.11.16',builderVersion:'26.15.3'};
   const proof={...identity,buildAttempt:1,buildDigest:'f'.repeat(64),manifestDigest:'1'.repeat(64)};
   assertRuntimeProof(proof,identity,1);

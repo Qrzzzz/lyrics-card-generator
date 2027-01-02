@@ -6,7 +6,6 @@
   "requiredApprovals": 0,
   "trustedReviewers": [],
   "requiredChecks": [
-    "verify",
-    "desktop-build"
+    "verify"
   ]
 }

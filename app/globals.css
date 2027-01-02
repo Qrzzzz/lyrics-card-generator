@@ -1009,8 +1009,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: -2;
-  background: linear-gradient(110deg, rgba(255,255,255,0.08), transparent 25%, rgba(255,255,255,0.04) 48%, transparent 72%), radial-gradient(circle at 48% 42%, rgba(255,255,255,0.08), transparent 44%);
-  filter: blur(38px);
+  background: linear-gradient(110deg, rgba(255,255,255,0.06), transparent 32%, rgba(255,255,255,0.035) 52%, transparent 76%), radial-gradient(circle at 48% 42%, rgba(255,255,255,0.06), transparent 56%);
   opacity: 0.8;
 }
 body::after {
