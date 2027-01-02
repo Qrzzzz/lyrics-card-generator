@@ -39,6 +39,7 @@ export function PaletteBackground({
   return (
     <div
       className="absolute inset-0 overflow-hidden"
+      style={{ contain: "strict" }}
       data-palette-field={plan.topology}
       data-palette-field-seed={plan.seed}
       data-gradient-layout-seed={layoutSeed}
@@ -48,6 +49,7 @@ export function PaletteBackground({
         className="absolute inset-0 h-full w-full"
         viewBox={`0 0 ${mesh.viewWidth} ${mesh.viewHeight}`}
         preserveAspectRatio="none"
+        shapeRendering="optimizeSpeed"
         focusable="false"
       >
         <rect width={mesh.viewWidth} height={mesh.viewHeight} fill={plan.baseColor} />

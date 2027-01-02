@@ -1,6 +1,8 @@
 export const AUTO_WIDTH_MIN = 720;
 export const AUTO_WIDTH_MAX = 1440;
 export const AUTO_WIDTH_STEP = 20;
+export const AUTO_WIDTH_COARSE_STEP = 80;
+export const AUTO_WIDTH_REFINE_RADIUS = 60;
 export const AUTO_WIDTH_DEBOUNCE_MS = 300;
 export const AUTO_WIDTH_SETTLE_TOLERANCE = 5;
 export const AUTO_WIDTH_TARGET_FILL = 0.625;
@@ -52,6 +54,30 @@ export function getAutoWidthCandidates() {
   const candidates: number[] = [];
   for (let width = AUTO_WIDTH_MIN; width <= AUTO_WIDTH_MAX; width += AUTO_WIDTH_STEP) {
     candidates.push(width);
+  }
+  return candidates;
+}
+
+export function getCoarseAutoWidthCandidates() {
+  const candidates: number[] = [];
+  for (let width = AUTO_WIDTH_MIN; width <= AUTO_WIDTH_MAX; width += AUTO_WIDTH_COARSE_STEP) {
+    candidates.push(width);
+  }
+  if (candidates[candidates.length - 1] !== AUTO_WIDTH_MAX) {
+    candidates.push(AUTO_WIDTH_MAX);
+  }
+  return candidates;
+}
+
+export function getRefinementAutoWidthCandidates(centerWidth: number) {
+  const coarseSet = new Set(getCoarseAutoWidthCandidates());
+  const minWidth = Math.max(AUTO_WIDTH_MIN, centerWidth - AUTO_WIDTH_REFINE_RADIUS);
+  const maxWidth = Math.min(AUTO_WIDTH_MAX, centerWidth + AUTO_WIDTH_REFINE_RADIUS);
+  const candidates: number[] = [];
+  for (let width = minWidth; width <= maxWidth; width += AUTO_WIDTH_STEP) {
+    if (!coarseSet.has(width)) {
+      candidates.push(width);
+    }
   }
   return candidates;
 }
@@ -201,13 +227,15 @@ function normalizedWrapPenalty(extraLines: number, coreLineCount: number, weight
 }
 
 function haveCompleteLineSets(candidates: AutoWidthCandidateMetrics[], fallback: AutoWidthCandidateMetrics) {
-  const expectedWidths = getAutoWidthCandidates();
+  const expectedWidthSet = new Set(getAutoWidthCandidates());
+  const coarseWidths = getCoarseAutoWidthCandidates();
   const actualWidths = [...new Set(candidates.map((candidate) => candidate.canvasWidth))]
     .sort((left, right) => left - right);
+  const actualWidthSet = new Set(actualWidths);
   if (
     actualWidths.length !== candidates.length ||
-    actualWidths.length !== expectedWidths.length ||
-    actualWidths.some((width, index) => width !== expectedWidths[index])
+    actualWidths.some((width) => !expectedWidthSet.has(width)) ||
+    coarseWidths.some((width) => !actualWidthSet.has(width))
   ) {
     return false;
   }
@@ -270,7 +298,18 @@ export function measureAutoWidthCandidates(host: HTMLElement): AutoWidthCandidat
 
   const lineElements = Array.from(candidate.querySelectorAll<HTMLElement>("[data-auto-width-line]"));
   const unitCache = new Map<string, TextUnit[]>();
-  return targets.map(({ canvasWidth, contentWidth }) => {
+  const lineEntries = lineElements.map((line) => {
+    const textNode = findTextNode(line);
+    const text = textNode?.data ?? line.textContent ?? "";
+    let units = unitCache.get(text);
+    if (!units) {
+      units = segmentTextUnits(text);
+      unitCache.set(text, units);
+    }
+    return { line, units };
+  });
+
+  const measureTarget = ({ canvasWidth, contentWidth }: AutoWidthMeasurementTarget): AutoWidthCandidateMetrics => {
     // Reusing this one lyric tree removes 36 complete React subtrees. The first
     // geometry read below synchronously lays out only this candidate width.
     candidate.dataset.autoWidthCandidate = String(canvasWidth);
@@ -278,20 +317,34 @@ export function measureAutoWidthCandidates(host: HTMLElement): AutoWidthCandidat
 
     return {
       canvasWidth,
-      lines: lineElements
-        .map((line) => {
-          const textNode = findTextNode(line);
-          const text = textNode?.data ?? line.textContent ?? "";
-          let units = unitCache.get(text);
-          if (!units) {
-            units = segmentTextUnits(text);
-            unitCache.set(text, units);
-          }
-          return measureAutoWidthLine(line, units);
-        })
+      lines: lineEntries
+        .map(({ line, units }) => measureAutoWidthLine(line, units))
         .filter((line): line is AutoWidthLineMetrics => line !== null)
     };
-  });
+  };
+
+  const targetByWidth = new Map(targets.map((target) => [target.canvasWidth, target]));
+  const coarseWidths = getCoarseAutoWidthCandidates();
+  const hasFullCoarseGrid = coarseWidths.every((width) => targetByWidth.has(width));
+  if (!hasFullCoarseGrid) {
+    return targets.map(measureTarget);
+  }
+
+  // Stage 1: measure coarse 80px grid (10 forced layouts instead of 37).
+  const coarseResults = coarseWidths.map((width) => measureTarget(targetByWidth.get(width)!));
+  const midpointWidth = coarseWidths[Math.floor(coarseWidths.length / 2)] ?? AUTO_WIDTH_MIN;
+  const coarseDecision = chooseAutoWidth(coarseResults, midpointWidth);
+  if (coarseDecision.reason !== "optimized") {
+    return coarseResults;
+  }
+
+  // Stage 2: refine around the best coarse width at 20px step (~6 extra layouts).
+  const refinementTargets = getRefinementAutoWidthCandidates(coarseDecision.width)
+    .map((width) => targetByWidth.get(width))
+    .filter((target): target is AutoWidthMeasurementTarget => target !== undefined);
+
+  return [...coarseResults, ...refinementTargets.map(measureTarget)]
+    .sort((left, right) => left.canvasWidth - right.canvasWidth);
 }
 
 /**

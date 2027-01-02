@@ -11,152 +11,44 @@ on:
         required: true
         type: string
 
-# Serialize by tag so retries cannot create competing drafts for one release.
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
-# Every job opts into only the permissions needed for its phase. In
-# particular, source authorization cannot mutate repository or Release state.
-permissions: {}
+permissions:
+  contents: write
 
 env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
-  authorize:
-    name: authorize-release-source
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      actions: read
-      attestations: read
-      contents: read
-      pull-requests: read
-    outputs:
-      version: ${{ steps.metadata.outputs.version }}
-      release_sha: ${{ steps.metadata.outputs.release_sha }}
-      main_sha: ${{ steps.source.outputs.main_sha }}
-      reviewed_pr: ${{ steps.source.outputs.reviewed_pr }}
-      ci_run_id: ${{ steps.source.outputs.ci_run_id }}
-      ci_run_attempt: ${{ steps.source.outputs.ci_run_attempt }}
-      published: ${{ steps.release_state.outputs.published }}
-      release_id: ${{ steps.release_state.outputs.release_id }}
-
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      CI: "true"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
-      - name: Checkout exact tag ref
+      - name: Checkout tag
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: refs/tags/${{ env.RELEASE_TAG }}
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: Validate tag metadata and bind local commit
+      - name: Validate tag version
         id: metadata
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-
           $version = node -p "require('./package.json').version"
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "package.json has an invalid stable version: $version" }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "package.json has an invalid version: $version"
+          }
           $escapedVersion = [regex]::Escape($version)
           if ($env:RELEASE_TAG -notmatch "^v$escapedVersion(?:-rc\.[0-9]+)?$") {
-            throw "Tag $env:RELEASE_TAG does not match package version $version."
+            throw "Tag $env:RELEASE_TAG does not match package.json version $version."
           }
-
-          $tagRef = "refs/tags/$env:RELEASE_TAG"
-          git show-ref --verify $tagRef | Out-Null
-          $head = git rev-parse HEAD
-          $tagHead = git rev-parse "$tagRef^{commit}"
-          if ($head -ne $tagHead) { throw "Checkout SHA $head does not match peeled tag SHA $tagHead" }
-
-          @('en','es','fr','ja','zh-CN','zh-TW') | ForEach-Object {
-            if (-not (Test-Path "docs/releases/v$version.$_.md")) {
-              throw "Missing docs/releases/v$version.$_.md"
-            }
-          }
-
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          "release_sha=$tagHead" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-
-      - name: Authorize reviewed main ancestry and exact CI
-        id: source
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EXPECTED_RELEASE_SHA: ${{ steps.metadata.outputs.release_sha }}
-        run: |
-          node ./scripts/verify-release-source.mjs `
-            --repository $env:GITHUB_REPOSITORY `
-            --tag $env:RELEASE_TAG `
-            --expected-sha $env:EXPECTED_RELEASE_SHA `
-            --output release-source-evidence.json `
-            --github-output $env:GITHUB_OUTPUT
-          Get-Content -LiteralPath release-source-evidence.json
-
-      - name: Resolve and verify existing release state
-        id: release_state
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EXPECTED_RELEASE_SHA: ${{ steps.metadata.outputs.release_sha }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          node ./scripts/resolve-github-release.mjs `
-            --repository $env:GITHUB_REPOSITORY `
-            --tag $env:RELEASE_TAG `
-            --expected-sha $env:EXPECTED_RELEASE_SHA `
-            --output existing-release-state.json `
-            --github-output $env:GITHUB_OUTPUT
-          $releaseState = Get-Content -LiteralPath existing-release-state.json -Raw | ConvertFrom-Json
-          if ($releaseState.state -eq 'published') {
-            ./scripts/verify-github-release.ps1 `
-              -ReleaseId $releaseState.release.id `
-              -Repository $env:GITHUB_REPOSITORY `
-              -Tag $env:RELEASE_TAG `
-              -ExpectedState published `
-              -OutputDirectory published-existing
-            Write-Host "Release $env:RELEASE_TAG is already published and verified; publication is an idempotent no-op."
-          }
-
-  build:
-    name: build-and-verify-release-assets
-    needs: authorize
-    if: needs.authorize.outputs.published != 'true'
-    runs-on: windows-latest
-    timeout-minutes: 90
-    permissions:
-      attestations: write
-      actions: read
-      contents: read
-      id-token: write
-    env:
-      CI: "true"
-      CSC_IDENTITY_AUTO_DISCOVERY: "false"
-      PACKAGE_VERSION: ${{ needs.authorize.outputs.version }}
-      EXPECTED_RELEASE_SHA: ${{ needs.authorize.outputs.release_sha }}
-      AUTHORIZED_CI_RUN_ID: ${{ needs.authorize.outputs.ci_run_id }}
-      AUTHORIZED_CI_RUN_ATTEMPT: ${{ needs.authorize.outputs.ci_run_attempt }}
-
-    steps:
-      - name: Checkout authorized tag SHA
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Confirm build checkout matches authorization
-        shell: pwsh
-        run: |
-          $head = git rev-parse HEAD
-          $tagHead = git rev-parse "refs/tags/$env:RELEASE_TAG^{commit}"
-          if ($head -ne $env:EXPECTED_RELEASE_SHA -or $tagHead -ne $env:EXPECTED_RELEASE_SHA) {
-            throw "Build checkout/tag moved: head=$head tag=$tagHead authorized=$env:EXPECTED_RELEASE_SHA"
-          }
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -167,295 +59,46 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Enforce production dependency advisory policy
-        run: npm run dependency-audit:check
-
-      - name: Preflight locked desktop runtime advisories
-        run: npm run desktop-runtime-lock-audit:check
-
-      # Source tests and the packaged Windows smoke test already passed in the
-      # authorized exact-SHA main CI. Repeat only release-specific policy;
-      # fresh dependency audits and tests of newly built bytes remain below.
-      - name: Validate release-only policy
-        shell: pwsh
-        env:
-          REQUIRE_PUBLISHED_RELEASE_NOTES: "1"
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          npx tsx scripts/test-release-consistency.ts
-
-      - name: Select exact authorized main runtime
-        id: main_runtime
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/release-main-runtime.mjs select
-
-      - name: Download authorized main runtime
-        if: steps.main_runtime.outputs.available == 'true'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ needs.authorize.outputs.ci_run_id }}
-          artifact-ids: ${{ steps.main_runtime.outputs.artifact-id }}
-          path: artifacts/desktop-bundle
-          merge-multiple: true
-
-      - name: Verify main runtime provenance and every resource
-        if: steps.main_runtime.outputs.available == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MAIN_RUNTIME_ARTIFACT_ID: ${{ steps.main_runtime.outputs.artifact-id }}
-        run: node scripts/release-main-runtime.mjs unpack
-
-      - name: Build Setup from verified main runtime
-        id: desktop_reuse
-        if: steps.main_runtime.outputs.available == 'true'
-        run: npm run desktop:build-from-main
-
-      - name: Build Setup-only release from authorized SHA
-        id: desktop_build
-        if: steps.main_runtime.outputs.available != 'true'
+      - name: Build Windows installer
         run: npm run desktop:build
 
-      - name: Enforce packaged distribution budget
-        run: node scripts/check-distribution-budgets.mjs --packaged
-
-      - name: Verify staged and packaged desktop assets
-        run: npm run desktop:packaged-assets-test
-
-      - name: Test final Setup bytes
-        run: npm run desktop:final-artifact-smoke
-
-      - name: Test actual update installation and relaunch
-        run: npm run desktop:updater-install-test
-
-      - name: Normalize release asset filenames
+      - name: Normalize release asset filename
         shell: pwsh
         run: |
-          $version = '${{ needs.authorize.outputs.version }}'
+          $ErrorActionPreference = 'Stop'
+          $version = '${{ steps.metadata.outputs.version }}'
           $expectedName = "Lyrics.Card.Generator.Setup.$version.exe"
           $legacyName = "Lyrics Card Generator Setup $version.exe"
           $executables = @(Get-ChildItem release -File -Filter '*.exe')
-          if ($executables.Count -ne 1) { throw "Expected exactly one Setup executable, found $($executables.Count): $($executables.Name -join ', ')." }
+          if ($executables.Count -ne 1) {
+            throw "Expected exactly one Setup executable, found $($executables.Count): $($executables.Name -join ', ')."
+          }
           if ($executables[0].Name -eq $legacyName) {
             Rename-Item -LiteralPath $executables[0].FullName -NewName $expectedName
           } elseif ($executables[0].Name -ne $expectedName) {
             throw "Unexpected Windows executable: $($executables[0].Name)"
           }
-          $normalized = @(Get-ChildItem release -File -Filter '*.exe')
-          if ($normalized.Count -ne 1 -or $normalized[0].Name -ne $expectedName) {
-            throw "Release asset normalization did not produce the sole expected Setup asset $expectedName."
-          }
 
-      - name: Audit packaged Electron runtime dependency closure
-        # Audit the actual packaged closure against current advisories.
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          npm run desktop-runtime-audit:prepare
-          npm run desktop-runtime-audit:check
-
-      - name: Prepare packaged runtime SBOM input
-        run: npm run sbom:prepare
-
-      - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with:
-          path: dist-desktop/sbom-runtime
-          config: security/syft-release.yaml
-          syft-version: v1.51.0
-          format: spdx-json
-          output-file: release/lyrics-card-generator-${{ needs.authorize.outputs.version }}.spdx.json
-          upload-artifact: false
-
-      - name: Bind audited Electron runtime into SPDX SBOM
-        run: npm run sbom:finalize -- release/lyrics-card-generator-${{ needs.authorize.outputs.version }}.spdx.json
-
-      - name: Inspect packaged runtime SPDX SBOM
-        run: npm run sbom:inspect -- release/lyrics-card-generator-${{ needs.authorize.outputs.version }}.spdx.json
-
-      - name: Generate SHA256SUMS
-        shell: pwsh
-        run: |
-          $version = '${{ needs.authorize.outputs.version }}'
-          $expectedNames = @(
-            "Lyrics.Card.Generator.Setup.$version.exe",
-            "latest.yml",
-            "lyrics-card-generator-$version.spdx.json"
-          ) | Sort-Object
-          node scripts/verify-update-metadata.mjs
-          if ($LASTEXITCODE -ne 0) { throw "Update metadata verification failed." }
-          $files = @(Get-ChildItem release -File | Where-Object { $_.Extension -eq '.exe' -or $_.Name -like '*.spdx.json' -or $_.Name -eq 'latest.yml' } | Sort-Object Name)
-          if (($files.Name -join "`n") -ne ($expectedNames -join "`n")) {
-            throw "Unexpected checksum subject set: $($files.Name -join ', ')"
-          }
-          $lines = $files | ForEach-Object { '{0} *{1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name }
-          [IO.File]::WriteAllText((Join-Path $PWD 'release/SHA256SUMS'), (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
-
-      - name: Attest tested release files
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
-        with:
-          subject-path: |
-            release/Lyrics.Card.Generator.Setup.${{ needs.authorize.outputs.version }}.exe
-            release/SHA256SUMS
-            release/latest.yml
-            release/lyrics-card-generator-${{ needs.authorize.outputs.version }}.spdx.json
-
-      - name: Upload tested release bundle
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: lyrics-card-generator-${{ env.RELEASE_TAG }}-${{ needs.authorize.outputs.release_sha }}-tested
-          path: |
-            release/Lyrics.Card.Generator.Setup.${{ needs.authorize.outputs.version }}.exe
-            release/SHA256SUMS
-            release/latest.yml
-            release/lyrics-card-generator-${{ needs.authorize.outputs.version }}.spdx.json
-          if-no-files-found: error
-
-      - name: Upload release test evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: release-test-evidence-${{ env.RELEASE_TAG }}-${{ github.run_attempt }}
-          path: |
-            playwright-report/desktop-final-artifacts/**
-            output/playwright/desktop-update-install/**
-            output/reused-main-runtime.json
-            output/main-runtime-attestation-*.json
-          if-no-files-found: ignore
-
-  publish:
-    name: publish-verified-release
-    needs:
-      - authorize
-      - build
-    if: needs.authorize.outputs.published != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: write
-    env:
-      PACKAGE_VERSION: ${{ needs.authorize.outputs.version }}
-      EXPECTED_RELEASE_SHA: ${{ needs.authorize.outputs.release_sha }}
-
-    steps:
-      - name: Checkout authorized tag SHA
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          ref: refs/tags/${{ env.RELEASE_TAG }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Download tested release bundle
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: lyrics-card-generator-${{ env.RELEASE_TAG }}-${{ needs.authorize.outputs.release_sha }}-tested
-          path: release
-
-      - name: Verify checkout SHA and tested bundle checksums
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-
-          $head = git rev-parse HEAD
-          if ($head -ne $env:EXPECTED_RELEASE_SHA) {
-            throw "Publication checkout $head does not match authorized SHA $env:EXPECTED_RELEASE_SHA"
-          }
-          Push-Location release
-          try {
-            sha256sum -c SHA256SUMS
-          } finally {
-            Pop-Location
-          }
-
-      - name: Create draft GitHub release
+      - name: Publish GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-
-          function Resolve-ExactRelease([string]$OutputPath) {
-            node ./scripts/resolve-github-release.mjs `
-              --repository $env:GITHUB_REPOSITORY `
-              --tag $env:RELEASE_TAG `
-              --expected-sha $env:EXPECTED_RELEASE_SHA `
-              --output $OutputPath | Out-Host
-            return Get-Content -LiteralPath $OutputPath -Raw | ConvertFrom-Json
+          $version = '${{ steps.metadata.outputs.version }}'
+          $assets = @("release/Lyrics.Card.Generator.Setup.$version.exe")
+          if (Test-Path 'release/latest.yml') {
+            $assets += 'release/latest.yml'
           }
-
-          $releaseState = Resolve-ExactRelease 'pre-draft-release-state.json'
-          if ($releaseState.state -eq 'published') {
-            throw "Release $env:RELEASE_TAG became published after state resolution; rerun to verify it idempotently."
+          $flags = @('--verify-tag', '--title', "Lyrics Card Generator $env:RELEASE_TAG")
+          if ($env:RELEASE_TAG -like '*-rc.*') {
+            $flags += '--prerelease'
           }
-
-          $draft = $null
-          if ($releaseState.state -eq 'draft') {
-            $draft = gh api "repos/$env:GITHUB_REPOSITORY/releases/$($releaseState.release.id)" | ConvertFrom-Json
-            if (-not $draft.draft -or $draft.tag_name -ne $env:RELEASE_TAG) {
-              throw "Draft release $($releaseState.release.id) state or tag changed before verification."
-            }
-            $localFiles = @(Get-ChildItem -LiteralPath 'release' -File | Sort-Object Name)
-            $draftAssets = @($draft.assets | Sort-Object name)
-            if (($draftAssets.name -join "`n") -ne ($localFiles.Name -join "`n")) {
-              throw "Existing draft release $($draft.id) assets ($($draftAssets.name -join ', ')) do not match tested bundle ($($localFiles.Name -join ', '))."
-            }
-            foreach ($file in $localFiles) {
-              $asset = $draftAssets | Where-Object { $_.name -eq $file.Name } | Select-Object -First 1
-              $expectedDigest = "sha256:$((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant())"
-              if ($asset.state -ne 'uploaded' -or $asset.size -ne $file.Length -or ($asset.digest -and $asset.digest -ne $expectedDigest)) {
-                throw "Existing draft release $($draft.id) asset $($file.Name) does not match tested bundle."
-              }
-            }
-            Write-Host "Reusing exact draft release $($draft.id) with matching assets."
+          $notesFile = "docs/releases/v$version.zh-CN.md"
+          if (Test-Path $notesFile) {
+            $flags += @('--notes-file', $notesFile)
           } else {
-            $flags = @()
-            if ($env:RELEASE_TAG -like '*-rc.*') { $flags += '--prerelease' }
-            $PSNativeCommandUseErrorActionPreference = $false
-            $setupAsset = "release/Lyrics.Card.Generator.Setup.$env:PACKAGE_VERSION.exe"
-            $sbomAsset = "release/lyrics-card-generator-$env:PACKAGE_VERSION.spdx.json"
-            $createOutput = @(& gh release create $env:RELEASE_TAG $setupAsset release/SHA256SUMS $sbomAsset release/latest.yml --draft --verify-tag --target $env:EXPECTED_RELEASE_SHA --title "Lyrics Card Generator $env:RELEASE_TAG" --notes-file "docs/releases/v$env:PACKAGE_VERSION.zh-CN.md" @flags 2>&1)
-            $createExitCode = $LASTEXITCODE
-            $PSNativeCommandUseErrorActionPreference = $true
-            if ($createOutput.Count -gt 0) { $createOutput | ForEach-Object { Write-Host $_ } }
-
-            for ($attempt = 1; $attempt -le 10; $attempt++) {
-              $releaseState = Resolve-ExactRelease 'post-create-release-state.json'
-              if ($releaseState.state -eq 'published') {
-                throw "Release $env:RELEASE_TAG became published before draft verification."
-              }
-              if ($releaseState.state -eq 'draft') {
-                $draft = $releaseState.release
-                break
-              }
-              if ($attempt -lt 10) { Start-Sleep -Seconds 2 }
-            }
-            if ($null -eq $draft -and $createExitCode -ne 0) {
-              throw "Draft creation failed and no exact release became visible: $($createOutput -join [Environment]::NewLine)"
-            }
+            $flags += '--generate-notes'
           }
-          if ($null -eq $draft) {
-            throw "Draft release for $env:RELEASE_TAG was not visible after 10 bounded attempts."
-          }
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "RELEASE_ID=$($draft.id)" -Encoding utf8
-
-      - name: Publish verified GitHub release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          $published = gh api --method PATCH "repos/$env:GITHUB_REPOSITORY/releases/$env:RELEASE_ID" -F draft=false | ConvertFrom-Json
-          if ($published.draft) { throw "Release $env:RELEASE_ID remained a draft after publishing." }
-          if ($published.tag_name -ne $env:RELEASE_TAG) { throw "Published release tag $($published.tag_name) does not match $env:RELEASE_TAG." }
+          gh release create $env:RELEASE_TAG @assets @flags

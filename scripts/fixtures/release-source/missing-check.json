@@ -1,4 +1,4 @@
 {
-  "removeCheck": "desktop-build",
+  "removeCheck": "verify",
   "expectedError": "required_ci_not_successful"
 }

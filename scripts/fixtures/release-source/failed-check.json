@@ -1,6 +1,6 @@
 {
   "overrideCheck": {
-    "name": "desktop-build",
+    "name": "verify",
     "status": "completed",
     "conclusion": "failure"
   },
