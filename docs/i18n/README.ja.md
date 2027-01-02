@@ -19,7 +19,7 @@
 <p>
   <strong>ナビゲーション</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">最新版をダウンロード</a> ·
-  <a href="../releases/v6.11.2.ja.md">リリースノート</a> ·
+  <a href="../releases/v6.11.3.ja.md">リリースノート</a> ·
   <a href="#主な機能">主な機能</a> ·
   <a href="../development.en.md">ローカル開発</a> ·
   <a href="../../LICENSE">ライセンス</a>
@@ -75,19 +75,19 @@
 
 
 
-* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.11.2.exe`
+* Windows x64 インストーラー：`Lyrics.Card.Generator.Setup.6.11.3.exe`
 
 v6.2.2 以降、配布するデスクトップパッケージは Windows x64 Setup のみです。
 
 > 現在のビルドはコード署名されていません。Windows が SmartScreen 警告を表示する場合があります。これは未署名の個人アプリでは一般的です。
 
-### v6.11.2 · リリースノート
+### v6.11.3 · リリースノート
 
-**2026-12-29**
+**2027-01-02**
 
-ステップ 3～5 の設定をキャンバス、背景、フォント、文字組み、クレジットごとに整理しました。手動サイズ、グリッド密度、共有者名は必要に応じて表示されます。書体見本を比較でき、文字色には HEX 値を入力できます。歌詞の区切り機能を削除しました。以前の下書きでは独立した区切りを読み飛ばし、原文と訳文の対応を維持します。
+描画・書き出し・初期表示のパフォーマンスを全面改善しました（`@font-face` の重複排除と書き出しフォント埋め込みキャッシュ、エディタ状態のスライス分離、2D Canvas 背景と二分探索折り返しの高速化、ブラー不要の放射状グラデーション背景、カバー画像 LRU キャッシュ、初期バンドルの軽量化）。あわせてエディタ各ステップの設定配置を再整理し（キャンバスと文字の色・質感をステップ 3 に集約、カスタムサイズと複数行タイトルをステップ 4 へ移動、歌詞／インストゥルメンタル切替をステップ 2 ヘッダーへ配置）、CI およびリリースワークフローを簡素化しました。
 
-[简体中文](../releases/v6.11.2.zh-CN.md) · [繁體中文](../releases/v6.11.2.zh-TW.md) · [English](../releases/v6.11.2.en.md) · [Français](../releases/v6.11.2.fr.md) · [日本語](../releases/v6.11.2.ja.md) · [Español](../releases/v6.11.2.es.md)
+[简体中文](../releases/v6.11.3.zh-CN.md) · [繁體中文](../releases/v6.11.3.zh-TW.md) · [English](../releases/v6.11.3.en.md) · [Français](../releases/v6.11.3.fr.md) · [日本語](../releases/v6.11.3.ja.md) · [Español](../releases/v6.11.3.es.md)
 
 <a id="主な機能"></a>
 

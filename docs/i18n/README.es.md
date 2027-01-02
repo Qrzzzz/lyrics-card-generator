@@ -19,7 +19,7 @@
 <p>
   <strong>Navegación</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Descargar la última versión</a> ·
-  <a href="../releases/v6.11.2.es.md">Notas de la versión</a> ·
+  <a href="../releases/v6.11.3.es.md">Notas de la versión</a> ·
   <a href="#funciones-principales">Funciones principales</a> ·
   <a href="../development.en.md">Desarrollo local</a> ·
   <a href="../../LICENSE">Licencia</a>
@@ -75,19 +75,19 @@ Pega un enlace de canción o introduce la información manualmente, edita letras
 
 
 
-* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.11.2.exe`
+* Instalador de Windows x64: `Lyrics.Card.Generator.Setup.6.11.3.exe`
 
 A partir de v6.2.2, Setup para Windows x64 es el único paquete de escritorio distribuido.
 
 > La compilación actual no está firmada. Windows puede mostrar una advertencia de SmartScreen, algo habitual en aplicaciones personales sin firma.
 
-### v6.11.2 · Notas de la versión
+### v6.11.3 · Notas de la versión
 
-**2026-12-29**
+**2027-01-02**
 
-Los pasos 3 a 5 agrupan los ajustes de lienzo, fondo, fuentes, tipografía y créditos. Las dimensiones manuales, la densidad de la cuadrícula y el nombre de quien comparte aparecen cuando se necesitan. Puedes comparar muestras de fuentes e introducir colores de texto en formato HEX. Se han retirado los separadores de letras. Los borradores anteriores conservan la correspondencia entre las líneas originales y sus traducciones.
+Mejoras integrales de rendimiento en renderizado, exportación y carga inicial: deduplicación de `@font-face` con caché de incrustación selectiva de fuentes, división de estado del editor para aislar re-renderizados, optimización de fondos Canvas 2D y ajuste de líneas por búsqueda binaria, fondos con degradado radial sin desenfoque, caché LRU de portadas y paquete inicial más ligero. También se reorganizó la arquitectura de ajustes por pasos (lienzo y color/material del texto juntos en el paso 3, tamaño personalizado y título multilínea en el paso 4, modo letra/instrumental en la cabecera del paso 2) y se simplificaron los flujos de CI y publicación.
 
-[简体中文](../releases/v6.11.2.zh-CN.md) · [繁體中文](../releases/v6.11.2.zh-TW.md) · [English](../releases/v6.11.2.en.md) · [Français](../releases/v6.11.2.fr.md) · [日本語](../releases/v6.11.2.ja.md) · [Español](../releases/v6.11.2.es.md)
+[简体中文](../releases/v6.11.3.zh-CN.md) · [繁體中文](../releases/v6.11.3.zh-TW.md) · [English](../releases/v6.11.3.en.md) · [Français](../releases/v6.11.3.fr.md) · [日本語](../releases/v6.11.3.ja.md) · [Español](../releases/v6.11.3.es.md)
 
 <a id="funciones-principales"></a>
 

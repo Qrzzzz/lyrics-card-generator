@@ -19,7 +19,7 @@
 <p>
   <strong>導覽</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">下載最新版</a> ·
-  <a href="../releases/v6.11.2.zh-TW.md">發布說明</a> ·
+  <a href="../releases/v6.11.3.zh-TW.md">發布說明</a> ·
   <a href="#主要功能">主要功能</a> ·
   <a href="../development.zh-CN.md">本機開發</a> ·
   <a href="../../LICENSE">授權條款</a>
@@ -72,19 +72,19 @@
 
 
 
-* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.11.2.exe`
+* Windows x64 安裝版：`Lyrics.Card.Generator.Setup.6.11.3.exe`
 
 從 v6.2.2 起僅提供 Windows x64 Setup 安裝程式。
 
 > 目前版本尚未進行程式碼簽章。Windows 可能顯示 SmartScreen 提示，這是未簽章個人應用常見現象。
 
-### v6.11.2 · 發布說明
+### v6.11.3 · 發布說明
 
-**2026-12-29**
+**2027-01-02**
 
-第 3 至 5 步的設定依畫布、背景、字型、排版與署名重新分組。手動尺寸、網格密度與分享人輸入欄會依需要展開。可直接比較字型範例，並輸入 HEX 色碼設定文字顏色。已移除歌詞分隔符，載入舊草稿時會略過獨立的分隔符，保留原文與譯文的對應關係。
+全面最佳化算繪、匯出與首屏效能：去除重複 `@font-face` 並快取按需字型嵌入、拆分編輯器狀態切片隔離重繪、最佳化 2D Canvas 背景與二分換行及無模糊徑向漸層背景、加入封面 LRU 快取並精簡首屏動畫套件；同時重構編輯器步驟設定項歸屬（畫布與文字視覺同頁調整、自訂尺寸與多行標題歸入文字排版、歌詞／純音樂模式移至第 2 步標題列），並精簡 CI 與發布流程。
 
-[简体中文](../releases/v6.11.2.zh-CN.md) · [繁體中文](../releases/v6.11.2.zh-TW.md) · [English](../releases/v6.11.2.en.md) · [Français](../releases/v6.11.2.fr.md) · [日本語](../releases/v6.11.2.ja.md) · [Español](../releases/v6.11.2.es.md)
+[简体中文](../releases/v6.11.3.zh-CN.md) · [繁體中文](../releases/v6.11.3.zh-TW.md) · [English](../releases/v6.11.3.en.md) · [Français](../releases/v6.11.3.fr.md) · [日本語](../releases/v6.11.3.ja.md) · [Español](../releases/v6.11.3.es.md)
 
 <a id="主要功能"></a>
 
