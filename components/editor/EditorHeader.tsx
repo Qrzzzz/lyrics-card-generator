@@ -1,7 +1,7 @@
 "use client";
 
 import { History as HistoryIcon, Music2, Settings, Trash2 } from "lucide-react";
-import type { RefObject } from "react";
+import { memo, type RefObject } from "react";
 import { getAIUiCopy } from "@/lib/ai/ui-copy";
 import { importHistoryCopy } from "@/lib/import-history-copy";
 import { settingsCopy } from "@/lib/settings/copy";
@@ -23,7 +23,7 @@ type EditorHeaderActionsProps = {
   placement?: "header" | "stepper";
 };
 
-export function EditorHeaderActions({
+export const EditorHeaderActions = memo(function EditorHeaderActions({
   locale,
   density = "normal",
   placement = "header",
@@ -105,4 +105,4 @@ export function EditorHeaderActions({
       </button>
     </div>
   );
-}
+});

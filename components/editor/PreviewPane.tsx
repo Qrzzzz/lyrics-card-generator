@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import type { RefObject } from "react";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { FontSchemePreviewPanel } from "@/components/editor/font-scheme/FontSchemePreviewPanel";
 import { useAppReducedMotion } from "@/components/motion/AppMotionProvider";
 import { MotionPanel } from "@/components/motion/AppMotionProvider";
@@ -48,7 +48,7 @@ type PreviewPaneProps = {
   t: ReturnType<typeof createT>;
 };
 
-export function PreviewPane({
+export const PreviewPane = memo(function PreviewPane({
   isPreviewVisible,
   onPreviewVisibleChange,
   song,
@@ -164,4 +164,4 @@ export function PreviewPane({
       </motion.div>
     </MotionPanel>
   );
-}
+});

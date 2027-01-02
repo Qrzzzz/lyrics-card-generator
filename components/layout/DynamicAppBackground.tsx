@@ -1,5 +1,7 @@
 "use client";
 
+import { memo } from "react";
+
 import type { ExtractedPalette } from "@/lib/types";
 import type { UserSettings } from "@/lib/settings/types";
 import { LIGHT_ACRYLIC_CONTRAST_FLOOR } from "@/lib/color/contrast";
@@ -16,7 +18,7 @@ function buildAmbientGlow(color: string, peakAlpha: number) {
   return `radial-gradient(ellipse at center, ${withAlpha(color, peakAlpha)} 0%, ${withAlpha(color, peakAlpha * 0.45)} 38%, transparent 72%)`;
 }
 
-export function DynamicAppBackground({
+export const DynamicAppBackground = memo(function DynamicAppBackground({
   palette,
   settings,
   systemDark = false
@@ -112,4 +114,4 @@ export function DynamicAppBackground({
       <div className="absolute inset-0 bg-[linear-gradient(110deg,rgba(255,255,255,0.08),transparent_25%,rgba(255,255,255,0.04)_48%,transparent_72%)]" />
     </div>
   );
-}
+});
