@@ -17,6 +17,7 @@ import type { SongLinkAutoParseVisitIntent } from "@/components/editor/hooks/use
 import type { ExportCardReadinessStore } from "@/components/editor/hooks/useExportCardReadiness";
 import { useStableEvent } from "@/components/editor/hooks/useStableEvent";
 import type { AISettingsSummary, AITranslationPhase } from "@/lib/ai/client";
+import { normalizeInstrumentalLayout } from "@/lib/card-style-normalize";
 import type { DocumentImportIntent, DocumentImportKind } from "@/lib/editor/document-transactions";
 import { productivityCopy } from "@/lib/editor-productivity-copy";
 import type { ImageOutputFailure } from "@/lib/export-image";
@@ -403,6 +404,17 @@ export function useEditorSteps({
             contentMode: "lyrics",
             ratio: state.style.ratio === "4:5" ? "custom" : state.style.ratio
           })}
+          onContentModeChange={(nextMode) => {
+            if (nextMode === "instrumental") {
+              h.onStyleChange(normalizeInstrumentalLayout({ ...state.style, contentMode: "instrumental" }));
+              return;
+            }
+            h.onStyleChange({
+              ...state.style,
+              contentMode: "lyrics",
+              ratio: state.style.ratio === "4:5" ? "custom" : state.style.ratio
+            });
+          }}
           lyricsFetchPanel={(
             <LyricsFetchPanel
               song={state.song}
@@ -458,7 +470,7 @@ export function useEditorSteps({
   const fontStep = useMemo<SettingsStep>(() => ({
     id: "font",
     title: t("step.fontScheme"),
-    description: [t("fontSize"), t("lineHeight"), t("fontSchemeTitle")].join(" · "),
+    description: [t("fontSchemeTitle"), t("fontSize"), t("customCanvas")].join(" · "),
     presentation: "preview-workbench",
     isComplete: true,
     navigationGuard: {
