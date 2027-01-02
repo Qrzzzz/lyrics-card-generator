@@ -19,7 +19,7 @@
 <p>
   <strong>Navigation</strong><br/>
   <a href="https://github.com/Qrzzzz/lyrics-card-generator/releases/latest">Télécharger la dernière version</a> ·
-  <a href="../releases/v6.11.2.fr.md">Notes de version</a> ·
+  <a href="../releases/v6.11.3.fr.md">Notes de version</a> ·
   <a href="#fonctionnalités-principales">Fonctionnalités principales</a> ·
   <a href="../development.en.md">Développement local</a> ·
   <a href="../../LICENSE">Licence</a>
@@ -75,19 +75,19 @@ Collez un lien de morceau ou saisissez les informations manuellement, modifiez l
 
 
 
-* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.11.2.exe`
+* Programme d’installation Windows x64 : `Lyrics.Card.Generator.Setup.6.11.3.exe`
 
 À partir de la v6.2.2, le programme Setup Windows x64 est le seul paquet distribué.
 
 > La version actuelle n'est pas signée. Windows peut afficher un avertissement SmartScreen, ce qui est courant pour une application personnelle non signée.
 
-### v6.11.2 · Notes de version
+### v6.11.3 · Notes de version
 
-**2026-12-29**
+**2027-01-02**
 
-Les étapes 3 à 5 regroupent les réglages du format, du fond, des polices, de la mise en page et des crédits. Les dimensions manuelles, la densité de la grille et le nom de partage apparaissent selon les besoins. Comparez les polices et saisissez une couleur de texte en hexadécimal. Les séparateurs de paroles ont été retirés. Les anciens brouillons conservent la correspondance entre paroles et traductions.
+Importantes optimisations de rendu, d’export et de démarrage : déduplication des règles `@font-face` avec cache d’intégration sélective des polices, découpage de l’état de l’éditeur, accélération du rendu Canvas 2D et des retours à la ligne, arrière-plans en dégradé radial sans flou, cache LRU des pochettes et bundle initial allégé. Réorganisation des réglages par étape (visuel du canevas et couleur/matière du texte à l’étape 3, dimensions personnalisées et titre multiligne à l’étape 4, mode paroles/instrumental dans l’en-tête de l’étape 2) et simplification des pipelines CI et de publication.
 
-[简体中文](../releases/v6.11.2.zh-CN.md) · [繁體中文](../releases/v6.11.2.zh-TW.md) · [English](../releases/v6.11.2.en.md) · [Français](../releases/v6.11.2.fr.md) · [日本語](../releases/v6.11.2.ja.md) · [Español](../releases/v6.11.2.es.md)
+[简体中文](../releases/v6.11.3.zh-CN.md) · [繁體中文](../releases/v6.11.3.zh-TW.md) · [English](../releases/v6.11.3.en.md) · [Français](../releases/v6.11.3.fr.md) · [日本語](../releases/v6.11.3.ja.md) · [Español](../releases/v6.11.3.es.md)
 
 <a id="fonctionnalités-principales"></a>
 
