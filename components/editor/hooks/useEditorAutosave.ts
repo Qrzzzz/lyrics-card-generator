@@ -5,6 +5,7 @@ import { getLyricsCardDesktopApi } from "@/lib/desktop-api";
 import { createEditorDraftSnapshot, editorDraftChangeKey, draftHasContent, restoreEditorDraft, type AutosaveStatus,
   type EditorDraftLease, type EditorDraftLoad, type EditorDraftSnapshot, type EditorDraftView } from "@/lib/editor-draft";
 import type { ImportHistoryWriteResult } from "@/lib/import-history";
+import { createDraftCoverCache } from "@/lib/persistence/draft-cover-cache";
 import { EditorAutosave } from "@/lib/persistence/editor-autosave";
 import { shutdownCoordinator } from "@/lib/persistence/shutdown-coordinator";
 import type { AppState } from "@/lib/types";
@@ -28,6 +29,7 @@ export function useEditorAutosave({ state, view, enabled, onRestore }: {
   const origin = useRef<Promise<string | undefined>>(Promise.resolve(undefined));
   const revision = useRef(0);
   const ownedUrl = useRef("");
+  const coverAssetCache = useRef(createDraftCoverCache());
   const controllerRef = useRef<EditorAutosave<EditorDraftSnapshot> | null>(null);
   if (!controllerRef.current) controllerRef.current = new EditorAutosave({
     key: editorDraftChangeKey,
@@ -46,35 +48,55 @@ export function useEditorAutosave({ state, view, enabled, onRestore }: {
         lease.current = result.data;
       }
       const ownedLease = lease.current;
-      const persisted = structuredClone(snapshot);
-      const coverAsset = await cacheCover(snapshot.content.coverUrl || snapshot.content.originalCoverUrl);
-      if (coverAsset) {
-        persisted.coverAsset = coverAsset;
-        persisted.content.coverUrl = "";
-        persisted.content.originalCoverUrl = "";
-      }
-      const formAsset = await cacheCover(snapshot.view.songInfoDraft?.coverUrl);
-      if (formAsset && persisted.view.songInfoDraft) {
-        persisted.formCoverAsset = formAsset;
-        persisted.view.songInfoDraft.coverUrl = "";
-        persisted.view.songInfoDraft.originalCoverUrl = "";
-      }
+      const coverSourceUrl = snapshot.content.coverUrl || snapshot.content.originalCoverUrl;
+      const formCoverSourceUrl = snapshot.view.songInfoDraft?.coverUrl;
+
+      const buildPersistedSnapshot = async (forceRefresh: boolean) => {
+        const persisted = structuredClone(snapshot);
+        const cover = await cacheCover(coverSourceUrl, forceRefresh);
+        if (cover.assetId) {
+          persisted.coverAsset = cover.assetId;
+          persisted.content.coverUrl = "";
+          persisted.content.originalCoverUrl = "";
+        }
+        const form = await cacheCover(formCoverSourceUrl, forceRefresh);
+        if (form.assetId && persisted.view.songInfoDraft) {
+          persisted.formCoverAsset = form.assetId;
+          persisted.view.songInfoDraft.coverUrl = "";
+          persisted.view.songInfoDraft.originalCoverUrl = "";
+        }
+        return { persisted, usedCache: cover.fromCache || form.fromCache };
+      };
+
+      const initial = await buildPersistedSnapshot(false);
       if (generation.current !== ownGeneration) throw new Error("stale_draft");
-      const result = await desktop.writeEditorDraft(ownedLease.recordId, ownedLease.token, ++revision.current, JSON.stringify(persisted));
+      let result = await desktop.writeEditorDraft(ownedLease.recordId, ownedLease.token, ++revision.current, JSON.stringify(initial.persisted));
+      if (!result.ok && initial.usedCache && result.code !== "stale_draft") {
+        // A deleted history record or orphan sweep may have released the cached asset.
+        // Invalidate and re-encode once from the live local resource before failing.
+        coverAssetCache.current.invalidate(coverSourceUrl);
+        coverAssetCache.current.invalidate(formCoverSourceUrl);
+        const refreshed = await buildPersistedSnapshot(true);
+        if (generation.current !== ownGeneration) throw new Error("stale_draft");
+        result = await desktop.writeEditorDraft(ownedLease.recordId, ownedLease.token, ++revision.current, JSON.stringify(refreshed.persisted));
+      }
       if (!result.ok) { setFailureCode(result.code); throw new Error(result.code); }
     },
     onStatus: (status) => { setStatus(status); if (status !== "error") setFailureCode(null); }
   });
   const controller = controllerRef.current;
 
-  async function cacheCover(url?: string): Promise<string | undefined> {
-    if (!url || !/^(blob:|data:)/i.test(url)) return undefined;
-    // A deleted history record may have released its image while this editor
-    // stayed open. Re-save from the live resource and renew its write grace period.
-    const dataUrl = await localImageDataUrl(url);
-    const result = await getLyricsCardDesktopApi()!.saveEditorDraftCover(dataUrl);
-    if (!result.ok) throw new Error(result.code);
-    return result.data;
+  async function cacheCover(url?: string, forceRefresh = false): Promise<{ assetId?: string; fromCache: boolean }> {
+    return coverAssetCache.current.resolve(
+      url,
+      async (liveUrl) => {
+        const dataUrl = await localImageDataUrl(liveUrl);
+        const result = await getLyricsCardDesktopApi()!.saveEditorDraftCover(dataUrl);
+        if (!result.ok) throw new Error(result.code);
+        return result.data;
+      },
+      { forceRefresh }
+    );
   }
 
   function reset(nextState: AppState, record?: Promise<ImportHistoryWriteResult> | string, saved = false, nextView = inputs.current.view) {
@@ -100,6 +122,7 @@ export function useEditorAutosave({ state, view, enabled, onRestore }: {
       if (data && asset) {
         const url = URL.createObjectURL(draftImageBlob(data));
         prepared[dataKey] = url;
+        coverAssetCache.current.remember(url, asset);
       }
     }
     if (!authorize()) {
